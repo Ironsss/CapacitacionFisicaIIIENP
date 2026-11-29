@@ -1,31 +1,77 @@
 # Física III · Guía interactiva
 
-Curso interactivo de Física III (ENP-UNAM, clave 1401) con simulaciones, deducciones paso a paso y ejercicios autocalificables. Hecho con [Astro](https://astro.build) + [Starlight](https://starlight.astro.build); todas las fórmulas en LaTeX (KaTeX).
+Curso en línea de **Física III** de la Escuela Nacional Preparatoria (ENP-UNAM, clave 1401) para estudiar solo o con un asesor. Cada fórmula se deduce, cada despeje se justifica y cada conversión de unidades se hace a la vista, con simulaciones y ejercicios autocalificables.
+
+**Sitio:** https://ironsss.github.io/CapacitacionFisicaIIIENP/
+
+![Portada de la guía](docs/img/portada.png)
+
+## Qué incluye
+
+| Sección | Contenido |
+| --- | --- |
+| **Unidad 0 · Caja de herramientas** | 10 herramientas matemáticas (notación científica, conversiones, despejes, fracciones, potencias, proporcionalidad, trigonometría, vectores, gráficas, análisis dimensional). No está en el programa oficial, pero el resto la necesita. |
+| **Unidad 1 · Movimiento de satélites** | 9 lecciones: sistemas de referencia, MCU, Kepler, Newton, gravitación, energía de enlace, satélites naturales y artificiales, Sistema Solar. |
+| **Unidad 2 · Generación de energía eléctrica** | 10 lecciones: electricidad básica, plantas y transmisión, Faraday, calor y trabajo, transformaciones, eficiencia, tipos de energía, piezoeléctricos, superconductores, sustentabilidad. |
+| **Diagnóstico inicial** | 17 reactivos de prerrequisitos; al final dice qué herramientas repasar. |
+| **Formulario imprimible** | Constantes y fórmulas de todo el curso, con hoja de estilos para imprimir. |
+| **Banco de problemas** | 24 problemas tipo examen (12 por unidad) con valores aleatorios, pistas y solución paso a paso. |
+| **Guía del asesor** | Planes de sesión, preconcepciones, prácticas de laboratorio y correspondencia con el programa oficial. |
+
+En total son 29 lecciones, 25 simulaciones interactivas y 160 ejercicios con valores aleatorios y diagnóstico de errores. Los ejemplos son mexicanos: Laguna Verde, Cerro Prieto, La Venta, Mexsat, la red de 127 V / 60 Hz.
+
+### Cada lección sigue seis bloques
+
+1. Pregunta detonadora y predicción (método POE).
+2. Simulación con retos de exploración.
+3. El modelo, con deducciones paso a paso.
+4. Conversiones de unidades con factores unitarios.
+5. Ejemplos resueltos.
+6. Errores típicos, ejercicios y lista «¿Ya lo dominas?».
+
+## Capturas
+
+| | |
+| --- | --- |
+| ![Unidad 0](docs/img/unidad-0.png) | ![Diagnóstico inicial](docs/img/diagnostico.png) |
+| **Unidad 0:** índice de herramientas | **Diagnóstico inicial** con ejercicios autocalificables |
+| ![Simulación de órbitas](docs/img/sim-orbitas.png) | ![Simulación del generador](docs/img/sim-faraday.png) |
+| **Lección 1.8:** constructor de órbitas | **Lección 2.2:** generador y ley de Faraday |
+| ![Formulario](docs/img/formulario.png) | ![Banco de problemas](docs/img/banco.png) |
+| **Formulario** de constantes y fórmulas | **Banco de problemas** tipo examen |
 
 ## Correr en local
 
+Requiere Node.js 22 o superior.
+
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:4321
 npm run build      # genera dist/
 ```
 
-## Publicar en GitHub Pages
+Después de cualquier cambio de contenido, el build debe terminar con «Complete!» y sin errores de LaTeX:
 
-1. Crea un repositorio en GitHub (por ejemplo `fisica3`) y sube este proyecto a la rama `main`.
-2. En el repositorio: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Cada `push` a `main` publica el sitio en `https://<usuario>.github.io/<repo>/`.
-   El flujo `.github/workflows/deploy.yml` calcula la URL y la ruta base solo.
+```bash
+npm run build && ! grep -rl "katex-error" dist --include=*.html && echo "LaTeX OK"
+```
+
+## Publicación
+
+El sitio se publica solo con GitHub Pages. Cada `push` a `main` ejecuta `.github/workflows/deploy.yml`, que compila y despliega en `https://<usuario>.github.io/<repo>/`; el flujo calcula la URL y la ruta base a partir del nombre del repositorio. En **Settings → Pages**, la fuente debe ser **GitHub Actions**.
 
 ## Estructura
 
 ```
-src/content/docs/        Páginas (MDX). Una carpeta por unidad.
-src/components/          Componentes interactivos (ver abajo)
+src/content/docs/        Páginas (MDX). Una carpeta por unidad
+src/components/          Componentes interactivos y simulaciones
 src/lib/katex-macros.mjs Macros de LaTeX compartidas
 src/lib/herramientas.ts  Catálogo de la Unidad 0 (enlaces 🧰)
-src/styles/custom.css    Estilos
+src/styles/custom.css    Estilos (incluida la hoja de impresión)
+docs/img/                Capturas del README
+CLAUDE.md                Convenciones de contenido para quien escriba lecciones
 ```
+
 
 ## Componentes para escribir lecciones
 

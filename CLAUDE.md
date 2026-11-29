@@ -66,8 +66,10 @@ Las simulaciones nuevas usan `src/lib/lienzo.ts` (`lienzo()` para un canvas adap
 
 1. ✅ Estructura, componentes y lección piloto 1.2.
 2. ✅ Unidad 0: herramientas 0.1–0.10, una página cada una (`unidad-0/0-x-*.mdx`). Los enlaces 🧰 se generan desde `src/lib/herramientas.ts`.
-3. Unidad 1: lecciones 1.1, 1.3–1.9. La deducción central es Fg = Fc → tercera ley de Kepler → órbita geoestacionaria.
-4. Unidad 2: lecciones 2.0–2.9.
-5. Formulario imprimible, diagnóstico inicial y banco de problemas tipo examen.
+3. ✅ Unidad 1: lecciones 1.1–1.9. La deducción central es Fg = Fc → tercera ley de Kepler → órbita geoestacionaria.
+4. ✅ Unidad 2: lecciones 2.0–2.9.
+5. ✅ Diagnóstico inicial (`diagnostico.mdx`), formulario imprimible (`formulario.mdx`) y banco de problemas (`banco-problemas/`).
+
+Pendiente: probar la impresión del formulario (meta 2 hojas carta; ajustar `@media print` en `custom.css`) y verificar con ratón y teclado reales las simulaciones 1.9, 2.4 y 2.7.
 
 Verifica cada número de los ejemplos con un cálculo en Python antes de escribirlo.
