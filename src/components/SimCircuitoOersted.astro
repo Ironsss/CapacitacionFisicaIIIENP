@@ -1,0 +1,229 @@
+---
+/** Circuito simple (pila, resistencia, amperímetro, voltímetro) y brújula junto a un cable (experimento de Oersted). */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-circ2>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Un circuito simple y la brújula de Oersted</h4>
+  </header>
+
+  <div class="sim-lienzo" style="margin-top:.7rem">
+    <canvas data-canvas aria-label="Circuito con fuente, resistencia, amperímetro y voltímetro, y una brújula sobre un cable que se desvía cuando pasa corriente"></canvas>
+    <div class="sim-leyenda">
+      <span><i style="background:#1c7ed6"></i> Cargas que se mueven (sentido convencional)</span>
+      <span><i style="background:#e03131"></i> Aguja de la brújula (extremo norte)</span>
+    </div>
+  </div>
+
+  <div class="sim-panel" style="margin-top:.7rem">
+    <label class="sim-slider">
+      <span><span><Fragment set:html={M(String.raw`Voltaje de la fuente $V$`)} /></span> <output data-out="V"></output></span>
+      <input type="range" min="0" max="24" step="0.5" value="9" data-in="V" />
+    </label>
+    <label class="sim-slider">
+      <span><span><Fragment set:html={M(String.raw`Resistencia $R$`)} /></span> <output data-out="R"></output></span>
+      <input type="range" min="10" max="1000" step="10" value="450" data-in="R" />
+    </label>
+    <div class="sim-toggles">
+      <label><input type="checkbox" checked data-sw /> Interruptor cerrado</label>
+      <label><input type="checkbox" data-inv /> Invertir la pila</label>
+    </div>
+    <div class="sim-botones">
+      <button type="button" class="btn" data-ir="9|450">Pila de 9 V, 450 Ω</button>
+      <button type="button" class="btn" data-ir="24|10">Máxima corriente</button>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto, flecha } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-circ2]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const inV = q<HTMLInputElement>('[data-in="V"]');
+    const inR = q<HTMLInputElement>('[data-in="R"]');
+    const sw = q<HTMLInputElement>('[data-sw]');
+    const inv = q<HTMLInputElement>('[data-inv]');
+    let st: ReturnType<typeof lienzo> | null = null;
+    let fase = 0; // posición de las cargas a lo largo del circuito (px)
+    let visible = true;
+
+    const B_TIERRA = 25; // µT, componente horizontal típica (valor ilustrativo)
+    const D_CABLE = 0.02; // m, distancia cable-aguja
+    const estado = () => {
+      const V = parseFloat(inV.value), R = parseFloat(inR.value);
+      const cerrado = sw.checked;
+      const signo = inv.checked ? -1 : 1;
+      const I = cerrado ? V / R : 0;
+      const P = V * I;
+      const Bw = (2e-7 * I) / D_CABLE * 1e6; // µT
+      const theta = signo * Math.atan(Bw / B_TIERRA);
+      return { V, R, cerrado, signo, I, P, Bw, theta };
+    };
+
+    function dibujar() {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      const e = estado();
+      ctx.clearRect(0, 0, w, h);
+      const ancho = w >= 560;
+      const rc = ancho ? { x: 0, y: 0, w: w * 0.6, h } : { x: 0, y: 0, w, h: h * 0.55 };
+      const ri = ancho ? { x: w * 0.6, y: 0, w: w * 0.4, h } : { x: 0, y: h * 0.55, w, h: h * 0.45 };
+
+      // ---- Circuito ----
+      const m = 34;
+      const L = rc.x + m + 18, Rr = rc.x + rc.w - m - 18;
+      const T = rc.y + m + 18, B = rc.y + rc.h - m - 10;
+      const xm = (L + Rr) / 2, ym = (T + B) / 2;
+      ctx.lineWidth = 2.5; ctx.strokeStyle = col.texto; ctx.lineJoin = 'round';
+      const rw = Math.min(90, (Rr - L) * 0.28); // ancho de la resistencia
+      // Cable: izquierda (con pila), arriba (con resistencia), derecha (con amperímetro), abajo (con interruptor)
+      ctx.beginPath();
+      ctx.moveTo(L, B); ctx.lineTo(L, ym + 14);          // abajo de la pila
+      ctx.moveTo(L, ym - 14); ctx.lineTo(L, T);           // arriba de la pila
+      ctx.lineTo(xm - rw / 2, T);                         // hasta la resistencia
+      ctx.moveTo(xm + rw / 2, T); ctx.lineTo(Rr, T);
+      ctx.lineTo(Rr, ym - 20);
+      ctx.moveTo(Rr, ym + 20); ctx.lineTo(Rr, B);
+      ctx.lineTo(xm + 34, B);
+      ctx.moveTo(xm - 34, B); ctx.lineTo(L, B);
+      ctx.stroke();
+      // Pila: placa larga (+) arriba, corta (−) abajo
+      ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(L - 16, ym - 14); ctx.lineTo(L + 16, ym - 14); ctx.stroke();
+      ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(L - 9, ym + 14); ctx.lineTo(L + 9, ym + 14); ctx.stroke();
+      texto(ctx, '+', L + 22, ym - 8, col.texto, { tam: 15, peso: 700 });
+      texto(ctx, '−', L + 22, ym + 22, col.texto, { tam: 15, peso: 700 });
+      // Interruptor
+      ctx.lineWidth = 2.5; ctx.strokeStyle = col.texto;
+      ctx.beginPath();
+      if (e.cerrado) { ctx.moveTo(xm - 34, B); ctx.lineTo(xm + 34, B); }
+      else { ctx.moveTo(xm - 34, B); ctx.lineTo(xm + 20, B - 24); }
+      ctx.stroke();
+      ctx.fillStyle = col.texto;
+      [-34, 34].forEach((dx) => { ctx.beginPath(); ctx.arc(xm + dx, B, 3.5, 0, 2 * Math.PI); ctx.fill(); });
+      // Resistencia: halo según la potencia (máx. 24²/10 = 57.6 W) y zigzag
+      const brillo = Math.min(1, Math.sqrt(e.P / 57.6));
+      if (brillo > 0.02) {
+        ctx.fillStyle = `rgba(232, 89, 12, ${0.55 * brillo})`;
+        ctx.beginPath(); ctx.arc(xm, T, 14 + 16 * brillo, 0, 2 * Math.PI); ctx.fill();
+      }
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(xm - rw / 2, T);
+      const nz = 6;
+      for (let i = 0; i < nz; i++) {
+        const x = xm - rw / 2 + (rw * (i + 0.5)) / nz;
+        ctx.lineTo(x, T + (i % 2 ? 9 : -9));
+      }
+      ctx.lineTo(xm + rw / 2, T); ctx.stroke();
+      texto(ctx, 'R', xm, T - 22, col.texto, { tam: 13, alinear: 'center', peso: 700 });
+      // Amperímetro (en serie) y voltímetro (en paralelo con R)
+      const medidor = (x: number, y: number, letra: string, lectura: string, c: string) => {
+        ctx.fillStyle = col.tenue; ctx.strokeStyle = c; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(x, y, 17, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+        texto(ctx, letra, x, y + 5, c, { tam: 16, alinear: 'center', peso: 800 });
+        texto(ctx, lectura, x, y + 34, col.texto, { tam: 12, alinear: 'center', peso: 700 });
+      };
+      medidor(Rr, ym, 'A', e.I < 1 ? `${(e.I * 1000).toFixed(0)} mA` : `${e.I.toFixed(2)} A`, col.v);
+      // Voltímetro: cables en paralelo desde los extremos de R
+      const vy = ym + 4;
+      ctx.strokeStyle = col.medio; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(xm - rw / 2, T); ctx.lineTo(xm - 40, T + 22); ctx.lineTo(xm - 40, vy - 17);
+      ctx.moveTo(xm + rw / 2, T); ctx.lineTo(xm + 40, T + 22); ctx.lineTo(xm + 40, vy - 17);
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = col.tenue; ctx.strokeStyle = col.ok; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(xm, vy, 17, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      texto(ctx, 'V', xm, vy + 5, col.ok, { tam: 16, alinear: 'center', peso: 800 });
+      texto(ctx, `${(e.I * e.R).toFixed(1)} V`, xm, vy + 34, col.texto, { tam: 12, alinear: 'center', peso: 700 });
+      // Cargas en movimiento (sentido convencional: sale del + de la pila)
+      const per = 2 * (Rr - L) + 2 * (B - T);
+      const punto = (s: number): [number, number] => {
+        s = ((s % per) + per) % per;
+        const a = B - T, b = Rr - L;
+        if (s < a) return [L, B - s];
+        s -= a; if (s < b) return [L + s, T];
+        s -= b; if (s < a) return [Rr, T + s];
+        s -= a; return [Rr - s, B];
+      };
+      if (e.cerrado && e.I > 0) {
+        ctx.fillStyle = col.v;
+        const n = 26;
+        for (let i = 0; i < n; i++) {
+          const [x, y] = punto((per * i) / n + fase);
+          ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 2 * Math.PI); ctx.fill();
+        }
+      }
+      texto(ctx, 'Circuito', rc.x + 10, rc.y + 18, col.medio, { tam: 12, peso: 700 });
+
+      // ---- Brújula junto al cable (vista desde arriba) ----
+      const cx = ri.x + ri.w / 2, cy = ri.y + ri.h / 2 + 6;
+      const Rc = Math.min(ri.w * 0.34, ri.h * 0.3);
+      texto(ctx, 'Brújula sobre el cable (vista desde arriba)', ri.x + ri.w / 2, ri.y + 18, col.medio, { tam: 12, alinear: 'center', peso: 700 });
+      // Cable N-S
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(cx, ri.y + 28); ctx.lineTo(cx, ri.y + ri.h - 8); ctx.stroke();
+      if (e.I > 0.0005) {
+        const dir = -e.signo; // pantalla: arriba es y negativo
+        const ay = dir < 0 ? ri.y + 66 : ri.y + ri.h - 34;
+        flecha(ctx, cx, ay, 0, dir * 34, col.v, 3);
+        texto(ctx, 'I', cx + 14, ay + dir * 14, col.v, { tam: 13, peso: 700 });
+      }
+      // Cuerpo de la brújula
+      ctx.fillStyle = col.tenue; ctx.strokeStyle = col.medio; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, Rc, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      texto(ctx, 'N', cx, cy - Rc - 5, col.texto, { tam: 12, alinear: 'center', peso: 700 });
+      texto(ctx, 'S', cx, cy + Rc + 14, col.texto, { tam: 12, alinear: 'center', peso: 700 });
+      texto(ctx, 'E', cx + Rc + 6, cy + 4, col.texto, { tam: 12, peso: 700 });
+      texto(ctx, 'O', cx - Rc - 6, cy + 4, col.texto, { tam: 12, alinear: 'right', peso: 700 });
+      // Aguja
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(e.theta);
+      const Ln = Rc * 0.85, An = Math.max(4, Rc * 0.12);
+      ctx.fillStyle = col.mal; ctx.beginPath(); ctx.moveTo(0, -Ln); ctx.lineTo(An, 0); ctx.lineTo(-An, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = col.medio; ctx.beginPath(); ctx.moveTo(0, Ln); ctx.lineTo(An, 0); ctx.lineTo(-An, 0); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = col.texto; ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, 2 * Math.PI); ctx.fill();
+      texto(ctx, `desviación: ${Math.abs((e.theta * 180) / Math.PI).toFixed(0)}°`, ri.x + ri.w / 2, ri.y + ri.h - 8 - (ancho ? 0 : 0), col.texto, { tam: 12, alinear: 'center', peso: 700 });
+    }
+
+    function calcular() {
+      const e = estado();
+      q('[data-out="V"]').textContent = `${e.V.toFixed(1)} V`;
+      q('[data-out="R"]').textContent = `${e.R.toFixed(0)} Ω`;
+      const n = (x: number) => numTex(x, 3);
+      const filas = [
+        e.cerrado
+          ? `I = \\dfrac{V}{R} = \\dfrac{${n(e.V)}}{${n(e.R)}} = ${n(e.I)}\\un{A} = ${n(e.I * 1000)}\\un{mA}`
+          : `I = 0\\quad(\\text{el interruptor está abierto: el circuito no es un camino cerrado})`,
+        `P = V\\,I = (${n(e.V)})(${n(e.I)}) = ${n(e.P)}\\un{W}`,
+        `E_{\\text{en 1 min}} = P\\,t = (${n(e.P)})(60) = ${n(e.P * 60)}\\un{J}`,
+        `B_{\\text{cable}} = \\dfrac{2\\times10^{-7}\\,I}{d} = \\dfrac{2\\times10^{-7}(${n(e.I)})}{0.02} = ${n(e.Bw)}\\un{\\mu T}\\quad\\left(\\text{la Tierra aporta} \\approx 25\\un{\\mu T}\\right)`,
+      ];
+      q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+    }
+
+    st = lienzo(canvas, (w) => (w >= 560 ? 300 : 470), () => dibujar());
+    [inV, inR, sw, inv].forEach((el) => el.addEventListener('input', () => { calcular(); dibujar(); }));
+    raiz.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach((b) => b.addEventListener('click', () => {
+      const [v, r] = b.dataset.ir!.split('|'); inV.value = v; inR.value = r; calcular(); dibujar();
+    }));
+
+    new IntersectionObserver((en) => (visible = en[0].isIntersecting)).observe(canvas);
+    let ultimo = 0;
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - (ultimo || t)) / 1000); ultimo = t;
+      if (visible) {
+        const e = estado();
+        fase += e.signo * (e.I / 2.4) * 150 * dt; // los px/s crecen con la corriente
+        dibujar();
+      }
+      requestAnimationFrame(bucle);
+    };
+    calcular();
+    requestAnimationFrame(bucle);
+  });
+</script>

@@ -1,0 +1,417 @@
+---
+title: 2.0 Puente · Electricidad básica
+description: Corriente, voltaje, resistencia y potencia eléctrica, imanes y el experimento de Oersted, con simulación de un circuito y una brújula, deducciones paso a paso y ejercicios autocalificables.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimCircuitoOersted from '../../../components/SimCircuitoOersted.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Explicar con tus palabras qué son la corriente, el voltaje y la resistencia, y en qué unidades se miden.
+- Usar $V = IR$ y $P = VI$ (y sus variantes) para calcular cualquiera de sus variables.
+- Calcular cuánta corriente jala un aparato conectado a la red de 127 V de tu casa.
+- Describir qué hacen los polos de un imán y qué descubrió Oersted con una brújula y un cable.
+- Explicar por qué estas ideas son el punto de partida para entender cómo se **genera** la electricidad (lecciones 2.1 y 2.2).
+
+<Aside type="tip" title="Parte de lo que ya sabes">
+Esta lección es un **puente**: no supone nada más que lo que viste en secundaria (pilas, focos, imanes). Las herramientas de la Unidad 0 que vas a usar son los despejes (0.3), las potencias (0.5), la conversión de unidades (0.2) y la notación científica (0.1). En las deducciones hay enlaces 🧰 a cada una.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (1 sesión de 50 min o 2 de 30)">
+
+**Propósito:** nivelar a todo el grupo antes de empezar con generación de energía. Es la lección más "de repaso" de la unidad: no hay que avanzar rápido, hay que detectar quién no tiene claros los conceptos básicos.
+
+**Sesión 1:** pregunta detonadora y predicción (5 min) → simulación guiada, primero sólo el circuito y luego la brújula (15 min) → modelo: $I$, $V$, $R$, $V = IR$ y $P = VI$ (20 min) → ejemplo de la plancha (10 min).
+**Sesión 2 (si hay tiempo):** imanes y Oersted (10 min) → ejercicios en parejas (15 min) → cierre con el puente hacia Faraday (5 min).
+
+**Preconcepciones frecuentes:**
+- "La corriente se **gasta** en el foco." Lo que se transforma es la **energía**; la corriente que sale del foco es la misma que entró (se puede comprobar con dos amperímetros).
+- "Voltaje y corriente son lo mismo." El voltaje es como la "presión" que empuja; la corriente es cuánta carga pasa por segundo.
+- "Un aparato de más watts siempre es peor." Los watts dicen cuánta energía transforma **por segundo**, no si es bueno o malo.
+- "Los imanes atraen todos los metales." Sólo algunos (hierro, níquel, cobalto y ciertas aleaciones); el cobre y el aluminio no.
+- "La electricidad y el magnetismo son cosas separadas." Oersted mostró en 1820 que no lo son; es la idea central de la unidad.
+
+**Pregunta para diagnosticar:** "Si un foco de 60 W y otro de 100 W se conectan a la misma pared, ¿cuál jala más corriente?" Quien responda sin dudar "el de 100 W" ya relaciona potencia y corriente; quien duda necesita el modelo $P = VI$.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+Cuando enchufas una plancha en México, la pared te da **127 V** y la plancha se calienta en segundos. Un cable con corriente es tan "inofensivo" a la vista como un cable sin ella: no se mueve, no suena, no brilla. ¿Cómo podríamos **detectar** que por él está pasando corriente sin tocarlo ni medirlo?
+
+En 1820, el físico danés Hans Christian Ørsted lo descubrió casi por casualidad, durante una clase, con algo que cualquier alumno de secundaria tiene a la mano: una **brújula**.
+
+<Predice
+  pregunta="Colocas una brújula justo debajo de un cable largo y recto, paralelo a la aguja (la aguja apunta al norte y el cable también). Cuando conectas el cable a una pila para que pase corriente, ¿qué le pasa a la aguja?"
+  opciones="No le pasa nada: la corriente eléctrica y el magnetismo no tienen relación. || La aguja gira y se desvía de su posición (se acomoda en una dirección diferente al norte). || La aguja se queda fija, pero se vuelve más pesada."
+  correcta={1}
+>
+
+La aguja se **desvía**. Es un imán que siente un campo magnético distinto del de la Tierra: el campo creado por la corriente del cable. Si desconectas la pila, la aguja regresa al norte. Si inviertes los polos de la pila (la corriente va al revés), la aguja se desvía **hacia el otro lado**.
+
+Lo vas a comprobar en la simulación de abajo. Este simple hecho, que una corriente produce magnetismo, es la mitad de la historia. La otra mitad (que el magnetismo puede producir corriente) es la **ley de Faraday** y es la base de las plantas generadoras de toda la unidad.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimCircuitoOersted />
+
+**Retos de exploración** (haz uno a la vez y anota lo que observes):
+
+1. Deja $R = 450\ \Omega$ y mueve $V$ de $0$ a $24$ V. ¿Qué le pasa a la corriente que marca el amperímetro? Si duplicas $V$, ¿qué le pasa a $I$?
+2. Ahora deja $V = 9$ V y duplica $R$ (de $450$ a $900\ \Omega$). ¿Qué le pasa a $I$? ¿Y al brillo anaranjado de la resistencia?
+3. Compara el voltímetro con el voltaje de la pila. ¿Coinciden? Abre el interruptor: ¿qué marcan ahora el amperímetro y el voltímetro? ¿Y la brújula?
+4. Con el interruptor cerrado, pulsa **Máxima corriente**. ¿Cuántos grados se desvía la aguja? Luego aumenta $R$ poco a poco: ¿la desviación crece o disminuye?
+5. Activa **Invertir la pila**. ¿Qué cambia en la brújula? ¿Cambia el valor de la corriente en el amperímetro?
+
+## 3. Las ideas clave
+
+### 3.1 Corriente eléctrica
+
+La **corriente eléctrica** $I$ es la cantidad de **carga eléctrica** que pasa por un punto del cable en cada segundo:
+
+$$
+I = \frac{q}{t}
+$$
+
+La carga $q$ se mide en **coulombs** (C), el tiempo $t$ en segundos y la corriente en **amperes** (A): $1\ \text{A} = 1\ \text{C/s}$. Una corriente de $20$ mA ($0.020$ A) es la que pasa por un LED; una plancha jala unos $9$ A.
+
+En los metales, lo que se mueve son **electrones** (carga negativa). Pero por una convención histórica (anterior al descubrimiento del electrón), el **sentido convencional** de la corriente se dibuja **del polo positivo al negativo**, como si se movieran cargas positivas. Es el que usan las flechas de la simulación y el que usaremos siempre.
+
+### 3.2 Voltaje
+
+El **voltaje** (o diferencia de potencial) $V$ mide cuánta **energía le da la fuente a cada coulomb** de carga que la atraviesa:
+
+$$
+V = \frac{E}{q}
+$$
+
+Se mide en **volts** (V): $1\ \text{V} = 1\ \text{J/C}$. Una pila de linterna da $1.5$ V; una batería de auto, $12$ V; el enchufe de tu casa, $127$ V. Una analogía útil: el voltaje es como la **presión** que empuja el agua por una tubería, y la corriente es **cuánta agua** pasa por segundo.
+
+### 3.3 Resistencia y ley de Ohm
+
+Cada material "se opone" en distinto grado al paso de la corriente. A esa oposición le llamamos **resistencia** $R$ y se mide en **ohms** ($\Omega$). Un cable de cobre grueso tiene resistencia muy pequeña; el filamento delgado de un foco o la resistencia de una plancha, mucho más.
+
+En 1827, Georg Ohm encontró que en muchos materiales (los llamados **óhmicos**) la corriente es **proporcional** al voltaje que se aplica: al doble de voltaje, el doble de corriente. Eso se resume en la **ley de Ohm**:
+
+$$
+V = I\,R \qquad\qquad 1\ \Omega = 1\ \text{V/A}
+$$
+
+<Aside type="note" title="Una ley con letra chiquita">
+$V = IR$ es una **propiedad de ciertos materiales**, no una ley universal como la gravitación. Hay componentes (por ejemplo un diodo o un foco muy caliente, cuya resistencia cambia con la temperatura) donde $R$ **no** es constante. En esta guía usamos $V = IR$ con $R$ constante, que funciona muy bien para resistencias y cables.
+</Aside>
+
+<PasoAPaso titulo="Despejar I y R de V = IR" meta="Una sola fórmula, tres formas de usarla.">
+<Paso expr="V = I\,R" inicio>
+La ley de Ohm: el voltaje es la corriente por la resistencia.
+</Paso>
+<Paso op="\div R" opTexto="en ambos lados" expr="\dfrac{V}{R} = \dfrac{I\,\cancel{R}}{\cancel{R}} \;\Rightarrow\; \boxed{I = \dfrac{V}{R}}" herramienta="0.3">
+Para dejar sola a $I$, que está **multiplicada** por $R$, dividimos **ambos lados** entre $R$. A la derecha, $R$ se cancela con $R$.
+</Paso>
+<Paso op="\div I" opTexto="a la fórmula original" expr="\dfrac{V}{I} = \dfrac{\cancel{I}\,R}{\cancel{I}} \;\Rightarrow\; \boxed{R = \dfrac{V}{I}}" herramienta="0.3">
+Ahora partimos otra vez de $V = IR$, pero dividimos entre $I$ para dejar sola a $R$. **Interpretación:** si con mucho voltaje pasa poca corriente, la resistencia es grande.
+</Paso>
+</PasoAPaso>
+
+### 3.4 Potencia eléctrica
+
+La **potencia** $P$ es la energía que se transforma **por cada segundo**: $P = E/t$. Se mide en **watts** (W): $1\ \text{W} = 1\ \text{J/s}$. En un aparato eléctrico, esa energía viene de la fuente y se convierte en calor, luz, movimiento…
+
+Con lo que acabamos de ver, podemos escribir la potencia en términos de voltaje y corriente:
+
+<PasoAPaso titulo="Deducción: P = VI" meta="Combinamos las definiciones de voltaje y de corriente.">
+<Paso expr="P = \dfrac{E}{t}" inicio>
+La definición de potencia: energía transformada entre el tiempo que tarda.
+</Paso>
+<Paso op="V = \dfrac{E}{q}\;\Rightarrow\; E = V\,q" opTexto="despejamos E" expr="P = \dfrac{\cam{V\,q}}{t}" herramienta="0.3">
+De la definición de voltaje (sección 3.2) despejamos la energía: multiplicamos ambos lados por $q$, y queda $E = Vq$. Sustituimos en la potencia.
+</Paso>
+<Paso op="\text{reacomodar}" expr="P = V\cdot\cam{\dfrac{q}{t}}" herramienta="0.4">
+El cociente $\dfrac{Vq}{t}$ es lo mismo que $V\cdot\dfrac{q}{t}$: sacamos $V$ de la fracción.
+</Paso>
+<Paso op="\dfrac{q}{t} = I" opTexto="la definición de corriente" expr="\boxed{P = V\,\cam{I}}">
+Reconocemos $\dfrac{q}{t}$: es la corriente $I$ (sección 3.1). **Unidades:** $\text{V}\cdot\text{A} = \dfrac{\text{J}}{\text{C}}\cdot\dfrac{\text{C}}{\text{s}} = \dfrac{\text{J}}{\text{s}} = \text{W}$ $\checkmark$
+</Paso>
+</PasoAPaso>
+
+Si además usamos la ley de Ohm, obtenemos otras dos formas muy útiles de la potencia (la segunda, $P = I^2R$, es la que explicará en la lección 2.1 por qué se pierde energía en los cables):
+
+<PasoAPaso titulo="De P = VI a P = I²R y a P = V²/R">
+<Paso expr="P = V\,I" inicio>
+La fórmula que acabamos de deducir.
+</Paso>
+<Paso op="V = IR" opTexto="sustituimos V" expr="P = (\cam{I\,R})\,I">
+Donde dice $V$ escribimos $IR$, entre paréntesis para recordar que es un producto.
+</Paso>
+<Paso op="I\cdot I = I^2" expr="\boxed{P = I^2\,R}" herramienta="0.5">
+Multiplicar $I$ por sí misma es elevarla al cuadrado. Esta forma sirve cuando conoces la corriente y la resistencia (por ejemplo, un cable).
+</Paso>
+<Paso op="\text{ahora partimos otra vez de } P = VI,\; I = \dfrac{V}{R}" expr="P = V\cdot\cam{\dfrac{V}{R}}">
+Para la otra forma, en lugar de sustituir $V$ sustituimos $I$ con la ley de Ohm despejada en 3.3.
+</Paso>
+<Paso op="V\cdot V = V^2" expr="\boxed{P = \dfrac{V^2}{R}}" herramienta="0.5">
+Esta forma sirve cuando conoces el voltaje y la resistencia (por ejemplo, un aparato conectado a 127 V).
+</Paso>
+</PasoAPaso>
+
+### 3.5 Imanes y polos
+
+Un **imán** tiene dos extremos, llamados **polos**: **norte** y **sur**. Las reglas son sencillas:
+
+- **Polos iguales se repelen** (norte con norte, sur con sur).
+- **Polos distintos se atraen** (norte con sur).
+- Un imán no puede partirse en un "polo norte solo": si lo cortas, cada pedazo vuelve a tener sus dos polos.
+
+Alrededor de un imán existe un **campo magnético**, una región donde otros imanes (o ciertos metales, como el hierro) sienten fuerza. Se representa con **líneas de campo** que salen del polo norte y entran por el sur.
+
+La **Tierra** se comporta como un imán gigante. El extremo de una brújula que apunta hacia el norte geográfico se llama "polo norte de la aguja" porque es atraído por el polo magnético terrestre de ese hemisferio (que, por las reglas de arriba, es en realidad un polo magnético **sur**: ¡polos distintos se atraen!). Por eso la brújula sirve para orientarse.
+
+### 3.6 El experimento de Oersted
+
+Ørsted observó que, al pasar corriente por un cable, la aguja de una brújula cercana **se desviaba**. Las conclusiones, que puedes comprobar en la simulación:
+
+1. **Una corriente eléctrica crea un campo magnético a su alrededor.** Sin corriente, la aguja sólo siente el campo de la Tierra; con corriente, siente además el del cable.
+2. El campo del cable es **perpendicular** al cable: las líneas de campo forman **círculos** alrededor de él. Por eso, con el cable orientado norte-sur, la aguja se desvía hacia el **este** o el **oeste**.
+3. Al **invertir el sentido** de la corriente, la desviación se invierte.
+4. Una corriente **mayor** produce un campo mayor y, por tanto, una desviación mayor.
+
+Para saber hacia dónde apuntan las líneas se usa la **regla de la mano derecha**: apunta el pulgar de tu mano derecha en el sentido de la corriente; los demás dedos, al cerrarse, indican cómo giran las líneas de campo alrededor del cable.
+
+<Predice
+  titulo="Ahora con la pila invertida"
+  pregunta="En la simulación, con la pila normal la aguja se desvía hacia el este (derecha). Invierte la pila. ¿Hacia dónde se desvía la aguja?"
+  opciones="Sigue desviándose hacia el este, porque la corriente tiene el mismo valor. || Se desvía hacia el oeste, el mismo número de grados. || Se queda en el norte, porque la corriente ya no pasa."
+  correcta={1}
+>
+
+La corriente pasa igual de intensa (el amperímetro marca lo mismo), pero ahora **en sentido contrario**, así que el campo del cable también invierte su sentido y la aguja se desvía hacia el **oeste**, los mismos grados. La brújula no sólo detecta la corriente: detecta su **sentido**.
+
+</Predice>
+
+<Aside type="note" title="Para curiosos: ¿cuántos grados se desvía?">
+El campo magnético de un cable largo y recto a una distancia $d$ es $B = \dfrac{2\times 10^{-7}\,I}{d}$ (en teslas, con $I$ en amperes y $d$ en metros). Con $d = 2$ cm y $I = 1$ A sale $B = 10\ \mu\text{T}$. La componente horizontal del campo terrestre en México es del orden de unos $25\ \mu\text{T}$ (valor ilustrativo; varía con el lugar). La aguja apunta en la dirección **de la suma** de los dos campos, perpendiculares entre sí, así que la desviación es $\theta = \arctan\dfrac{10}{25} \approx 21.8^\circ$. Esa es la cuenta que hace la simulación.
+</Aside>
+
+### Hacia dónde vamos
+
+Oersted mostró que **la electricidad produce magnetismo**. Faraday (lección 2.2) demostró, once años después, que también ocurre al revés: **un imán en movimiento produce corriente**. Mover un imán cerca de una bobina es, en esencia, lo que hacen las turbinas de **Laguna Verde, Cerro Prieto o La Venta**. Pero primero hay que entender cómo se mueve esa energía de la planta a tu casa (lección 2.1), y para eso necesitas bien aprendidas $P = VI$ y $P = I^2R$.
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Corriente" expr="I = \dfrac{q}{t}">A = C/s; sentido convencional del + al −</Formula>
+<Formula titulo="Voltaje" expr="V = \dfrac{E}{q}">V = J/C</Formula>
+<Formula titulo="Ley de Ohm" expr="V = I\,R">V = A·Ω; sólo para materiales óhmicos</Formula>
+<Formula titulo="Potencia eléctrica" expr="P = V\,I">W = V·A = J/s</Formula>
+<Formula titulo="Potencia con la resistencia" expr="P = I^2 R = \dfrac{V^2}{R}">Útil cuando no conoces V o I</Formula>
+<Formula titulo="Campo de un cable (curiosos)" expr="B = \dfrac{2\times10^{-7}\,I}{d}">T; cable largo y recto</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="20 mA a A (corriente de un LED)"
+  inicio="20|mA"
+  factores="1|A|1000|mA"
+  porques="Un ampere son 1000 miliamperes. Ponemos «mA» abajo en el factor para que se tache con la de arriba en la cantidad original."
+  calculo="\dfrac{20}{1000}\un{A}"
+  resultado="0.020\un{A}"
+/>
+
+<Conversor
+  titulo="2.2 kΩ a Ω (una resistencia común)"
+  inicio="2.2|kΩ"
+  factores="1000|Ω|1|kΩ"
+  porques="Un kiloohm son 1000 ohms. Ponemos «kΩ» abajo para que se tache."
+  calculo="2.2\times 1000\un{\Omega}"
+  resultado="2200\un{\Omega}"
+/>
+
+<Conversor
+  titulo="1.2 kW a W (la plancha de la casa)"
+  inicio="1.2|kW"
+  factores="1000|W|1|kW"
+  porques="Un kilowatt son 1000 watts. Ponemos «kW» abajo para que se tache."
+  calculo="1.2\times 1000\un{W}"
+  resultado="1200\un{W}"
+/>
+
+<Aside type="tip" title="Prefijos que verás todo el tiempo">
+mili (m) $=10^{-3}$, kilo (k) $=10^{3}$, mega (M) $=10^{6}$. Más sobre prefijos y conversión en la herramienta 🧰 0.2. **Antes de sustituir en una fórmula, pasa todo a unidades base**: A, V, $\Omega$, W.
+</Aside>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: Una resistencia conectada a una pila de 9 V
+
+Una resistencia de $R = 450\ \Omega$ se conecta a una pila de $V = 9$ V. ¿Cuánta corriente pasa y cuánta potencia se disipa? (Es el caso inicial de la simulación.)
+
+<PasoAPaso titulo="Corriente y potencia en el circuito simple">
+<Paso expr="V = 9\un{V},\quad R = 450\un{\Omega}" inicio>
+Anotamos los datos, ya en unidades base (V y $\Omega$): no hay nada que convertir.
+</Paso>
+<Paso op="I = \dfrac{V}{R}" opTexto="ley de Ohm despejada" expr="I = \dfrac{9\un{V}}{450\un{\Omega}}">
+Queremos la corriente y conocemos $V$ y $R$, así que usamos $I = V/R$ (sección 3.3).
+</Paso>
+<Paso op="\div" expr="\boxed{I = 0.020\un{A} = 20\un{mA}}" herramienta="0.4">
+$\dfrac{9}{450} = \dfrac{1}{50} = 0.02$. Las unidades: $\dfrac{\text{V}}{\Omega} = \text{A}$ $\checkmark$.
+</Paso>
+<Paso op="P = V\,I" expr="P = (9\un{V})(0.020\un{A}) = \boxed{0.18\un{W}}">
+Con $V$ y $I$ a la mano, la forma más directa es $P = VI$. Es una potencia pequeña: la resistencia sólo se calienta un poco.
+</Paso>
+<Paso op="P = I^2 R" opTexto="comprobación" expr="(0.020)^2(450) = 0.0004\times 450 = 0.18\un{W}\;\checkmark" herramienta="0.5">
+Verificamos con la otra forma de la potencia. Coincide: así sabemos que las fórmulas son consistentes entre sí.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: ¿Cuánta corriente jala una plancha?
+
+Una plancha de $1200$ W se conecta a la red de $127$ V. ¿Cuánta corriente consume? ¿Cuál es la resistencia de su elemento calefactor?
+
+<PasoAPaso titulo="Una plancha en la red de 127 V">
+<Paso expr="P = 1200\un{W},\quad V = 127\un{V}" inicio>
+Datos: la potencia que dice la etiqueta del aparato y el voltaje de la red en México.
+</Paso>
+<Paso op="P = VI \;\Rightarrow\; I = \dfrac{P}{V}" opTexto="despejamos I" expr="I = \dfrac{P}{V} = \dfrac{1200\un{W}}{127\un{V}}" herramienta="0.3">
+Partimos de $P = VI$ y dividimos ambos lados entre $V$ para dejar sola a $I$.
+</Paso>
+<Paso op="\div" expr="\boxed{I \approx 9.45\un{A}}">
+$1200 \div 127 \approx 9.449$. Más de 9 amperes: ¡es unas 470 veces la corriente de un LED!
+</Paso>
+<Paso op="R = \dfrac{V}{I}" opTexto="ley de Ohm" expr="R = \dfrac{127\un{V}}{9.45\un{A}} \approx \boxed{13.4\un{\Omega}}">
+Con voltaje y corriente conocidos, la resistencia sale de $R = V/I$. Es una resistencia **muy pequeña** comparada con la de la pila de 9 V, y por eso pasa tanta corriente.
+</Paso>
+<Paso op="\text{¿y dos planchas?}" expr="2\times 9.45 \approx 18.9\un{A}" >
+En una casa, los enchufes de un mismo circuito están protegidos por un interruptor (termomagnético) que se dispara si la corriente supera, por ejemplo, $15$ A. Dos planchas juntas pedirían $18.9$ A $> 15$ A: **el interruptor se dispara**, y es lo que debe pasar: sin protección, los cables se calentarían peligrosamente (lección 2.1).
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: La resistencia de un foco de 60 W
+
+Un foco incandescente de $60$ W se conecta a $127$ V. ¿Cuál es la resistencia de su filamento **cuando está encendido**?
+
+<PasoAPaso titulo="Resistencia a partir de P y V">
+<Paso expr="P = \dfrac{V^2}{R}" inicio>
+Conocemos $P$ y $V$ (no $I$), así que la forma más conveniente es $P = V^2/R$ (sección 3.4).
+</Paso>
+<Paso op="\times R" opTexto="en ambos lados" expr="P\,\cam{R} = V^2" herramienta="0.3">
+$R$ está en el denominador. Multiplicamos ambos lados por $R$ para subirla.
+</Paso>
+<Paso op="\div P" opTexto="en ambos lados" expr="R = \dfrac{V^2}{\cam{P}}" herramienta="0.3">
+Ahora $R$ está multiplicada por $P$; dividimos entre $P$ para dejarla sola.
+</Paso>
+<Paso op="\text{sustituimos}" expr="R = \dfrac{(127\un{V})^2}{60\un{W}} = \dfrac{16\,129\un{V^2}}{60\un{W}}" herramienta="0.5">
+$127^2 = 16\,129$. Elevamos al cuadrado **el número y la unidad**.
+</Paso>
+<Paso op="\div" expr="\boxed{R \approx 269\un{\Omega}}">
+$16\,129 \div 60 \approx 268.8$. La corriente que pasa es $I = \dfrac{60}{127} \approx 0.47$ A. Un detalle físico: esa resistencia es la del filamento **caliente**; en frío es varias veces menor, por eso los focos suelen fundirse justo al encender.
+</Paso>
+</PasoAPaso>
+
+## 6. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **No convertir antes de sustituir:** usar mA como si fueran A, o kW como si fueran W. Un error de factor $1000$.
+2. **Confundir corriente con voltaje:** el amperímetro mide la corriente en **serie**; el voltímetro mide el voltaje en **paralelo**.
+3. **Usar la fórmula equivocada de la potencia:** si conoces $V$ y $R$, $P = V^2/R$ (no $P = VR$).
+4. **Olvidar el cuadrado:** $P = I^2R$ es $I$ **al cuadrado**; $I^2R \ne IR^2$.
+5. **Pensar que la corriente se gasta en el foco:** a la salida del foco pasa la misma corriente que entró; lo que se transformó es la energía.
+6. **Creer que el voltaje es una propiedad del aparato:** el aparato no "tiene" voltaje; la **fuente** lo impone (127 V en tu casa) y el aparato determina cuánta corriente jala.
+7. **Dibujar mal la desviación de la brújula:** la aguja se desvía en dirección **perpendicular al cable**, no hacia él ni alejándose de él.
+
+</Aside>
+
+## 7. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="Corriente en una resistencia"
+  nivel="básico"
+  vars="V=3:24:3; R=10:200:10"
+  enunciado="Una resistencia de [[R]] Ω se conecta a una fuente de [[V]] V. ¿Cuánta corriente pasa por ella?"
+  respuesta="V/R"
+  unidad="\text{A}"
+  pistas="Relaciona voltaje, corriente y resistencia con la ley de Ohm: $V = IR$. || Despeja la corriente, que está multiplicada por $R$: divide ambos lados entre $R$ y queda $I = \dfrac{V}{R}$."
+  solucion="Datos: $V = [[V]]\un{V}$ y $R = [[R]]\un{\Omega}$. || De $V = IR$ despejamos $I = \dfrac{V}{R}$. || $I = \dfrac{[[V]]}{[[R]]} \approx [[= V/R]]\un{A}$."
+  errores="V*R :: Multiplicaste $V$ por $R$. De $V = IR$ se despeja $I = V/R$. || R/V :: Invertiste el cociente: la corriente es $V/R$, no $R/V$."
+/>
+
+<Ejercicio
+  titulo="Un secador en la red de la casa"
+  nivel="básico"
+  vars="V=127; P=600:2000:100"
+  enunciado="Un aparato de [[P]] W se conecta a la red de [[V]] V. ¿Cuánta corriente jala?"
+  respuesta="P/V"
+  unidad="\text{A}"
+  pistas="La potencia eléctrica es $P = VI$. || Despeja $I$ dividiendo ambos lados entre $V$: $I = \dfrac{P}{V}$."
+  solucion="De $P = VI$ obtenemos $I = \dfrac{P}{V}$. || $I = \dfrac{[[P]]}{[[V]]} \approx [[= P/V]]\un{A}$."
+  errores="P*V :: Multiplicaste. La corriente se obtiene dividiendo: $I = P/V$. || V/P :: Invertiste el cociente: $I = P/V$."
+/>
+
+<Ejercicio
+  titulo="Resistencia de una parrilla eléctrica"
+  nivel="intermedio"
+  vars="V=127; P=300:2000:100"
+  enunciado="Una parrilla eléctrica disipa [[P]] W cuando se conecta a [[V]] V. ¿Cuál es la resistencia de su elemento calefactor?"
+  respuesta="V**2/P"
+  unidad="\Omega"
+  pistas="Conoces $P$ y $V$ pero no $I$. Usa la forma $P = \dfrac{V^2}{R}$. || Despeja $R$: multiplica ambos lados por $R$ y luego divide entre $P$. Queda $R = \dfrac{V^2}{P}$."
+  solucion="Usamos $P = \dfrac{V^2}{R}$ y despejamos $R = \dfrac{V^2}{P}$. || $R = \dfrac{([[V]])^2}{[[P]]} = \dfrac{[[= V**2|0]]}{[[P]]} \approx [[= V**2/P]]\un{\Omega}$."
+  errores="V/P :: Olvidaste elevar el voltaje al cuadrado: $R = V^2/P$. || P/V**2 :: Invertiste el despeje: $R = V^2/P$, no $P/V^2$."
+/>
+
+<Ejercicio
+  titulo="¿Se dispara el interruptor?"
+  nivel="reto"
+  vars="V=127; P1=600:1500:100; P2=400:1200:100"
+  enunciado="En la cocina de una casa hay un interruptor termomagnético de 15 A. Se conectan al mismo circuito de [[V]] V una plancha de [[P1]] W y una cafetera de [[P2]] W. ¿Qué corriente total circula? (Después compárala con 15 A para decidir si el interruptor se dispara.)"
+  respuesta="(P1+P2)/V"
+  unidad="\text{A}"
+  pistas="Los aparatos conectados al mismo enchufe están en **paralelo**: cada uno jala su propia corriente y las corrientes se suman. || Calcula cada corriente con $I = \dfrac{P}{V}$, y súmalas. También puedes sumar primero las potencias y dividir entre $V$ una sola vez."
+  solucion="Corriente de la plancha: $I_1 = \dfrac{[[P1]]}{[[V]]} \approx [[= P1/V]]\un{A}$. || Corriente de la cafetera: $I_2 = \dfrac{[[P2]]}{[[V]]} \approx [[= P2/V]]\un{A}$. || Total: $I = I_1 + I_2 \approx [[= (P1+P2)/V]]\un{A}$. || Si ese valor es **mayor que 15 A** el interruptor se dispara; si es menor, aguanta."
+  errores="P1/V :: Sólo calculaste la corriente de la plancha; faltó sumar la de la cafetera. || (P1+P2)/V/2 :: No se promedian: las corrientes de aparatos en paralelo se suman."
+/>
+
+## 8. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Decir qué mide cada cantidad ($I$, $V$, $R$, $P$) y en qué unidad.
+- [ ] Despejar $I$ y $R$ de $V = IR$ sin equivocarte de operación.
+- [ ] Deducir $P = VI$ a partir de las definiciones de voltaje y de corriente.
+- [ ] Elegir entre $P = VI$, $P = I^2R$ y $P = V^2/R$ según los datos que tienes.
+- [ ] Calcular cuánta corriente jala un aparato de potencia conocida en 127 V.
+- [ ] Explicar qué observó Oersted y por qué la aguja se desvía en un sentido y en el contrario al invertir la corriente.
+- [ ] Convertir mA a A y kW a W escribiendo los factores de conversión.
+
+**Siguiente:** en la **2.1 (Plantas generadoras y transmisión)** usarás $P = I^2R$ para entender por qué la electricidad viaja a cientos de miles de volts, y en la **2.2 (Ley de Faraday)** verás el efecto inverso al de Oersted: cómo el magnetismo genera corriente.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica 1: la brújula de Oersted.** Material: una brújula, 1 m de cable de cobre con aislante, una pila de 1.5 V o 4.5 V (con portapilas), una resistencia o un foco de linterna en serie, y cinta.
+
+1. Alinea el cable sobre la brújula, paralelo a la aguja (norte-sur).
+2. Conecta **brevemente** (2 o 3 segundos) el circuito, con el foco o la resistencia **en serie** para limitar la corriente. **Nunca** conectes el cable directo a la pila (cortocircuito): se calienta, descarga la pila muy rápido y puede quemar.
+3. Observa la desviación. Invierte los polos de la pila y observa de nuevo. Después enrolla el cable en una bobina de varias vueltas sobre la brújula: ¿cambia la desviación?
+
+**Práctica 2: comprobar la ley de Ohm.** Con un multímetro y tres resistencias distintas (por ejemplo 100, 220 y 470 $\Omega$) mide el voltaje y la corriente con 1, 2 y 3 pilas en serie. Grafica $V$ contra $I$ (herramienta 🧰 0.9): debe salir una recta cuya **pendiente** es la resistencia $R$.
+
+**Variables a controlar (1.12):** misma resistencia al variar $V$ (o mismo $V$ al variar $R$), contactos firmes, mediciones rápidas para que la resistencia no se caliente (si cambia su temperatura, cambia $R$).
+
+**Preguntas de cierre:** ¿Por qué un foco de 100 W jala más corriente que uno de 60 W si los dos están en 127 V? ¿Qué pasaría con la brújula si el cable tuviera corriente alterna de 60 Hz? (La aguja vibraría demasiado rápido para seguirla: se verá casi quieta. Es un buen gancho para la lección 2.2.)
+
+**Para quien va adelantado:** que calcule la desviación de la brújula con una corriente de $2$ A a $2$ cm del cable y la compare con el valor que da la simulación. ($B = 20\ \mu\text{T}$, $\theta \approx 38.7^\circ$.)
+
+</NotaAsesor>
