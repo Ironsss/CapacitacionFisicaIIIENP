@@ -1,0 +1,73 @@
+---
+/** Escribe un número y ve cómo se pasa a notación científica, paso a paso y en la calculadora. */
+---
+
+<section class="sim" data-traductor>
+  <header class="sim-cab">
+    <span class="sim-etq">Interactivo</span>
+    <h4 class="sim-titulo">Traductor a notación científica</h4>
+  </header>
+  <label class="trad-in">
+    <span>Escribe un número (prueba con <code>6371000</code>, <code>0.00045</code> o <code>299792458</code>):</span>
+    <input type="text" inputmode="decimal" value="6371000" data-num autocomplete="off" />
+  </label>
+  <div class="trad-ej">
+    Ejemplos:
+    <button type="button" class="btn" data-ej="6371000">Radio de la Tierra (m)</button>
+    <button type="button" class="btn" data-ej="0.000000000066743">G</button>
+    <button type="button" class="btn" data-ej="0.00000000000000000016">Carga del electrón (C)</button>
+    <button type="button" class="btn" data-ej="5970000000000000000000000">Masa de la Tierra (kg)</button>
+  </div>
+  <div class="trad-out" data-out aria-live="polite"></div>
+</section>
+
+<script>
+  import { tex } from '../lib/tex';
+
+  document.querySelectorAll<HTMLElement>('[data-traductor]').forEach((raiz) => {
+    const inp = raiz.querySelector<HTMLInputElement>('[data-num]')!;
+    const out = raiz.querySelector<HTMLElement>('[data-out]')!;
+
+    const pintar = () => {
+      const crudo = inp.value.trim().replace(/\s/g, '').replace(/,/g, '.');
+      const x = Number(crudo);
+      if (!crudo || !isFinite(x)) { out.innerHTML = '<p>Escribe un número válido (usa punto decimal).</p>'; return; }
+      if (x === 0) { out.innerHTML = '<p>El cero no se escribe en notación científica: es simplemente 0.</p>'; return; }
+      const signo = x < 0 ? '-' : '';
+      const abs = Math.abs(x);
+      const e = Math.floor(Math.log10(abs) + 1e-12);
+      // Mantisa con hasta 6 cifras significativas, sin ceros de sobra
+      const m = +(abs / 10 ** e).toPrecision(6);
+      const mStr = String(m);
+      const lugares = Math.abs(e);
+      const dir = e > 0 ? 'a la izquierda' : 'a la derecha';
+      const explicacion = e === 0
+        ? 'El número ya está entre 1 y 10, así que el exponente es 0 (porque $10^0 = 1$).'
+        : `Movemos el punto decimal <strong>${lugares} ${lugares === 1 ? 'lugar' : 'lugares'} ${dir}</strong> hasta que quede un solo dígito distinto de cero antes del punto: <strong>${mStr}</strong>. `
+          + (e > 0
+            ? `El número original es <strong>grande</strong> (mayor que 10): para compensar, multiplicamos por $10^{${e}}$ (exponente <strong>positivo</strong>).`
+            : `El número original es <strong>pequeño</strong> (menor que 1): para compensar, multiplicamos por $10^{${e}}$ (exponente <strong>negativo</strong>).`);
+      const html = (s: string) => s.replace(/\$([^$]+)\$/g, (_m, t) => tex(t));
+      out.innerHTML = `
+        <div class="trad-res">${tex(`${signo}${crudo.replace(/^-/, '').length > 18 ? '\\text{(tu número)}' : crudo.replace(/^-/, '')} = \\boxed{${signo}${mStr}\\times 10^{${e}}}`, true)}</div>
+        <p>${html(explicacion)}</p>
+        <p><strong>En la calculadora:</strong> <kbd>${signo}${mStr}</kbd> <kbd>EXP</kbd> <kbd>${e < 0 ? '(−)' : ''}${lugares}</kbd>
+        &nbsp;(en algunas la tecla se llama <kbd>EE</kbd> o <kbd>×10ˣ</kbd>). <em>No</em> teclees <kbd>× 10</kbd> antes de <kbd>EXP</kbd>: la tecla ya incluye el 10.</p>
+        <p><strong>En una hoja de cálculo o en esta guía:</strong> <code>${signo}${mStr}e${e}</code></p>`;
+    };
+    inp.addEventListener('input', pintar);
+    raiz.querySelectorAll<HTMLButtonElement>('[data-ej]').forEach((b) => b.addEventListener('click', () => { inp.value = b.dataset.ej!; pintar(); }));
+    pintar();
+  });
+</script>
+
+<style>
+  .trad-in { display: flex; flex-direction: column; gap: 0.3rem; margin-top: 0.7rem; }
+  .trad-in input { font: inherit; font-size: 1.1rem; padding: 0.5rem 0.7rem; border-radius: 0.5rem; border: 1px solid var(--sl-color-gray-4); background: var(--sl-color-bg); color: var(--sl-color-white); max-width: 22rem; }
+  .trad-ej { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.6rem !important; font-size: 0.85rem; }
+  .trad-ej > * { margin: 0 !important; }
+  .trad-ej .btn { font-size: 0.8rem; padding: 0.25rem 0.6rem; }
+  .trad-out { margin-top: 0.8rem !important; padding: 0.6rem 0.9rem; border-radius: 0.6rem; background: var(--sl-color-bg); border: 1px solid var(--sl-color-gray-5); }
+  .trad-out :global(p) { margin: 0.4rem 0 0 !important; }
+  .trad-out :global(kbd) { font-family: ui-monospace, monospace; font-size: 0.85em; padding: 0.05rem 0.35rem; border: 1px solid var(--sl-color-gray-4); border-bottom-width: 2px; border-radius: 0.3rem; }
+</style>

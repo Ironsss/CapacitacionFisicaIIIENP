@@ -1,0 +1,220 @@
+---
+title: 0.2 Prefijos SI y conversión de unidades
+description: El método de los factores unitarios para convertir cualquier unidad sin memorizar reglas, incluidas unidades compuestas, al cuadrado y temperaturas.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="¿Dónde la vas a usar?">
+Siempre que sustituyas en una fórmula. Las fórmulas de física sólo funcionan si **todo está en las unidades del Sistema Internacional (SI)**: metros, kilogramos, segundos, kelvin. Los problemas te dan km, horas, rpm, kWh y °C a propósito.
+</Aside>
+
+<NotaAsesor>
+
+**Diagnóstico:** pregunta "¿cuántos cm² hay en 1 m²?". Casi todos responden 100. Si es tu caso, dedica tiempo a la sección 4.
+
+**Hábito que hay que construir:** que escriban las unidades en **cada** renglón de la cuenta, no sólo al final. Así detectan solos cuando la unidad que queda no es la que buscaban.
+
+</NotaAsesor>
+
+## 1. Las unidades del SI
+
+| Magnitud | Unidad SI | Símbolo |
+| --- | --- | --- |
+| Longitud | metro | m |
+| Masa | kilogramo | kg |
+| Tiempo | segundo | s |
+| Temperatura | kelvin | K |
+| Corriente eléctrica | ampere | A |
+
+Las demás se construyen con éstas: velocidad en m/s, fuerza en newtons ($\mathrm{N} = \mathrm{kg\,m/s^2}$), energía en joules ($\mathrm{J} = \mathrm{N\,m}$) y potencia en watts ($\mathrm{W} = \mathrm{J/s}$). Ojo: **la unidad SI de masa es el kilogramo, no el gramo.**
+
+## 2. Prefijos
+
+Un prefijo es una potencia de 10 "pegada" a la unidad. Para quitarlo, **cámbialo por su potencia de 10**.
+
+| Prefijo | Símbolo | Vale | Ejemplo |
+| --- | --- | --- | --- |
+| giga | G | $10^{9}$ | 1 GW = $10^9$ W (una central grande) |
+| mega | M | $10^{6}$ | 1 MW = $10^6$ W |
+| kilo | k | $10^{3}$ | 1 km = $10^3$ m |
+| centi | c | $10^{-2}$ | 1 cm = $10^{-2}$ m |
+| mili | m | $10^{-3}$ | 1 mA = $10^{-3}$ A |
+| micro | μ | $10^{-6}$ | 1 μm = $10^{-6}$ m |
+| nano | n | $10^{-9}$ | 1 nm = $10^{-9}$ m |
+
+Ejemplos: $35\,786\text{ km} = 35\,786\times 10^{3}\text{ m} = 3.5786\times 10^{7}\text{ m}$, y $250\text{ mA} = 250\times 10^{-3}\text{ A} = 0.25\text{ A}$.
+
+<Aside type="caution">
+La **m** minúscula sola es metro, pero pegada antes de otra unidad es **mili** (ms = milisegundo). La **M** mayúscula es **mega**. Un MW es mil millones de veces más que un mW.
+</Aside>
+
+## 3. El método de los factores unitarios
+
+La idea es una sola: **multiplicar por 1 no cambia nada.** Como $1\text{ km} = 1000\text{ m}$, la fracción
+
+$$
+\frac{1000\text{ m}}{1\text{ km}} = 1
+$$
+
+vale 1: arriba y abajo hay **la misma longitud**. Si multiplicamos una cantidad por esta fracción, no cambia de valor, sólo de unidades. La regla para acomodar el factor:
+
+> La unidad que quieres **eliminar** va en el lado **contrario** al que está, para que se tache.
+
+<Conversor
+  titulo="1 día a segundos"
+  inicio="1|día"
+  factores="24|h|1|día :: 60|min|1|h :: 60|s|1|min"
+  porques="Un día tiene 24 horas. «día» va abajo para tacharse. || Una hora tiene 60 minutos. || Un minuto tiene 60 segundos."
+  calculo="1\times 24\times 60\times 60\un{s}"
+  resultado="86\,400\un{s}"
+/>
+
+<Conversor
+  titulo="60 km/h a m/s"
+  inicio="60|km|h"
+  factores="1000|m|1|km :: 1|h|3600|s"
+  porques="Para tachar «km» (que está arriba), el factor lleva km abajo. || La hora está abajo, así que el factor la lleva arriba."
+  calculo="\dfrac{60\times 1000}{3600}\un{m/s}"
+  resultado="16.7\un{m/s}"
+/>
+
+**Unidades compuestas.** Un kilowatt-hora (kWh) es un kilowatt **por** una hora: dos unidades multiplicadas, y cada una se convierte por separado.
+
+<Conversor
+  titulo="5 kWh a joules (energía que consume un foco de 100 W en 50 h)"
+  inicio="5|kW h"
+  factores="1000|W|1|kW :: 3600|s|1|h :: 1|J|1|W s"
+  porques="Un kilowatt son 1000 watts. || Una hora son 3600 segundos. || Un watt es un joule por segundo, así que un watt por segundo es un joule: $1\,\mathrm{W\cdot s} = 1\,\mathrm{J}$."
+  calculo="5\times 1000\times 3600\un{J}"
+  resultado="1.8\times 10^{7}\un{J}"
+/>
+
+<Predice
+  pregunta="Conviertes 3 horas a segundos y te sale 0.000 83 s. ¿Qué pasó?"
+  opciones="Nada, está bien. || Pusiste el factor al revés: dividiste entre 3600 en lugar de multiplicar. || Te faltó convertir los minutos."
+  correcta={1}
+>
+
+**Prueba de sentido común:** el segundo es una unidad **más chica** que la hora, así que en segundos **el número debe crecer**. Si la unidad nueva es más pequeña, el número sale más grande, y viceversa. Si te sale al revés, el factor está volteado: las horas no se tacharon.
+
+</Predice>
+
+## 4. Unidades al cuadrado y al cubo
+
+<PasoAPaso titulo="¿Cuántos m² hay en 1 km²?">
+<Paso expr="1\un{km^2} = 1\un{km}\times 1\un{km}" inicio>
+Un km² es un cuadrado de 1 km por lado. La unidad "km²" significa km **por** km.
+</Paso>
+<Paso op="1\un{km} = 1000\un{m}" opTexto="en cada lado" expr="1\un{km^2} = \cam{1000\un{m}}\times \cam{1000\un{m}}">
+Cada lado mide 1000 m. **Hay que convertir los dos.**
+</Paso>
+<Paso op="\times" expr="\boxed{1\un{km^2} = 1\,000\,000\un{m^2} = 10^{6}\un{m^2}}" herramienta="0.5">
+$1000\times 1000 = 10^{6}$ y $\mathrm{m}\times\mathrm{m} = \mathrm{m^2}$. **El factor de conversión se eleva al cuadrado**: $(10^3)^2 = 10^6$. Por eso 1 m² son $100^2 = 10\,000$ cm², no 100.
+</Paso>
+</PasoAPaso>
+
+<Conversor
+  titulo="2 km² a m²"
+  inicio="2|km^2"
+  factores="10^{6}|m^2|1|km^2"
+  porques="Como acabamos de ver, $1\,\mathrm{km^2} = (1000)^2\,\mathrm{m^2} = 10^{6}\,\mathrm{m^2}$."
+  calculo="2\times 10^{6}\un{m^2}"
+  resultado="2\times 10^{6}\un{m^2}"
+/>
+
+Para el cubo pasa lo mismo: $1\text{ m}^3 = (100\text{ cm})^3 = 10^{6}\text{ cm}^3$, y $1\text{ L} = 1000\text{ cm}^3 = 10^{-3}\text{ m}^3$.
+
+## 5. Temperatura: la excepción
+
+Grados Celsius y kelvin **no** se convierten multiplicando, porque sus ceros están en lugares distintos. El kelvin empieza en el **cero absoluto**, $-273.15$ °C.
+
+<PasoAPaso titulo="25 °C a kelvin">
+<Paso expr="T_K = T_C + 273.15" inicio>
+La escala kelvin está "corrida" 273.15 grados, pero el tamaño de un grado es el mismo en ambas.
+</Paso>
+<Paso op="T_C = 25" opTexto="sustituimos" expr="T_K = 25 + 273.15">
+Se **suma**, no se multiplica.
+</Paso>
+<Paso op="+" expr="\boxed{T_K = 298.15\un{K} \approx 298\un{K}}">
+Se escribe "298 K", **sin** el símbolo de grado. Una **diferencia** de temperatura vale lo mismo en las dos escalas: subir 10 °C es subir 10 K. La necesitarás para la eficiencia de Carnot (lección 2.5).
+</Paso>
+</PasoAPaso>
+
+## 6. Conversiones que conviene saber
+
+| De | A | Factor |
+| --- | --- | --- |
+| km/h | m/s | dividir entre 3.6 |
+| rpm | rad/s | multiplicar por $\dfrac{2\pi}{60}$ |
+| 1 año | s | $\approx 3.156\times 10^{7}$ s |
+| 1 kWh | J | $3.6\times 10^{6}$ J |
+| 1 cal | J | $4.186$ J |
+| 1 eV | J | $1.602\times 10^{-19}$ J |
+| 1 UA (distancia Tierra-Sol) | m | $1.496\times 10^{11}$ m |
+
+## Errores típicos
+
+<Aside type="danger" title="Cuidado con estos">
+
+1. **Poner el factor al revés.** Haz la prueba: ¿se tachó la unidad que querías quitar?
+2. **Convertir unidades al cuadrado con el factor sin elevar** ($\text{km}^2 \to \text{m}^2$ es $\times 10^6$, no $\times 1000$).
+3. **Usar gramos en lugar de kilogramos.**
+4. **Multiplicar °C para pasar a K.** Se suma 273.15.
+5. **Convertir sólo una de dos unidades compuestas** (en km/h, cambiar los km pero no las horas).
+
+</Aside>
+
+## Practica
+
+<Ejercicio
+  titulo="Horas a segundos"
+  nivel="básico"
+  vars="t=1.5:12:0.5"
+  enunciado="Un satélite tarda [[t]] h en dar una vuelta. ¿Cuánto es en segundos?"
+  respuesta="t*3600"
+  unidad="\text{s}"
+  pistas="Una hora tiene 60 minutos y cada minuto 60 segundos: $1\,\text{h} = 3600\,\text{s}$. || $[[t]]\,\text{h}\times\dfrac{3600\,\text{s}}{1\,\text{h}}$: las horas se tachan."
+  solucion="$[[t]]\,\text{h}\times\dfrac{3600\,\text{s}}{1\,\text{h}} = [[= t*3600|4]]\un{s}$."
+/>
+
+<Ejercicio
+  titulo="Rapidez de un tren"
+  nivel="básico"
+  vars="v=60:300:10"
+  enunciado="Un tren de alta velocidad viaja a [[v]] km/h. ¿Cuál es su rapidez en m/s?"
+  respuesta="v/3.6"
+  unidad="\text{m/s}"
+  pistas="Convierte los km a m (× 1000) y las horas a segundos (÷ 3600). || $[[v]]\,\dfrac{\text{km}}{\text{h}}\times\dfrac{1000\,\text{m}}{1\,\text{km}}\times\dfrac{1\,\text{h}}{3600\,\text{s}}$."
+  solucion="$[[v]]\,\dfrac{\text{km}}{\text{h}}\times\dfrac{1000\,\text{m}}{1\,\text{km}}\times\dfrac{1\,\text{h}}{3600\,\text{s}} = \dfrac{[[v]]\times 1000}{3600} \approx [[= v/3.6]]\un{m/s}$."
+/>
+
+<Ejercicio
+  titulo="Consumo de un refrigerador"
+  nivel="intermedio"
+  vars="E=20:90:5"
+  enunciado="Un refrigerador consume [[E]] kWh al mes. ¿Cuántos joules son? (Escribe la respuesta con «e», por ejemplo 7.2e7)."
+  respuesta="E*3.6e6"
+  unidad="\text{J}"
+  pistas="El kWh es kW por hora. Convierte los kW a W (× 1000) y las horas a segundos (× 3600). || Al final, $\text{W}\cdot\text{s} = \text{J}$. En total, $1\,\text{kWh} = 3.6\times 10^{6}\,\text{J}$."
+  solucion="$[[E]]\,\text{kW}\cdot\text{h}\times\dfrac{1000\,\text{W}}{1\,\text{kW}}\times\dfrac{3600\,\text{s}}{1\,\text{h}} = [[E]]\times 3.6\times 10^{6}\,\text{W}\cdot\text{s}$. || Como $\text{W}\cdot\text{s} = \text{J}$, el resultado es $[[= E*3.6e6]]\un{J}$."
+  errores="E*1000 :: Convertiste los kilowatts pero no las horas. || E*3600 :: Convertiste las horas pero no los kilowatts."
+/>
+
+<Ejercicio
+  titulo="Área de un panel solar"
+  nivel="intermedio"
+  vars="a=5000:30000:500"
+  enunciado="Un panel solar tiene un área de [[a]] cm². ¿Cuántos m² son?"
+  respuesta="a/1e4"
+  unidad="\text{m}^2"
+  pistas="$1\,\text{m} = 100\,\text{cm}$, así que $1\,\text{m}^2 = (100\,\text{cm})^2 = 10\,000\,\text{cm}^2$. || Divide entre 10 000."
+  solucion="$[[a]]\,\text{cm}^2\times\dfrac{1\,\text{m}^2}{10^{4}\,\text{cm}^2} = [[= a/1e4]]\un{m^2}$."
+  errores="a/100 :: Usaste el factor de longitud (100) sin elevarlo al cuadrado. Para áreas es $100^2 = 10\,000$."
+/>

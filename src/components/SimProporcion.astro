@@ -1,0 +1,106 @@
+---
+/** Explorador de proporcionalidad: si x se multiplica por k, ¿por cuánto se multiplica y? */
+import { texMixto as M } from '../lib/tex';
+const relaciones = [
+  { id: '1', etq: 'y \\propto x', n: 1, ej: 'Directa: $v = \\omega r$ (con $\\omega$ fija), $F = ma$, $P = VI$.' },
+  { id: '-1', etq: 'y \\propto \\dfrac{1}{x}', n: -1, ej: 'Inversa: $f = 1/T$, $a_c = v^2/r$ (con $v$ fija).' },
+  { id: '2', etq: 'y \\propto x^2', n: 2, ej: 'Cuadrática: $E_c = \\tfrac12 mv^2$, $a_c = v^2/r$ (con $r$ fijo), pérdidas $P = I^2 R$.' },
+  { id: '-2', etq: 'y \\propto \\dfrac{1}{x^2}', n: -2, ej: 'Inverso del cuadrado: gravedad $F = GMm/r^2$, intensidad de la luz.' },
+  { id: '3', etq: 'y \\propto x^3', n: 3, ej: 'Cúbica: potencia del viento $P = \\tfrac12\\rho A v^3$, volumen de una esfera.' },
+  { id: '0.5', etq: 'y \\propto \\sqrt{x}', n: 0.5, ej: 'Raíz: rapidez orbital $v = \\sqrt{GM/r}$ (inversa de la raíz), $v = \\sqrt{2gh}$.' },
+];
+---
+
+<section class="sim" data-sim-prop>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">¿Qué pasa con y si multiplico x por k?</h4>
+  </header>
+  <div class="prop-rel" role="radiogroup" aria-label="Tipo de relación">
+    {relaciones.map((r, i) => (
+      <label class="prop-op">
+        <input type="radio" name="rel" value={r.id} data-n={r.n} data-ej={r.ej} checked={i === 3} />
+        <span set:html={M(`$${r.etq}$`)} />
+      </label>
+    ))}
+  </div>
+  <div class="sim-lienzo" style="margin-top:.7rem"><canvas data-canvas aria-label="Gráfica de y contra x"></canvas></div>
+  <label class="sim-slider" style="margin-top:.6rem">
+    <span><span>Multiplico <em>x</em> por <em>k</em> =</span> <output data-out-k></output></span>
+    <input type="range" min="0.25" max="4" step="0.25" value="2" data-k />
+  </label>
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+  <p class="prop-ej" data-ejemplos></p>
+</section>
+
+<script>
+  import { tex, texMixto } from '../lib/tex';
+  import { lienzo, colores, texto, ejes } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-prop]').forEach((raiz) => {
+    const canvas = raiz.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const kIn = raiz.querySelector<HTMLInputElement>('[data-k]')!;
+    const radios = Array.from(raiz.querySelectorAll<HTMLInputElement>('input[name=rel]'));
+    const sel = () => radios.find((r) => r.checked)!;
+    const fmtK = (k: number) => {
+      const fr: Record<string, string> = { '0.25': '\\tfrac14', '0.5': '\\tfrac12', '0.75': '\\tfrac34' };
+      return fr[String(k)] ?? String(k);
+    };
+    const fmtY = (v: number) => {
+      if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      const inv = 1 / v;
+      if (Math.abs(inv - Math.round(inv)) < 1e-9) return `\\tfrac{1}{${Math.round(inv)}}`;
+      return v.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+    };
+
+    let st: ReturnType<typeof lienzo> | null = null;
+    const dibujar = () => {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      const n = Number(sel().dataset.n), k = parseFloat(kIn.value);
+      ctx.clearRect(0, 0, w, h);
+      const f = (x: number) => x ** n;
+      const ymax = n > 0 ? Math.max(4, f(4) > 20 ? 20 : f(4)) : 8;
+      const { X, Y } = ejes(ctx, w, h, { x0: 0, x1: 4, y0: 0, y1: ymax }, col, { x: 'x', y: 'y' }, { x: 8, y: 4 });
+      // Curva
+      ctx.strokeStyle = col.acento; ctx.lineWidth = 2.5; ctx.beginPath();
+      let primero = true;
+      for (let i = 1; i <= 400; i++) {
+        const x = (4 * i) / 400, y = f(x);
+        if (y > ymax * 1.05) { primero = true; continue; }
+        if (primero) { ctx.moveTo(X(x), Y(y)); primero = false; } else ctx.lineTo(X(x), Y(y));
+      }
+      ctx.stroke();
+      // Puntos: original (x=1) y nuevo (x=k)
+      const punto = (x: number, y: number, c: string, etq: string) => {
+        const yy = Math.min(y, ymax);
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = c; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(X(x), Y(0)); ctx.lineTo(X(x), Y(yy)); ctx.lineTo(X(0), Y(yy)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(X(x), Y(yy), 6, 0, 2 * Math.PI); ctx.fill();
+        texto(ctx, etq, X(x) + 9, Y(yy) - 8, c, { tam: 12, peso: 700 });
+        if (y > ymax) texto(ctx, '↑ (se sale)', X(x) + 9, Y(yy) + 14, c, { tam: 11 });
+      };
+      punto(1, 1, col.v, 'antes');
+      punto(k, f(k), col.a, 'después');
+
+      raiz.querySelector('[data-out-k]')!.textContent = String(k);
+      const nStr = n === 0.5 ? '1/2' : String(n);
+      const pot = n === 0.5 ? `\\sqrt{${fmtK(k)}}` : n < 0 ? `\\dfrac{1}{(${fmtK(k)})^{${-n}}}` : `(${fmtK(k)})^{${n}}`;
+      raiz.querySelector('[data-calc]')!.innerHTML = [
+        tex(`x \\to ${fmtK(k)}\\,x \\quad\\Longrightarrow\\quad y \\to ${pot}\\; y = ${fmtY(f(k))}\\; y`),
+        `<div>${texMixto(`Regla: si $y \\propto x^{${nStr}}$ y $x$ se multiplica por $k$, entonces $y$ se multiplica por $k^{${nStr}}$.`)}</div>`,
+      ].map((s, i) => `<div class="${i === 1 ? 'calc-texto' : 'calc-fila'}">${s}</div>`).join('');
+      raiz.querySelector('[data-ejemplos]')!.innerHTML = texMixto(sel().dataset.ej!);
+    };
+
+    st = lienzo(canvas, (w) => Math.max(240, Math.min(340, w * 0.6)), () => dibujar());
+    kIn.addEventListener('input', dibujar);
+    radios.forEach((r) => r.addEventListener('change', dibujar));
+    dibujar();
+  });
+</script>
+
+<style>
+  .prop-ej { font-size: 0.92rem; margin-top: 0.6rem !important; }
+</style>

@@ -1,0 +1,162 @@
+---
+title: 0.9 Gráficas, pendiente y linealización
+description: Leer gráficas, calcular e interpretar la pendiente, transformar curvas en rectas y hacer un ajuste lineal en una hoja de cálculo.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import Formula from '../../../components/Formula.astro';
+import SimLinealizacion from '../../../components/SimLinealizacion.astro';
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="¿Dónde la vas a usar?">
+En todas las prácticas de laboratorio (procedimental 1.16 / 2.16: "graficación y obtención de curvas"). Con una gráfica bien hecha se descubren leyes, como la tercera ley de Kepler, y se miden cosas que no se pueden medir directamente, como la masa del Sol.
+</Aside>
+
+<NotaAsesor>
+
+**Objetivo:** que entiendan que **la pendiente tiene unidades y significado físico**. No es "un número que sale".
+
+**Actividad sugerida:** usar la simulación de los planetas como cuadro POE. Primero que predigan qué gráfica dará una recta, luego que prueben y al final que expliquen por qué con 4 planetas "todo parece recto".
+
+</NotaAsesor>
+
+## 1. La recta y su pendiente
+
+Una recta se escribe
+
+$$
+y = m\,x + b
+$$
+
+- $m$ es la **pendiente**: cuánto sube $y$ por cada unidad que avanza $x$.
+- $b$ es la **ordenada al origen**: el valor de $y$ cuando $x = 0$.
+
+Con dos puntos de la recta, $(x_1, y_1)$ y $(x_2, y_2)$:
+
+$$
+m = \frac{\Delta y}{\Delta x} = \frac{y_2 - y_1}{x_2 - x_1}
+$$
+
+<PasoAPaso titulo="Pendiente de una gráfica posición contra tiempo">
+<Paso expr="(t_1, x_1) = (2\un{s},\, 10\un{m}),\qquad (t_2, x_2) = (6\un{s},\, 30\un{m})" inicio>
+Dos puntos leídos de una gráfica de posición (eje vertical) contra tiempo (eje horizontal).
+</Paso>
+<Paso op="\Delta" opTexto="restar" expr="m = \frac{30\un{m} - 10\un{m}}{6\un{s} - 2\un{s}} = \frac{20\un{m}}{4\un{s}}">
+Siempre "segundo menos primero", **en el mismo orden** arriba y abajo.
+</Paso>
+<Paso op="\div" expr="\boxed{m = 5\un{m/s}}">
+**La pendiente tiene unidades:** las del eje vertical entre las del eje horizontal. En una gráfica de posición contra tiempo, la pendiente es la **velocidad**.
+</Paso>
+</PasoAPaso>
+
+**Significado de la pendiente en gráficas típicas:**
+
+| Gráfica ($y$ contra $x$) | La pendiente es... |
+| --- | --- |
+| posición contra tiempo | velocidad |
+| velocidad contra tiempo | aceleración |
+| fuerza contra aceleración | masa |
+| voltaje contra corriente | resistencia (ley de Ohm) |
+| $T^2$ contra $r^3$ | $4\pi^2/GM$ (tercera ley de Kepler) |
+
+## 2. Linealizar: convertir una curva en recta
+
+Es difícil saber a ojo si una curva es $x^2$, $x^3$ o $\sqrt x$. Pero una **recta** se reconoce fácil. El truco es: **si sospechas que $y \propto x^n$, grafica $y$ contra $x^n$.** Si la sospecha es correcta, sale una recta que pasa por el origen.
+
+<SimLinealizacion />
+
+<PasoAPaso titulo="¿Qué nos dice la pendiente de T² contra a³?">
+<Paso expr="T^2 = m\,a^3" inicio>
+La simulación muestra que $T^2$ contra $a^3$ es una recta que pasa por el origen ($b = 0$).
+</Paso>
+<Paso op="m \approx 1" opTexto="en años y UA" expr="T^2 = a^3">
+Con $T$ en años y $a$ en unidades astronómicas, la pendiente es 1. Es la tercera ley de Kepler en su forma más sencilla.
+</Paso>
+<Paso op="\text{en SI}" expr="m = \frac{T^2}{a^3} = \frac{4\pi^2}{G M_{\odot}}">
+En unidades del SI la pendiente vale $\dfrac{4\pi^2}{GM_\odot}$ (lo deducirás en la lección 1.5). Con $T = 3.156\times 10^{7}$ s y $a = 1.496\times 10^{11}$ m para la Tierra, sale $m = 2.97\times 10^{-19}\,\mathrm{s^2/m^3}$.
+</Paso>
+<Paso op="\text{despejar } M_\odot" expr="M_\odot = \frac{4\pi^2}{G\,m} = \frac{39.48}{(6.674\times 10^{-11})(2.97\times 10^{-19})} \approx \boxed{2.0\times 10^{30}\un{kg}}" herramienta="0.3">
+**¡Pesamos el Sol con una gráfica!** Esto es lo que hace poderosa a la linealización: la pendiente se convierte en una medición.
+</Paso>
+</PasoAPaso>
+
+<Predice
+  pregunta="En una práctica mides la distancia $d$ que cae una pelota en distintos tiempos $t$, y sospechas que $d = \tfrac12 g t^2$. ¿Qué gráfica debes hacer para obtener una recta?"
+  opciones="$d$ contra $t$ || $d$ contra $t^2$ || $d^2$ contra $t$"
+  correcta={1}
+>
+
+Si $d = \tfrac12 g\,t^2$, entonces $d$ contra $t^2$ es una recta con pendiente $\tfrac12 g$. Con la pendiente obtienes la gravedad: $g = 2m$.
+
+</Predice>
+
+## 3. Ajuste lineal en una hoja de cálculo
+
+Los datos reales nunca caen exactos sobre una recta. La **recta de mejor ajuste** (mínimos cuadrados) es la que pasa "lo más cerca posible" de todos los puntos. En Excel o Google Sheets:
+
+<Steps>
+
+1. Escribe los datos en dos columnas, por ejemplo `a` en la columna A y `T` en la columna B.
+
+2. Crea las columnas transformadas: en C2 escribe `=A2^3` y en D2 `=B2^2`, y arrástralas hacia abajo.
+
+3. Selecciona las columnas C y D e inserta un **gráfico de dispersión** (sólo puntos, sin líneas).
+
+4. Agrega una **línea de tendencia lineal** y marca "mostrar ecuación" y "mostrar R²".
+
+5. Lee la pendiente en la ecuación $y = mx + b$. Si $R^2$ está muy cerca de 1, el modelo es bueno.
+
+</Steps>
+
+También puedes calcular la pendiente directo con `=PENDIENTE(D2:D9; C2:C9)` (en inglés, `SLOPE`).
+
+## Errores típicos
+
+<Aside type="danger" title="Cuidado con estos">
+
+1. **Olvidar las unidades de la pendiente.**
+2. **Restar en distinto orden** arriba y abajo al calcular $\Delta y / \Delta x$.
+3. **Unir los puntos con líneas** en lugar de trazar una recta de ajuste.
+4. **Confiar en pocos datos cercanos**: en un rango pequeño, casi cualquier curva parece recta.
+5. **Confundir ejes**: "$y$ contra $x$" significa $y$ en el eje vertical.
+
+</Aside>
+
+## Resumen
+
+<div class="formulario">
+<Formula titulo="Recta" expr="y = mx + b">m pendiente, b ordenada al origen</Formula>
+<Formula titulo="Pendiente" expr="m = \dfrac{y_2 - y_1}{x_2 - x_1}">unidades de y entre unidades de x</Formula>
+<Formula titulo="Linealizar" expr="y\propto x^n \Rightarrow \text{graficar } y \text{ contra } x^n">si sale recta, la sospecha es correcta</Formula>
+<Formula titulo="Kepler" expr="T^2 = \dfrac{4\pi^2}{GM}\,a^3">la pendiente da la masa central</Formula>
+</div>
+
+## Practica
+
+<Ejercicio
+  titulo="Pendiente de una gráfica"
+  nivel="básico"
+  vars="t1=1:4:1; t2=6:10:1; x1=5:20:1; v=2:9:0.5"
+  enunciado="En una gráfica de posición contra tiempo, la recta pasa por $([[t1]]\un{s},\, [[x1]]\un{m})$ y por $([[t2]]\un{s},\, [[= x1+v*(t2-t1)|0]]\un{m})$. ¿Cuál es la velocidad?"
+  respuesta="v"
+  unidad="\text{m/s}"
+  pistas="La velocidad es la pendiente: $\dfrac{\Delta x}{\Delta t}$. || Resta segundo menos primero en ambos casos."
+  solucion="$v = \dfrac{[[= x1+v*(t2-t1)|0]] - [[x1]]}{[[t2]] - [[t1]]} = \dfrac{[[= v*(t2-t1)|0]]}{[[= t2-t1|0]]} = [[v]]\un{m/s}$."
+  errores="1/v :: Invertiste la pendiente: es $\Delta x$ (vertical) entre $\Delta t$ (horizontal)."
+/>
+
+<Ejercicio
+  titulo="Masa de Júpiter con sus lunas"
+  nivel="reto"
+  vars="G=6.674e-11; k=3.1e-16"
+  enunciado="Graficando $T^2$ contra $a^3$ para las lunas de Júpiter (en unidades del SI) se obtiene una recta con pendiente $m = 3.1\times 10^{-16}\,\mathrm{s^2/m^3}$. Usa $M = \dfrac{4\pi^2}{G\,m}$ con $G = 6.674\times 10^{-11}$ para calcular la masa de Júpiter."
+  respuesta="4*pi**2/(G*k)"
+  unidad="\text{kg}"
+  pistas="Primero el denominador: $G\,m = (6.674\times 10^{-11})(3.1\times 10^{-16})$ (se suman los exponentes). || Luego divide $4\pi^2 \approx 39.48$ entre ese resultado (se resta el exponente)."
+  solucion="$G\,m = (6.674\times 10^{-11})(3.1\times 10^{-16}) = [[= G*k|4]]$. || $M = \dfrac{39.48}{[[= G*k|4]]} \approx [[= 4*pi**2/(G*k)]]\un{kg}$, unas 318 veces la masa de la Tierra."
+  errores="G*k/(4*pi**2) :: Invertiste la fórmula: $M = 4\pi^2/(Gm)$."
+/>

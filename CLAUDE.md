@@ -45,12 +45,18 @@ La referencia con ejemplos está en `README.md`. Resumen:
 | `Formula` | Tarjeta del formulario, dentro de `<div class="formulario">` |
 | `SimMCU` | Simulación con canvas; patrón a seguir para nuevas simulaciones |
 | `ModoAsesor` | Interruptor del modo asesor (página `/asesor/`) |
+| `TraductorNotacion` | Widget de notación científica (0.1) |
+| `SimProporcion`, `SimCirculo`, `SimVectores`, `SimLinealizacion` | Simulaciones de la Unidad 0 |
+
+Las simulaciones nuevas usan `src/lib/lienzo.ts` (`lienzo()` para un canvas adaptable, `colores()`, `flecha()`, `texto()`, `ejes()`). Declara `let st = null` **antes** de llamar a `lienzo()`, porque éste dibuja de inmediato. En los paneles de cálculo usa `calc-fila` para renglones de LaTeX y `calc-texto` para texto que debe poder partirse en varias líneas.
 
 ## Trampas conocidas (léelas antes de escribir MDX)
 
 - En el texto MDX, `{` y `<` fuera de `$…$` rompen el parseo. Dentro de `$…$` no hay problema.
 - El LaTeX en atributos va como string literal (`expr="\frac{a}{b}"`): las barras invertidas se conservan. **No uses comillas dobles dentro**; usa «» o comillas simples.
-- En `Ejercicio`, los campos `pistas`, `solucion` y `errores` se separan con `||`, y `errores` usa `expresión :: mensaje`. Los marcadores son `[[var]]` y `[[= expr | cifras]]`. Ese LaTeX se renderiza en el navegador.
+- En `Ejercicio`, los campos `pistas`, `solucion` y `errores` se separan con `||`, y `errores` usa `expresión :: mensaje`. Los marcadores son `[[var]]` y `[[= expr | cifras]]`; con `| 0` el número sale tal cual (para enteros y exponentes; si no, `27` saldría como `27.0`). Ese LaTeX se renderiza en el navegador. Para respuestas que son factores sin unidades (proporcionalidad) usa `sinDiagnostico`, para que no aparezcan pistas automáticas engañosas ("¿usaste el diámetro?").
+- `Conversor` acepta unidades compuestas separadas por espacio: `inicio="5|kW h"` y factores como `1|J|1|W s`.
+- Dentro de `expr` usa `\checkmark`, no emojis.
 - Macros (`src/lib/katex-macros.mjs`): `\cam{}` (naranja, lo que cambió), `\ops{}` (azul), `\un{m/s}` (unidad; usa `\mathrm`, así que acepta `^`). **Colores en hex sin `#`** (`\textcolor{e03131}{…}`), porque `#` choca con los argumentos de las macros.
 - Texto con `$…$` dentro de un `.astro` no se renderiza solo: usa `texMixto()` o `tex()` de `src/lib/tex.ts`.
 - Cada lección nueva hay que agregarla a mano al `sidebar` de `astro.config.mjs` y cambiar su estado en el índice de su unidad (`estado-pend` → `estado-ok`).
@@ -59,7 +65,7 @@ La referencia con ejemplos está en `README.md`. Resumen:
 ## Hoja de ruta
 
 1. ✅ Estructura, componentes y lección piloto 1.2.
-2. Unidad 0: herramientas 0.1–0.10, con los anclajes `#u0-1` … `#u0-10` que ya existen en `unidad-0/index.mdx`. Cada herramienta debe tener su propio `PasoAPaso` y ejercicios.
+2. ✅ Unidad 0: herramientas 0.1–0.10, una página cada una (`unidad-0/0-x-*.mdx`). Los enlaces 🧰 se generan desde `src/lib/herramientas.ts`.
 3. Unidad 1: lecciones 1.1, 1.3–1.9. La deducción central es Fg = Fc → tercera ley de Kepler → órbita geoestacionaria.
 4. Unidad 2: lecciones 2.0–2.9.
 5. Formulario imprimible, diagnóstico inicial y banco de problemas tipo examen.

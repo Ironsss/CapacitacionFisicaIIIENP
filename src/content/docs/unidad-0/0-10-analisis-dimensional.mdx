@@ -1,0 +1,158 @@
+---
+title: 0.10 Análisis dimensional y cifras significativas
+description: Comprobar si una fórmula tiene sentido con sus unidades, y reportar resultados con las cifras correctas.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="¿Dónde la vas a usar?">
+Para **revisar tus respuestas en el examen**. Si al final de un problema de velocidad te sale una unidad que no es m/s, sabes que hay un error, aunque no sepas dónde. Y para escribir resultados razonables: nadie mide la rapidez de la ISS con 12 decimales.
+</Aside>
+
+<NotaAsesor>
+
+**Hábito a construir:** que hagan el análisis dimensional **antes** de sustituir números, como chequeo del despeje. Con eso se detecta la mayoría de los despejes invertidos.
+
+**Sobre cifras significativas:** en este curso basta con reportar **3 cifras significativas** y no redondear en pasos intermedios. No conviene dedicarle demasiado tiempo a las reglas finas.
+
+</NotaAsesor>
+
+## 1. Dimensiones y unidades
+
+Toda cantidad física se puede expresar con unas pocas **dimensiones básicas**: longitud $[L]$, masa $[M]$, tiempo $[T]$ (y corriente $[I]$ y temperatura $[\Theta]$ para electricidad y calor).
+
+| Cantidad | Unidad SI | En unidades básicas | Dimensión |
+| --- | --- | --- | --- |
+| Velocidad | m/s | $\mathrm{m\,s^{-1}}$ | $[L][T]^{-1}$ |
+| Aceleración | m/s² | $\mathrm{m\,s^{-2}}$ | $[L][T]^{-2}$ |
+| Fuerza | newton (N) | $\mathrm{kg\,m/s^2}$ | $[M][L][T]^{-2}$ |
+| Energía, trabajo | joule (J) | $\mathrm{N\,m} = \mathrm{kg\,m^2/s^2}$ | $[M][L]^2[T]^{-2}$ |
+| Potencia | watt (W) | $\mathrm{J/s} = \mathrm{kg\,m^2/s^3}$ | $[M][L]^2[T]^{-3}$ |
+| Ángulo | radián (rad) | $\mathrm{m/m}$ | adimensional |
+
+**Las dos reglas del análisis dimensional:**
+
+1. Sólo se pueden **sumar, restar o igualar** cantidades con las **mismas** unidades.
+2. Las unidades se multiplican, dividen y elevan a potencias **igual que los números**.
+
+## 2. Comprobar una fórmula
+
+<PasoAPaso titulo="¿Tiene sentido v = √(2GM/R)?" meta="Revisamos que el lado derecho dé m/s.">
+<Paso expr="[G] = \frac{\mathrm{N\,m^2}}{\mathrm{kg^2}},\quad [M] = \mathrm{kg},\quad [R] = \mathrm{m}" inicio>
+Las unidades de cada símbolo. Las de $G$ salen de despejarla en $F = GMm/r^2$. El 2 no tiene unidades.
+</Paso>
+<Paso op="\mathrm{N} = \mathrm{kg\,m/s^2}" expr="[G] = \frac{\mathrm{kg\,m}}{\mathrm{s^2}}\cdot\frac{\mathrm{m^2}}{\mathrm{kg^2}} = \cam{\frac{\mathrm{m^3}}{\mathrm{kg\,s^2}}}" herramienta="0.5">
+Escribimos el newton en unidades básicas y simplificamos: $\mathrm{m\cdot m^2 = m^3}$ y $\mathrm{kg/kg^2 = 1/kg}$.
+</Paso>
+<Paso op="\times [M]" expr="[G M] = \frac{\mathrm{m^3}}{\mathrm{\cancel{kg}\,s^2}}\cdot\mathrm{\cancel{kg}} = \frac{\mathrm{m^3}}{\mathrm{s^2}}">
+Se cancelan los kilogramos.
+</Paso>
+<Paso op="\div [R]" expr="\left[\frac{G M}{R}\right] = \frac{\mathrm{m^3}}{\mathrm{s^2}\cdot\mathrm{m}} = \frac{\mathrm{m^2}}{\mathrm{s^2}}" herramienta="0.4">
+$\mathrm{m^3/m = m^2}$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" expr="\left[\sqrt{\frac{2 G M}{R}}\right] = \sqrt{\frac{\mathrm{m^2}}{\mathrm{s^2}}} = \boxed{\frac{\mathrm{m}}{\mathrm{s}}}\;\checkmark">
+¡Son unidades de velocidad! La fórmula **puede** ser correcta. (El análisis dimensional no detecta errores en números sin unidades, como el 2).
+</Paso>
+</PasoAPaso>
+
+<Predice
+  pregunta="Un compañero despejó $r$ de $a_c = \dfrac{v^2}{r}$ y obtuvo $r = \dfrac{a_c}{v^2}$. Sin rehacer el despeje, ¿cómo saber si está mal?"
+  opciones="No se puede saber sin hacer el despeje. || Revisando las unidades: $\dfrac{\mathrm{m/s^2}}{\mathrm{m^2/s^2}} = \dfrac{1}{\mathrm{m}}$, que no son metros. || Porque $r$ siempre va arriba."
+  correcta={1}
+>
+
+Un radio debe salir en **metros**, y esa expresión da $1/\mathrm{m}$. El despeje correcto es $r = \dfrac{v^2}{a_c}$, y sus unidades son $\dfrac{\mathrm{m^2/s^2}}{\mathrm{m/s^2}} = \mathrm{m}$ ✔️.
+
+</Predice>
+
+## 3. Cifras significativas
+
+Las **cifras significativas** son los dígitos que realmente conoces de una medición. Si una regla mide hasta milímetros, escribir 12.3456 cm es inventar dígitos.
+
+**¿Cuáles cuentan?**
+
+- Todos los dígitos distintos de cero: $6371$ tiene **4**.
+- Los ceros entre dígitos: $3005$ tiene **4**.
+- Los ceros **a la izquierda no cuentan** (sólo ubican el punto): $0.0045$ tiene **2**.
+- Los ceros a la derecha **con punto decimal sí cuentan**: $2.50$ tiene **3**.
+- En notación científica todo es claro: $6.371\times 10^{6}$ tiene 4.
+
+**Al operar:**
+
+- **Multiplicar o dividir:** el resultado lleva tantas cifras significativas como el dato que **menos** tenga.
+- **Sumar o restar:** el resultado lleva tantos **decimales** como el dato que menos tenga.
+- **Redondea sólo al final.** En los pasos intermedios conserva todas las cifras de la calculadora.
+
+<PasoAPaso titulo="¿Con cuántas cifras reportar la rapidez de la ISS?">
+<Paso expr="v = \frac{2\pi\,(6.771\times 10^{6})}{5562} = 7648.947\ldots\un{m/s}" inicio>
+La calculadora da muchos dígitos.
+</Paso>
+<Paso op="\text{contar}" expr="6.771\times 10^6 \to 4 \text{ cifras},\qquad 5562 \to 4 \text{ cifras}">
+El dato con menos cifras significativas tiene 4 ($2\pi$ es exacto: no limita).
+</Paso>
+<Paso op="\text{redondear}" expr="\boxed{v = 7649\un{m/s} = 7.649\times 10^{3}\un{m/s}}">
+Reportamos 4 cifras. En este curso, 3 o 4 cifras son razonables para casi todo.
+</Paso>
+</PasoAPaso>
+
+## Errores típicos
+
+<Aside type="danger" title="Cuidado con estos">
+
+1. **Sumar cantidades con unidades distintas** (km + m, o m + m/s).
+2. **No revisar las unidades del resultado**: es la forma más barata de detectar errores.
+3. **Copiar todos los dígitos de la calculadora** en la respuesta final.
+4. **Redondear en cada paso**: el error se acumula.
+
+</Aside>
+
+## Resumen
+
+<div class="formulario">
+<Formula titulo="Newton" expr="\mathrm{N} = \mathrm{kg\,m/s^2}">de F = ma</Formula>
+<Formula titulo="Joule" expr="\mathrm{J} = \mathrm{N\,m} = \mathrm{kg\,m^2/s^2}">de W = Fd</Formula>
+<Formula titulo="Watt" expr="\mathrm{W} = \mathrm{J/s}">de P = W/t</Formula>
+<Formula titulo="Cifras al multiplicar" expr="\text{las del dato con menos}">redondea sólo al final</Formula>
+</div>
+
+## Practica
+
+<Predice
+  titulo="Pon a prueba: cifras significativas"
+  pregunta="¿Cuántas cifras significativas tiene $0.004050$?"
+  opciones="7 || 4 || 3"
+  correcta={1}
+>
+
+Los ceros de la izquierda (0.00) sólo ubican el punto decimal y **no cuentan**. Sí cuentan el 4, el 0 entre el 4 y el 5, el 5 y el 0 final (porque hay punto decimal). Son 4: $4.050\times 10^{-3}$.
+
+</Predice>
+
+<Predice
+  titulo="Pon a prueba: unidades"
+  pregunta="¿Cuál de estas expresiones tiene unidades de energía (J)? Usa $m$ en kg, $v$ en m/s, $g$ en m/s² y $h$ en m."
+  opciones="$m g$ || $m g h$ || $\dfrac{m v}{h}$"
+  correcta={1}
+>
+
+$m g h$ tiene unidades $\mathrm{kg\cdot\tfrac{m}{s^2}\cdot m = \tfrac{kg\,m^2}{s^2} = J}$ ✔️: es la energía potencial gravitacional. $mg$ es una fuerza (N), y $\dfrac{mv}{h}$ da $\mathrm{kg/s}$, que no es energía.
+
+</Predice>
+
+<Ejercicio
+  titulo="Energía cinética con unidades"
+  nivel="básico"
+  vars="m=0.5:5:0.5; v=2:20:1"
+  enunciado="Una pelota de [[m]] kg va a [[v]] m/s. Calcula su energía cinética $E_c = \tfrac12 m v^2$ y comprueba que las unidades den joules."
+  respuesta="0.5*m*v**2"
+  unidad="\text{J}"
+  pistas="Eleva sólo la rapidez al cuadrado. || Unidades: $\mathrm{kg\cdot (m/s)^2 = kg\,m^2/s^2 = J}$."
+  solucion="$E_c = \tfrac12 ([[m]])([[v]])^2 = \tfrac12 ([[m]])([[= v**2|0]]) = [[= 0.5*m*v**2|3]]\un{J}$. || Unidades: $\mathrm{kg\cdot\dfrac{m^2}{s^2} = J}$ ✔️."
+  errores="m*v**2 :: Olvidaste el ½. || 0.5*m*v :: Olvidaste elevar la rapidez al cuadrado. || (0.5*m*v)**2 :: Elevaste todo al cuadrado; sólo va la rapidez."
+/>

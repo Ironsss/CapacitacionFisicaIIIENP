@@ -1,0 +1,147 @@
+---
+title: 0.6 Proporcionalidad
+description: Responder sin calculadora qué le pasa a una cantidad cuando otra se duplica - directa, inversa, cuadrática, inverso del cuadrado y cúbica.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import Formula from '../../../components/Formula.astro';
+import SimProporcion from '../../../components/SimProporcion.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="¿Dónde la vas a usar?">
+En las preguntas conceptuales de examen: "si la distancia al planeta se duplica, ¿qué le pasa a la fuerza de gravedad?" o "si el viento sopla al doble, ¿cuánta más energía da un aerogenerador?". Se responden **sin números**, sólo mirando la forma de la fórmula.
+</Aside>
+
+<NotaAsesor>
+
+**Preconcepción:** "inversamente proporcional" significa "si uno sube, el otro baja **lo mismo**" (que restan). Corrígelo con $f = 1/T$: si el periodo se duplica, la frecuencia **se divide entre 2**, no "baja 2".
+
+**Conexión con el programa:** este tema es la base del procedimental 1.17 / 2.17 (modelización): reconocer el tipo de relación en una tabla de datos.
+
+</NotaAsesor>
+
+## 1. La idea: factores de cambio
+
+"$y$ es proporcional a $x$" se escribe $y \propto x$ y significa que $y = k\,x$ para alguna constante $k$. Lo importante no es $k$, sino **cómo cambia $y$ cuando cambia $x$**.
+
+| Relación | Si $x$ se duplica ($\times 2$) | Si $x$ se triplica ($\times 3$) | Ejemplo |
+| --- | --- | --- | --- |
+| Directa $y \propto x$ | $y\times 2$ | $y\times 3$ | $F = ma$ |
+| Inversa $y \propto \dfrac{1}{x}$ | $y \div 2$ | $y \div 3$ | $f = \dfrac{1}{T}$ |
+| Cuadrática $y \propto x^2$ | $y\times 4$ | $y\times 9$ | $E_c = \tfrac12 mv^2$ |
+| Inverso del cuadrado $y \propto \dfrac{1}{x^2}$ | $y\div 4$ | $y\div 9$ | $F = \dfrac{GMm}{r^2}$ |
+| Cúbica $y \propto x^3$ | $y\times 8$ | $y\times 27$ | $P_{\text{viento}} \propto v^3$ |
+
+**La regla general:** si $y \propto x^n$ y $x$ se multiplica por $k$, entonces $y$ se multiplica por $k^n$.
+
+<SimProporcion />
+
+## 2. El método de sustituir el factor
+
+Cuando la fórmula tiene varias variables, se sustituye la que cambia por su nuevo valor y se compara.
+
+<PasoAPaso titulo="Si un satélite se aleja al doble de distancia, ¿qué pasa con la gravedad?">
+<Paso expr="F = \frac{G M m}{r^2}" inicio>
+Fuerza original, con el satélite a una distancia $r$.
+</Paso>
+<Paso op="r \to 2r" opTexto="sustituimos" expr="F' = \frac{G M m}{(\cam{2r})^2}">
+La nueva distancia es $2r$. Todo lo demás ($G$, $M$, $m$) no cambia. Usamos $F'$ ("F prima") para la fuerza nueva.
+</Paso>
+<Paso op="(2r)^2 = 4r^2" expr="F' = \frac{G M m}{\cam{4}\,r^2}" herramienta="0.5">
+Se eleva al cuadrado **todo** el $2r$: $2^2 = 4$.
+</Paso>
+<Paso op="\text{separar}" expr="F' = \frac{1}{4}\cdot\cam{\frac{G M m}{r^2}}" herramienta="0.4">
+Sacamos el $\tfrac14$ de la fracción. Lo que queda es exactamente la fuerza original.
+</Paso>
+<Paso op="= F" expr="\boxed{F' = \frac{F}{4}}">
+Al doble de distancia, la gravedad es **cuatro veces menor**. A una distancia triple, nueve veces menor.
+</Paso>
+</PasoAPaso>
+
+<Predice
+  pregunta="La potencia de un aerogenerador es $P = \tfrac12\rho A v^3$. Si un día el viento sopla al doble de rapidez, ¿cuánta potencia da?"
+  opciones="El doble. || Cuatro veces más. || Ocho veces más."
+  correcta={2}
+>
+
+$P \propto v^3$, así que al multiplicar $v$ por 2 la potencia se multiplica por $2^3 = 8$. Por eso los parques eólicos se construyen donde sopla más fuerte, como La Venta, en el Istmo de Tehuantepec: un poco más de viento da **mucha** más energía (lección 2.6).
+
+</Predice>
+
+## 3. Relaciones con raíces y potencias fraccionarias
+
+La rapidez de un satélite en órbita circular es $v = \sqrt{\dfrac{GM}{r}}$, o sea $v \propto r^{-1/2}$. Si el radio se cuadruplica, $v$ se multiplica por $4^{-1/2} = \dfrac{1}{\sqrt 4} = \dfrac12$: los satélites lejanos van **más lento**.
+
+La tercera ley de Kepler dice que $T^2 \propto r^3$, es decir, $T \propto r^{3/2}$. Si el radio se cuadruplica, $T$ se multiplica por $4^{3/2} = (\sqrt{4})^3 = 2^3 = 8$.
+
+## 4. Reconocer la relación en una tabla
+
+| $x$ | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- |
+| $y$ | 5 | 20 | 45 | 80 |
+
+Al pasar de $x = 1$ a $x = 2$ (doble), $y$ pasa de 5 a 20 (cuatro veces). De $x = 1$ a $x = 3$ (triple), $y$ se multiplica por 9. Es **cuadrática**: $y = 5x^2$. Para confirmarlo, grafica $y$ contra $x^2$: debe salir una recta (🧰 0.9).
+
+## Errores típicos
+
+<Aside type="danger" title="Cuidado con estos">
+
+1. **Confundir "inversa" con "resta".** Inversa significa que **divide**.
+2. **Olvidar el exponente.** En $1/r^2$, al doble de distancia la fuerza es 1/4, no 1/2.
+3. **No fijar las demás variables.** $a_c = v^2/r$ y $a_c = \omega^2 r$ parecen decir cosas opuestas sobre $r$: depende de qué se mantiene constante (lección 1.2).
+
+</Aside>
+
+## Resumen
+
+<div class="formulario">
+<Formula titulo="Regla general" expr="y\propto x^n,\; x\to kx \;\Rightarrow\; y\to k^n y">funciona con n negativo y fraccionario</Formula>
+<Formula titulo="Inverso del cuadrado" expr="y\propto\dfrac{1}{x^2}">doble → ¼; triple → 1/9</Formula>
+<Formula titulo="Cúbica" expr="y\propto x^3">doble → ×8</Formula>
+<Formula titulo="Kepler" expr="T\propto r^{3/2}">r × 4 → T × 8</Formula>
+</div>
+
+## Practica
+
+<Ejercicio
+  titulo="Gravedad y distancia"
+  nivel="básico"
+  vars="k=2:6:1"
+  enunciado="Si la distancia entre dos cuerpos se multiplica por [[k]], ¿por qué número se multiplica la fuerza de gravedad entre ellos? (Escribe una fracción como decimal, por ejemplo 0.25)."
+  respuesta="1/k**2"
+  unidad=""
+  pistas="La gravedad es $F \propto \dfrac{1}{r^2}$. || Si $r \to [[k]]r$, entonces $F \to \dfrac{1}{[[k]]^2}F$."
+  solucion="$F \propto r^{-2}$, así que el factor es $[[k]]^{-2} = \dfrac{1}{[[= k**2|0]]} \approx [[= 1/k**2]]$."
+  errores="1/k :: Olvidaste el cuadrado: la gravedad va con $1/r^2$, no con $1/r$. || k**2 :: Al alejarse la fuerza **disminuye**: el factor es $1/k^2$."
+  sinDiagnostico
+/>
+
+<Ejercicio
+  titulo="Más viento, mucha más potencia"
+  nivel="intermedio"
+  vars="k=1.5:3:0.5"
+  enunciado="Si la rapidez del viento se multiplica por [[k]], ¿por cuánto se multiplica la potencia de un aerogenerador? ($P \propto v^3$)."
+  respuesta="k**3"
+  unidad=""
+  pistas="Eleva el factor al cubo: $[[k]]^3$."
+  solucion="$P \propto v^3 \Rightarrow$ factor $= [[k]]^3 = [[= k**3|0]]$."
+  errores="k**2 :: Es al cubo, no al cuadrado. || k :: La potencia no es directamente proporcional a $v$, sino a $v^3$."
+  sinDiagnostico
+/>
+
+<Ejercicio
+  titulo="Kepler sin calculadora"
+  nivel="reto"
+  vars="k=4:16:12"
+  enunciado="Un satélite B orbita a una distancia [[k]] veces mayor que el satélite A. ¿Cuántas veces más tarda B en dar una vuelta? ($T \propto r^{3/2}$)."
+  respuesta="k**1.5"
+  unidad=""
+  pistas="$r^{3/2} = \left(\sqrt{r}\right)^3$. || $\sqrt{[[k]]} = [[= sqrt(k)|0]]$; ahora elévalo al cubo."
+  solucion="Factor $= [[k]]^{3/2} = \left(\sqrt{[[k]]}\right)^3 = [[= sqrt(k)|0]]^3 = [[= k**1.5|0]]$."
+  errores="k**3 :: Usaste $T \propto r^3$; es $T^2 \propto r^3$, o sea $T \propto r^{3/2}$. || k :: El periodo no es proporcional al radio, sino a $r^{3/2}$."
+  sinDiagnostico
+/>

@@ -33,7 +33,19 @@ export default defineConfig({
         { label: 'Cómo usar esta guía', link: '/como-usar/' },
         {
           label: 'Unidad 0 · Caja de herramientas',
-          items: [{ label: 'Panorama de la unidad', link: '/unidad-0/' }],
+          items: [
+            { label: 'Panorama de la unidad', link: '/unidad-0/' },
+            { label: '0.1 Notación científica', link: '/unidad-0/0-1-notacion-cientifica/' },
+            { label: '0.2 Conversión de unidades', link: '/unidad-0/0-2-conversion-unidades/' },
+            { label: '0.3 Despejes', link: '/unidad-0/0-3-despejes/' },
+            { label: '0.4 Fracciones', link: '/unidad-0/0-4-fracciones/' },
+            { label: '0.5 Potencias y raíces', link: '/unidad-0/0-5-potencias-raices/' },
+            { label: '0.6 Proporcionalidad', link: '/unidad-0/0-6-proporcionalidad/' },
+            { label: '0.7 Ángulos y trigonometría', link: '/unidad-0/0-7-angulos-trigonometria/' },
+            { label: '0.8 Vectores y DCL', link: '/unidad-0/0-8-vectores/' },
+            { label: '0.9 Gráficas y linealización', link: '/unidad-0/0-9-graficas-linealizacion/' },
+            { label: '0.10 Análisis dimensional', link: '/unidad-0/0-10-analisis-dimensional/' },
+          ],
         },
         {
           label: 'Unidad 1 · Movimiento de satélites',

@@ -19,10 +19,13 @@ interface Props {
   porques?: string;
   calculo?: string;
   resultado: string;
+  introduccion?: string;
 }
-const { titulo, inicio, factores, porques = '', calculo, resultado } = Astro.props;
+const { titulo, inicio, factores, porques = '', calculo, resultado, introduccion } = Astro.props;
 
-type Unidad = { u: string; id: number };
+// Las unidades pueden ser compuestas: "kW h" son dos unidades (kW·h) que se tachan por separado.
+type Unidad = { u: string; id: string };
+const tokens = (u?: string) => (u ? u.split(/\s+/).filter(Boolean) : []);
 const [v0, uArr0, uAb0] = inicio.split('|').map((s) => s.trim());
 const facts = factores.split('::').map((f) => {
   const [an, au, bn, bu] = f.split('|').map((s) => s.trim());
@@ -31,14 +34,14 @@ const facts = factores.split('::').map((f) => {
 const razones = porques ? porques.split('||').map((s) => s.trim()) : [];
 
 // Calcula qué unidades se cancelan usando los primeros k factores.
-function cancelaciones(k: number): Set<number> {
-  const arriba: Unidad[] = [{ u: uArr0, id: 0 }];
-  const abajo: Unidad[] = uAb0 ? [{ u: uAb0, id: 1 }] : [];
+function cancelaciones(k: number): Set<string> {
+  const arriba: Unidad[] = tokens(uArr0).map((u, j) => ({ u, id: `i-a-${j}` }));
+  const abajo: Unidad[] = tokens(uAb0).map((u, j) => ({ u, id: `i-b-${j}` }));
   facts.slice(0, k).forEach((f, i) => {
-    if (f.au) arriba.push({ u: f.au, id: 10 + i * 2 });
-    if (f.bu) abajo.push({ u: f.bu, id: 11 + i * 2 });
+    tokens(f.au).forEach((u, j) => arriba.push({ u, id: `${i}-a-${j}` }));
+    tokens(f.bu).forEach((u, j) => abajo.push({ u, id: `${i}-b-${j}` }));
   });
-  const tachadas = new Set<number>();
+  const tachadas = new Set<string>();
   for (const b of abajo) {
     const a = arriba.find((x) => x.u === b.u && !tachadas.has(x.id));
     if (a) { tachadas.add(a.id); tachadas.add(b.id); }
@@ -46,23 +49,28 @@ function cancelaciones(k: number): Set<number> {
   return tachadas;
 }
 
-const U = (u: string, id: number, tach: Set<number>) =>
-  !u ? '' : tach.has(id) ? `\\,\\textcolor{e03131}{\\cancel{\\mathrm{${u}}}}` : `\\un{${u}}`;
+const U = (u: string | undefined, pref: string, tach: Set<string>) => {
+  const ts = tokens(u);
+  if (!ts.length) return '';
+  return '\\,' + ts
+    .map((t, j) => (tach.has(`${pref}-${j}`) ? `\\textcolor{e03131}{\\cancel{\\mathrm{${t}}}}` : `\\mathrm{${t}}`))
+    .join('\\cdot ');
+};
 
 function cadena(k: number): string {
   const t = cancelaciones(k);
   const primero = uAb0
-    ? `\\dfrac{${v0}${U(uArr0, 0, t)}}{1${U(uAb0, 1, t)}}`
-    : `${v0}${U(uArr0, 0, t)}`;
+    ? `\\dfrac{${v0}${U(uArr0, 'i-a', t)}}{1${U(uAb0, 'i-b', t)}}`
+    : `${v0}${U(uArr0, 'i-a', t)}`;
   const resto = facts.slice(0, k).map((f, i) => {
-    const frac = `\\dfrac{${f.an}${U(f.au, 10 + i * 2, t)}}{${f.bn}${U(f.bu, 11 + i * 2, t)}}`;
+    const frac = `\\dfrac{${f.an}${U(f.au, `${i}-a`, t)}}{${f.bn}${U(f.bu, `${i}-b`, t)}}`;
     return i === k - 1 ? `\\cam{\\times} ${frac}` : `\\times ${frac}`;
   });
   return [primero, ...resto].join(' ');
 }
 
 const pasos: { expr: string; razon: string; etq: string }[] = [
-  { expr: tex(cadena(0), true), razon: uAb0 ? `Escribimos la cantidad como fracción: «${uArr0} por ${uAb0}» significa ${uArr0} arriba y ${uAb0} abajo.` : 'Escribimos la cantidad con sus unidades.', etq: 'Partimos de' },
+  { expr: tex(cadena(0), true), razon: uAb0 ? `Escribimos la cantidad como fracción: «${uArr0} por ${uAb0}» significa ${uArr0} arriba y ${uAb0} abajo.` : (introduccion ?? 'Escribimos la cantidad con sus unidades.'), etq: 'Partimos de' },
 ];
 facts.forEach((_, i) => {
   pasos.push({

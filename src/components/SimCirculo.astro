@@ -1,0 +1,133 @@
+---
+/** Círculo unitario: radianes, seno y coseno, y cómo el giro produce la curva seno. */
+---
+
+<section class="sim" data-sim-circ>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">El círculo unitario y la función seno</h4>
+  </header>
+  <div class="sim-lienzo" style="margin-top:.7rem"><canvas data-canvas aria-label="Círculo unitario y gráfica de la función seno"></canvas></div>
+  <div class="sim-panel" style="margin-top:.7rem">
+    <label class="sim-slider">
+      <span><span>Ángulo θ</span> <output data-out></output></span>
+      <input type="range" min="0" max="360" step="1" value="45" data-th />
+    </label>
+    <div class="sim-botones">
+      <button type="button" class="btn" data-play>▶ Girar</button>
+      <button type="button" class="btn" data-ir="30">30°</button>
+      <button type="button" class="btn" data-ir="90">90°</button>
+      <button type="button" class="btn" data-ir="180">180°</button>
+      <button type="button" class="btn" data-ir="270">270°</button>
+    </div>
+  </div>
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<script>
+  import { tex, texMixto, numTex } from '../lib/tex';
+  import { lienzo, colores, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-circ]').forEach((raiz) => {
+    const canvas = raiz.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const th = raiz.querySelector<HTMLInputElement>('[data-th]')!;
+    let st: ReturnType<typeof lienzo> | null = null;
+    let girando = false;
+
+    const fracPi = (deg: number) => {
+      // Expresa deg en múltiplos de π cuando es "bonito"
+      const den = [1, 2, 3, 4, 6, 12, 180];
+      for (const d of den) {
+        const num = (deg * d) / 180;
+        if (Math.abs(num - Math.round(num)) < 1e-9) {
+          const n = Math.round(num);
+          if (n === 0) return '0';
+          const ns = n === 1 ? '' : String(n);
+          return d === 1 ? `${ns}\\pi` : `\\tfrac{${ns}\\pi}{${d}}`;
+        }
+      }
+      return null;
+    };
+
+    const dibujar = () => {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      const deg = parseFloat(th.value), rad = (deg * Math.PI) / 180;
+      ctx.clearRect(0, 0, w, h);
+      const R = Math.min(h * 0.38, w * 0.2);
+      const cx = R + 26, cy = h / 2;
+      // Ejes del círculo
+      ctx.strokeStyle = col.tenue; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(cx - R - 14, cy); ctx.lineTo(cx + R + 14, cy); ctx.moveTo(cx, cy - R - 14); ctx.lineTo(cx, cy + R + 14); ctx.stroke();
+      ctx.strokeStyle = col.medio; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.stroke();
+      // Arco recorrido (en canvas el ángulo crece en sentido horario, por eso el signo)
+      ctx.strokeStyle = col.acento; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, R, 0, -rad, true); ctx.stroke();
+      const px = cx + R * Math.cos(rad), py = cy - R * Math.sin(rad);
+      // Radio, coseno y seno
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+      ctx.strokeStyle = col.v; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, cy); ctx.stroke();
+      ctx.strokeStyle = col.a; ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(px, py); ctx.stroke();
+      ctx.fillStyle = col.acento; ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * Math.PI); ctx.fill();
+      texto(ctx, 'cos θ', (cx + px) / 2, cy + (Math.sin(rad) >= 0 ? 16 : -8), col.v, { tam: 12, alinear: 'center', peso: 700 });
+      texto(ctx, 'sen θ', px + (Math.cos(rad) >= 0 ? 6 : -6), (cy + py) / 2, col.a, { tam: 12, alinear: Math.cos(rad) >= 0 ? 'left' : 'right', peso: 700 });
+      texto(ctx, 'r = 1', (cx + px) / 2 - 8, (cy + py) / 2 - 6, col.texto, { tam: 11, alinear: 'right' });
+
+      // Gráfica de seno a la derecha
+      const gx0 = cx + R + 40, gx1 = w - 14;
+      if (gx1 - gx0 > 80) {
+        const GX = (a: number) => gx0 + (a / (2 * Math.PI)) * (gx1 - gx0);
+        const GY = (y: number) => cy - y * R;
+        ctx.strokeStyle = col.tenue; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(gx0, cy); ctx.lineTo(gx1, cy); ctx.moveTo(gx0, cy - R - 10); ctx.lineTo(gx0, cy + R + 10); ctx.stroke();
+        [['π/2', Math.PI / 2], ['π', Math.PI], ['3π/2', 1.5 * Math.PI], ['2π', 2 * Math.PI]].forEach(([e, a]) => {
+          ctx.beginPath(); ctx.moveTo(GX(a as number), cy - 4); ctx.lineTo(GX(a as number), cy + 4); ctx.stroke();
+          texto(ctx, e as string, GX(a as number), cy + R + 24, col.medio, { tam: 11, alinear: 'center' });
+        });
+        texto(ctx, '1', gx0 - 6, GY(1) + 4, col.medio, { tam: 11, alinear: 'right' });
+        texto(ctx, '−1', gx0 - 6, GY(-1) + 4, col.medio, { tam: 11, alinear: 'right' });
+        // Curva completa tenue y parte recorrida fuerte
+        ctx.strokeStyle = col.tenue; ctx.lineWidth = 1.5; ctx.beginPath();
+        for (let i = 0; i <= 200; i++) { const a = (2 * Math.PI * i) / 200; i ? ctx.lineTo(GX(a), GY(Math.sin(a))) : ctx.moveTo(GX(a), GY(Math.sin(a))); }
+        ctx.stroke();
+        ctx.strokeStyle = col.a; ctx.lineWidth = 3; ctx.beginPath();
+        for (let i = 0; i <= 200; i++) { const a = (rad * i) / 200; i ? ctx.lineTo(GX(a), GY(Math.sin(a))) : ctx.moveTo(GX(a), GY(Math.sin(a))); }
+        ctx.stroke();
+        // Línea que une el punto del círculo con la gráfica
+        ctx.setLineDash([3, 4]); ctx.strokeStyle = col.a; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(GX(rad), py); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = col.a; ctx.beginPath(); ctx.arc(GX(rad), py, 5, 0, 2 * Math.PI); ctx.fill();
+        texto(ctx, 'sen θ contra θ (rad)', (gx0 + gx1) / 2, cy - R - 16, col.texto, { tam: 12, alinear: 'center', peso: 600 });
+      }
+
+      raiz.querySelector('[data-out]')!.textContent = `${deg}°`;
+      const fp = fracPi(deg);
+      const s = Math.sin(rad), c = Math.cos(rad);
+      const limpio = (v: number) => (Math.abs(v) < 1e-10 ? '0' : numTex(v, 3));
+      raiz.querySelector('[data-calc]')!.innerHTML = [
+        `\\theta = ${deg}^\\circ \\times \\dfrac{\\pi\\text{ rad}}{180^\\circ} = ${fp ? fp + ' \\text{ rad} \\approx ' : ''}${numTex(rad || 0, 3)}\\text{ rad}`,
+        `\\cos\\theta = ${limpio(c)} \\quad (\\text{coordenada } x)`,
+        `\\operatorname{sen}\\theta = ${limpio(s)} \\quad (\\text{coordenada } y)`,
+        `\\text{Arco recorrido: } s = \\theta\\, r = ${numTex(rad || 0, 3)}\\times 1 = ${numTex(rad || 0, 3)}`,
+      ].map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('')
+        + `<div class="calc-texto">${texMixto(`⚠️ Si tu calculadora estuviera en RAD y tecleas $\\operatorname{sen}(${deg})$, obtendrías $${limpio(Math.sin(deg))}$ <strong style="color:#e03131">(¡mal!)</strong>`)}</div>`;
+    };
+
+    st = lienzo(canvas, (w) => Math.max(220, Math.min(300, w * 0.42)), () => dibujar());
+    th.addEventListener('input', dibujar);
+    raiz.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach((b) => b.addEventListener('click', () => { th.value = b.dataset.ir!; dibujar(); }));
+    const btn = raiz.querySelector<HTMLButtonElement>('[data-play]')!;
+    let ultimo = 0, angulo = 0;
+    const paso = (t: number) => {
+      if (!girando) return;
+      const dt = ultimo ? (t - ultimo) / 1000 : 0; ultimo = t;
+      angulo = (angulo + dt * 45) % 360;
+      th.value = String(Math.round(angulo));
+      dibujar(); requestAnimationFrame(paso);
+    };
+    btn.addEventListener('click', () => {
+      girando = !girando; btn.textContent = girando ? '⏸ Pausa' : '▶ Girar';
+      if (girando) { ultimo = 0; angulo = parseFloat(th.value); requestAnimationFrame(paso); }
+    });
+    dibujar();
+  });
+</script>

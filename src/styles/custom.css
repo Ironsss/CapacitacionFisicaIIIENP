@@ -169,6 +169,8 @@
 }
 .sim-calc > * { margin: 0 !important; }
 .calc-fila { white-space: nowrap; }
+@media (max-width: 40rem) { .calc-fila { white-space: normal; } }
+.calc-texto { white-space: normal; font-size: 0.95rem; }
 .sim-tabla { margin-top: 0.9rem !important; }
 .sim-tabla summary { cursor: pointer; font-weight: 600; }
 .tabla-scroll { overflow-x: auto; }
@@ -187,3 +189,10 @@
 .estado { font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.5rem; border-radius: 999px; margin-left: 0.3rem; white-space: nowrap; }
 .estado-ok { background: color-mix(in srgb, var(--c-ok) 18%, transparent); color: var(--c-ok); }
 .estado-pend { background: var(--sl-color-gray-6); color: var(--sl-color-gray-3); }
+
+/* ===== Selector de opciones en simulaciones ===== */
+.prop-rel { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+.prop-rel > * { margin: 0 !important; }
+.prop-op { display: flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.6rem; border: 1px solid var(--sl-color-gray-5); border-radius: 0.5rem; cursor: pointer; }
+.prop-op:has(input:checked) { border-color: var(--sl-color-accent); background: color-mix(in srgb, var(--sl-color-accent-low) 50%, transparent); }
+.prop-op input { accent-color: var(--sl-color-accent); }

@@ -68,7 +68,7 @@ Lo contrario de dividir es multiplicar.
 ```
 
 - `vars`: `nombre=min:max:paso` (aleatorio) o `nombre=valor` (fijo).
-- `[[r]]` inserta una variable; `[[= expr | cifras]]` inserta un cálculo.
+- `[[r]]` inserta una variable; `[[= expr | cifras]]` inserta un cálculo (`| 0` lo deja tal cual, útil para enteros y exponentes).
 - Además de los `errores` propios, detecta solo los factores 10ⁿ, 2, 2π, 60, 3600 y 3.6.
 
 ### Otros
@@ -76,7 +76,9 @@ Lo contrario de dividir es multiplicar.
 - `<Predice pregunta="…" opciones="A || B || C" correcta={1}>explicación</Predice>`: predicción tipo POE.
 - `<NotaAsesor titulo="…">…</NotaAsesor>`: bloque plegable para el asesor (se abre con el "modo asesor").
 - `<Formula titulo="…" expr="…">nota</Formula>`: tarjeta del formulario (va dentro de `<div class="formulario">`).
-- `<SimMCU />`: simulación de movimiento circular. Las demás simulaciones siguen el mismo patrón (canvas + controles + cálculo en vivo con KaTeX).
+- `<SimMCU />`, `<SimProporcion />`, `<SimCirculo />`, `<SimVectores />`, `<SimLinealizacion />` y `<TraductorNotacion />`: simulaciones (canvas + controles + cálculo en vivo con KaTeX). Las utilidades comunes están en `src/lib/lienzo.ts`.
+- `Conversor` acepta unidades compuestas separadas por espacio (`inicio="5|kW h"`).
+- `Ejercicio` acepta `sinDiagnostico` y el formato `[[= expr | 0]]` (número tal cual).
 
 ## Programa
 

@@ -1,0 +1,174 @@
+---
+title: 0.4 Fracciones y fracciones compuestas
+description: Multiplicar, dividir, separar, sumar y simplificar fracciones con letras, sin cometer el error de "cancelar sumandos".
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="¿Dónde la vas a usar?">
+Casi todas las fórmulas de física son fracciones: $v = \dfrac{2\pi r}{T}$, $a_c = \dfrac{v^2}{r}$, $F = \dfrac{GMm}{r^2}$, $\eta = \dfrac{W_{\text{útil}}}{W_{\text{total}}}$. También las unidades: m/s² es "metros entre segundo entre segundo".
+</Aside>
+
+<NotaAsesor>
+
+**El error número uno:** cancelar términos de una suma, como $\dfrac{a+b}{a} = b$. Pregunta directamente: "¿$\dfrac{2+3}{2}$ es igual a 3?". Que lo calculen con números ($2.5 \ne 3$) los convence más que cualquier regla.
+
+</NotaAsesor>
+
+## 1. Multiplicar y dividir
+
+**Multiplicar:** arriba por arriba y abajo por abajo.
+
+$$
+\frac{a}{b}\cdot\frac{c}{d} = \frac{a\,c}{b\,d}
+$$
+
+**Dividir** entre una fracción es **multiplicar por su recíproca** (la misma fracción volteada):
+
+$$
+\frac{a}{b} \div \frac{c}{d} = \frac{a}{b}\cdot\frac{d}{c} = \frac{a\,d}{b\,c}
+$$
+
+Un número entero es una fracción con denominador 1: $r = \dfrac{r}{1}$.
+
+## 2. Fracciones de fracciones: la «ley del sándwich»
+
+Cuando una fracción tiene otra fracción arriba o abajo, se usa la ley del sándwich: **extremos con extremos (arriba) y medios con medios (abajo)**.
+
+$$
+\dfrac{\;\dfrac{a}{b}\;}{\dfrac{c}{d}} = \frac{a\cdot d}{b\cdot c}
+$$
+
+<PasoAPaso titulo="Unidades de la aceleración: (m/s) / s">
+<Paso expr="a = \frac{\Delta v}{\Delta t} \;\Rightarrow\; \text{unidades: } \dfrac{\;\mathrm{m/s}\;}{\mathrm{s}}" inicio>
+La aceleración es cambio de velocidad (m/s) entre tiempo (s): una fracción con otra fracción arriba.
+</Paso>
+<Paso op="\mathrm{s} = \dfrac{\mathrm{s}}{1}" expr="\dfrac{\;\dfrac{\mathrm{m}}{\mathrm{s}}\;}{\dfrac{\mathrm{s}}{\cam{1}}}">
+Escribimos el segundo de abajo como fracción con denominador 1.
+</Paso>
+<Paso op="\text{sándwich}" expr="\frac{\mathrm{m}\cdot \cam{1}}{\mathrm{s}\cdot \cam{\mathrm{s}}} = \boxed{\frac{\mathrm{m}}{\mathrm{s}^2}}">
+Extremos (m y 1) arriba, medios (s y s) abajo. Por eso la aceleración se mide en m/s²: "metros por segundo, cada segundo".
+</Paso>
+</PasoAPaso>
+
+## 3. Separar y juntar
+
+En una fracción con productos arriba, puedes "sacar" cualquier factor:
+
+$$
+\frac{2\pi r}{T} = \frac{2\pi}{T}\cdot r = 2\pi\cdot\frac{r}{T}
+$$
+
+Todas valen lo mismo. Así se reconoce que $\dfrac{2\pi}{T} = \omega$ y que $v = \omega r$ (lección 1.2).
+
+## 4. Simplificar: sólo factores, nunca sumandos
+
+Se puede cancelar algo que aparece arriba y abajo **sólo si multiplica a todo** (es un factor).
+
+<PasoAPaso titulo="Igualar gravedad y fuerza centrípeta: GMm/r² = mv²/r" meta="Lo usarás en la lección 1.5 para encontrar la rapidez de un satélite.">
+<Paso expr="\frac{G M m}{r^2} = \frac{m v^2}{r}" inicio>
+A la izquierda está la fuerza de gravedad y a la derecha la fuerza centrípeta que necesita el satélite.
+</Paso>
+<Paso op="\div m" opTexto="en ambos lados" expr="\frac{G M \cancel{m}}{r^2} = \frac{\cancel{m} v^2}{r}">
+La masa del satélite $m$ multiplica a todo en ambos lados: al dividir ambos lados entre $m$ se va. **La rapidez de un satélite no depende de su masa.**
+</Paso>
+<Paso op="\times r" opTexto="en ambos lados" expr="\frac{G M\,\cam{r}}{r^2} = v^2">
+Multiplicamos ambos lados por $r$ para quitar el denominador de la derecha.
+</Paso>
+<Paso op="\frac{r}{r^2} = \frac{1}{r}" opTexto="simplificar" expr="\boxed{v^2 = \frac{G M}{r}}" herramienta="0.5">
+$\dfrac{r}{r^2} = \dfrac{r}{r\cdot r} = \dfrac{1}{r}$: se cancela una $r$ de arriba con una de abajo.
+</Paso>
+</PasoAPaso>
+
+<Predice
+  pregunta="¿Es correcta esta simplificación? $\dfrac{R + h}{R} = h$"
+  opciones="Sí, se cancelan las $R$. || No: la $R$ de arriba está sumando, no multiplicando, así que no se puede cancelar. || Sólo si $h$ es pequeño."
+  correcta={1}
+>
+
+Pruébalo con números: si $R = 2$ y $h = 3$, entonces $\dfrac{2+3}{2} = 2.5$, no 3. Lo que sí se puede hacer es **separar** la fracción: $\dfrac{R+h}{R} = \dfrac{R}{R} + \dfrac{h}{R} = 1 + \dfrac{h}{R}$.
+
+</Predice>
+
+## 5. Sumar fracciones
+
+Para sumar se necesita **el mismo denominador**. Un caso que aparece en electricidad (lección 2.0) es el de dos resistencias en paralelo:
+
+<PasoAPaso titulo="Resistencias en paralelo: de 1/R = 1/R₁ + 1/R₂ a R">
+<Paso expr="\frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2}" inicio>
+Queremos $R$, que está en un denominador, y a la derecha hay una suma de fracciones.
+</Paso>
+<Paso op="\text{común denominador}" expr="\frac{1}{R} = \frac{\cam{R_2}}{R_1 \cam{R_2}} + \frac{\cam{R_1}}{\cam{R_1} R_2}">
+Multiplicamos arriba y abajo de cada fracción por lo que le falta para tener $R_1 R_2$ abajo. Multiplicar arriba y abajo por lo mismo es multiplicar por 1.
+</Paso>
+<Paso op="+" opTexto="numeradores" expr="\frac{1}{R} = \frac{R_2 + R_1}{R_1 R_2}">
+Con el mismo denominador, se suman los numeradores.
+</Paso>
+<Paso op="\text{voltear}" opTexto="ambos lados" expr="\boxed{R = \frac{R_1 R_2}{R_1 + R_2}}">
+Si dos fracciones son iguales, sus recíprocas también lo son. Por ejemplo, con $R_1 = 6\,\Omega$ y $R_2 = 3\,\Omega$: $R = \dfrac{18}{9} = 2\,\Omega$. ¡Ojo! Voltear **sólo** funciona cuando cada lado es una sola fracción. No se puede voltear término por término: $R \ne R_1 + R_2$.
+</Paso>
+</PasoAPaso>
+
+## Errores típicos
+
+<Aside type="danger" title="Cuidado con estos">
+
+1. **Cancelar sumandos**: $\dfrac{a+b}{a} \ne b$.
+2. **Voltear término por término**: si $\dfrac{1}{R} = \dfrac{1}{R_1} + \dfrac{1}{R_2}$, eso **no** implica $R = R_1 + R_2$.
+3. **Sumar numeradores y denominadores**: $\dfrac{1}{2} + \dfrac{1}{3} \ne \dfrac{2}{5}$. Lo correcto es $\dfrac{5}{6}$.
+4. **Perder un denominador al sustituir**: escribe paréntesis y fracciones completas.
+
+</Aside>
+
+## Resumen
+
+<div class="formulario">
+<Formula titulo="Multiplicar" expr="\dfrac{a}{b}\cdot\dfrac{c}{d} = \dfrac{ac}{bd}">arriba por arriba</Formula>
+<Formula titulo="Dividir (sándwich)" expr="\dfrac{a/b}{c/d} = \dfrac{ad}{bc}">extremos arriba, medios abajo</Formula>
+<Formula titulo="Sumar" expr="\dfrac{a}{b} + \dfrac{c}{d} = \dfrac{ad + bc}{bd}">mismo denominador primero</Formula>
+<Formula titulo="Simplificar" expr="\dfrac{a\,\cancel{k}}{b\,\cancel{k}} = \dfrac{a}{b}">sólo factores comunes</Formula>
+</div>
+
+## Practica
+
+<Ejercicio
+  titulo="Resistencias en paralelo"
+  nivel="básico"
+  vars="a=2:20:1; b=2:20:1"
+  enunciado="Dos resistencias de [[a]] Ω y [[b]] Ω se conectan en paralelo. Calcula la resistencia equivalente con $R = \dfrac{R_1 R_2}{R_1 + R_2}$."
+  respuesta="a*b/(a+b)"
+  unidad="\Omega"
+  pistas="Producto arriba, suma abajo. || $R = \dfrac{([[a]])([[b]])}{[[a]] + [[b]]}$."
+  solucion="$R = \dfrac{[[a]]\times [[b]]}{[[a]] + [[b]]} = \dfrac{[[= a*b|0]]}{[[= a+b|0]]} \approx [[= a*b/(a+b)]]\un{\Omega}$. || Fíjate: la resistencia en paralelo siempre es **menor** que la más chica de las dos."
+  errores="a+b :: Sumaste las resistencias; eso sería en serie. En paralelo es $\dfrac{R_1R_2}{R_1+R_2}$. || 1/a+1/b :: Calculaste $\dfrac{1}{R}$; falta voltear el resultado."
+/>
+
+<Ejercicio
+  titulo="La ley del sándwich con números"
+  nivel="básico"
+  vars="a=1:9:1; b=2:9:1; c=1:9:1; d=2:9:1"
+  enunciado="Calcula $\dfrac{\;[[a]]/[[b]]\;}{[[c]]/[[d]]}$."
+  respuesta="(a*d)/(b*c)"
+  unidad=""
+  pistas="Extremos arriba: $[[a]]\times [[d]]$. Medios abajo: $[[b]]\times [[c]]$."
+  solucion="$\dfrac{[[a]]\times [[d]]}{[[b]]\times [[c]]} = \dfrac{[[= a*d|0]]}{[[= b*c|0]]} \approx [[= a*d/(b*c)]]$."
+  errores="(a*c)/(b*d) :: Multiplicaste en lugar de dividir. Dividir es multiplicar por la recíproca. || (b*c)/(a*d) :: Lo volteaste: los extremos van arriba."
+/>
+
+<Ejercicio
+  titulo="Rapidez de un satélite"
+  nivel="intermedio"
+  vars="GM=3.984e14; h=300:2000:100; R=6371"
+  enunciado="Igualando la gravedad con la fuerza centrípeta obtuvimos $v^2 = \dfrac{GM}{r}$. Calcula la rapidez de un satélite a [[h]] km de altura. Usa $GM = 3.984\times 10^{14}\,\mathrm{m^3/s^2}$ y $R_T = 6371$ km."
+  respuesta="sqrt(GM/((R+h)*1000))"
+  unidad="\text{m/s}"
+  pistas="$r = R_T + h$, convertido a metros. || $v = \sqrt{\dfrac{GM}{r}}$."
+  solucion="$r = (6371 + [[h]])\un{km} = [[= (R+h)*1000|4]]\un{m}$. || $v = \sqrt{\dfrac{3.984\times 10^{14}}{[[= (R+h)*1000|4]]}} = \sqrt{[[= GM/((R+h)*1000)|4]]} \approx [[= sqrt(GM/((R+h)*1000))]]\un{m/s}$."
+  errores="sqrt(GM/(h*1000)) :: Usaste sólo la altura; $r = R_T + h$. || GM/((R+h)*1000) :: Te faltó la raíz: eso es $v^2$."
+/>

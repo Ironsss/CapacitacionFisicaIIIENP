@@ -1,0 +1,95 @@
+---
+/** Linealización con datos reales de los planetas: ¿qué gráfica da una recta? */
+---
+
+<section class="sim" data-sim-lin>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación con datos reales</span>
+    <h4 class="sim-titulo">Busca la recta escondida en las órbitas de los planetas</h4>
+  </header>
+  <div class="prop-rel" role="radiogroup" aria-label="Qué graficar">
+    <label class="prop-op"><input type="radio" name="lin" value="T-a" checked /> T contra a</label>
+    <label class="prop-op"><input type="radio" name="lin" value="T-a2" /> T contra a²</label>
+    <label class="prop-op"><input type="radio" name="lin" value="T2-a3" /> T² contra a³</label>
+    <label class="prop-op"><input type="radio" name="lin" value="T2-a2" /> T² contra a²</label>
+  </div>
+  <label class="sim-toggles" style="margin-top:.5rem"><input type="checkbox" data-int /> Sólo planetas interiores (Mercurio a Marte)</label>
+  <div class="sim-lienzo" style="margin-top:.6rem"><canvas data-canvas aria-label="Gráfica de los datos planetarios"></canvas></div>
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+  <details class="sim-tabla">
+    <summary>📋 Datos (a en unidades astronómicas, T en años)</summary>
+    <div class="tabla-scroll"><table data-tabla></table></div>
+  </details>
+</section>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto, ejes } from '../lib/lienzo';
+
+  const PLANETAS: [string, number, number][] = [
+    ['Mercurio', 0.387, 0.2408], ['Venus', 0.723, 0.6152], ['Tierra', 1.0, 1.0], ['Marte', 1.524, 1.8809],
+    ['Júpiter', 5.203, 11.862], ['Saturno', 9.537, 29.457], ['Urano', 19.19, 84.01], ['Neptuno', 30.07, 164.8],
+  ];
+  const MODOS: Record<string, { fx: (a: number) => number; fy: (t: number) => number; ex: string; ey: string; tx: string; ty: string }> = {
+    'T-a': { fx: (a) => a, fy: (t) => t, ex: 'a (UA)', ey: 'T (años)', tx: 'a', ty: 'T' },
+    'T-a2': { fx: (a) => a * a, fy: (t) => t, ex: 'a² (UA²)', ey: 'T (años)', tx: 'a^2', ty: 'T' },
+    'T2-a3': { fx: (a) => a ** 3, fy: (t) => t * t, ex: 'a³ (UA³)', ey: 'T² (años²)', tx: 'a^3', ty: 'T^2' },
+    'T2-a2': { fx: (a) => a * a, fy: (t) => t * t, ex: 'a² (UA²)', ey: 'T² (años²)', tx: 'a^2', ty: 'T^2' },
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-sim-lin]').forEach((raiz) => {
+    const canvas = raiz.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const radios = Array.from(raiz.querySelectorAll<HTMLInputElement>('input[name=lin]'));
+    const soloInt = raiz.querySelector<HTMLInputElement>('[data-int]')!;
+    let st: ReturnType<typeof lienzo> | null = null;
+
+    const nice = (v: number) => { const p = 10 ** Math.floor(Math.log10(v)); return Math.ceil(v / p) * p; };
+
+    const dibujar = () => {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      const m = MODOS[radios.find((r) => r.checked)!.value];
+      const datos = PLANETAS.slice(0, soloInt.checked ? 4 : 8).map(([n, a, t]) => ({ n, x: m.fx(a), y: m.fy(t) }));
+      ctx.clearRect(0, 0, w, h);
+      const xmax = nice(Math.max(...datos.map((d) => d.x)) * 1.05), ymax = nice(Math.max(...datos.map((d) => d.y)) * 1.05);
+      const { X, Y } = ejes(ctx, w, h, { x0: 0, x1: xmax, y0: 0, y1: ymax }, col, { x: m.ex, y: m.ey }, { x: 5, y: 5 });
+      // Ajuste lineal por mínimos cuadrados (y = mx + b) y R²
+      const N = datos.length;
+      const sx = datos.reduce((s, d) => s + d.x, 0), sy = datos.reduce((s, d) => s + d.y, 0);
+      const sxx = datos.reduce((s, d) => s + d.x * d.x, 0), sxy = datos.reduce((s, d) => s + d.x * d.y, 0);
+      const pend = (N * sxy - sx * sy) / (N * sxx - sx * sx), ord = (sy - pend * sx) / N;
+      const ym = sy / N;
+      const ssr = datos.reduce((s, d) => s + (d.y - (pend * d.x + ord)) ** 2, 0), sst = datos.reduce((s, d) => s + (d.y - ym) ** 2, 0);
+      const r2 = 1 - ssr / sst;
+      ctx.strokeStyle = col.a; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); ctx.beginPath();
+      ctx.moveTo(X(0), Y(ord)); ctx.lineTo(X(xmax), Y(pend * xmax + ord)); ctx.stroke(); ctx.setLineDash([]);
+      const etiquetados: [number, number][] = [];
+      [...datos].reverse().forEach((d) => {
+        ctx.fillStyle = col.acento; ctx.beginPath(); ctx.arc(X(d.x), Y(d.y), 5.5, 0, 2 * Math.PI); ctx.fill();
+        // Evita que se encimen los nombres de puntos muy cercanos
+        if (etiquetados.every(([ex, ey]) => Math.hypot(ex - X(d.x), ey - Y(d.y)) > 28)) {
+          texto(ctx, d.n, X(d.x) + 8, Y(d.y) - 6, col.texto, { tam: 11 });
+          etiquetados.push([X(d.x), Y(d.y)]);
+        }
+      });
+      const recta = r2 > 0.9999;
+      raiz.querySelector('[data-calc]')!.innerHTML = [
+        tex(`\\text{Recta que mejor ajusta: } ${m.ty} = (${numTex(pend, 4)})\\,${m.tx} ${ord >= 0 ? '+' : '-'} ${numTex(Math.abs(ord), 3)}`),
+        tex(`R^2 = ${r2.toFixed(5)} \\quad (\\text{1 significa recta perfecta})`),
+        `<div>${recta
+          ? '✅ <strong>¡Es una recta!</strong> Los puntos caen exactamente sobre la línea, y pasa por el origen con pendiente ≈ 1. Eso es la tercera ley de Kepler: ' + tex('T^2 = a^3') + ' (con T en años y a en UA).'
+          : '❌ <strong>No es una recta:</strong> fíjate cómo los puntos se curvan respecto a la línea punteada. Prueba otra combinación (y desmarca «sólo interiores»: con pocos datos cercanos todo parece recto).'}</div>`,
+      ].map((s, i) => `<div class="${i === 2 ? 'calc-texto' : 'calc-fila'}">${s}</div>`).join('');
+    };
+
+    raiz.querySelector('[data-tabla]')!.innerHTML =
+      '<thead><tr><th>Planeta</th><th>a (UA)</th><th>T (años)</th><th>a³</th><th>T²</th></tr></thead><tbody>' +
+      PLANETAS.map(([n, a, t]) => `<tr><td>${n}</td><td>${a}</td><td>${t}</td><td>${(a ** 3).toPrecision(4)}</td><td>${(t * t).toPrecision(4)}</td></tr>`).join('') + '</tbody>';
+    st = lienzo(canvas, (w) => Math.max(260, Math.min(360, w * 0.62)), () => dibujar());
+    radios.forEach((r) => r.addEventListener('change', dibujar));
+    soloInt.addEventListener('change', dibujar);
+    dibujar();
+  });
+</script>
+

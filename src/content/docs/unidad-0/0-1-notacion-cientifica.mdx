@@ -1,0 +1,212 @@
+---
+title: 0.1 Notación científica y potencias de 10
+description: Escribir, multiplicar, dividir y sumar números muy grandes o muy pequeños, y teclearlos bien en la calculadora.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import Formula from '../../../components/Formula.astro';
+import TraductorNotacion from '../../../components/TraductorNotacion.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="¿Dónde la vas a usar?">
+En casi todo el curso. La constante de gravitación es $G = 6.674\times 10^{-11}$, la masa de la Tierra es $5.97\times 10^{24}$ kg, el radio de una órbita geoestacionaria es $4.22\times 10^{7}$ m y la energía de una fisión nuclear se mide en $10^{-11}$ J. Nadie escribe esos números con todos sus ceros.
+</Aside>
+
+<NotaAsesor>
+
+**Diagnóstico rápido:** pide que tecleen $3.2\times 10^{4} \times 2\times 10^{3}$ en su calculadora. Si les da $6.4\times 10^{8}$ (diez veces más), están tecleando `× 10 EXP`. Es el error más frecuente y no se detecta a simple vista.
+
+**Preconcepción:** "el exponente negativo hace negativo al número". Usa el traductor con `0.00045` y pregunta si el número es negativo.
+
+</NotaAsesor>
+
+## 1. Potencias de 10
+
+Una potencia de 10 dice **cuántas veces multiplicamos o dividimos entre 10**:
+
+| Potencia | Significa | Valor |
+| --- | --- | --- |
+| $10^{3}$ | $10\times 10\times 10$ | $1000$ (un 1 con 3 ceros) |
+| $10^{1}$ | $10$ | $10$ |
+| $10^{0}$ | ninguna multiplicación | $1$ |
+| $10^{-1}$ | $\dfrac{1}{10}$ | $0.1$ |
+| $10^{-3}$ | $\dfrac{1}{10\times 10\times 10}$ | $0.001$ (el 1 queda en el tercer lugar decimal) |
+
+**El exponente negativo no hace negativo al número.** Sólo dice que el número es **pequeño** (que estamos dividiendo).
+
+## 2. ¿Qué es la notación científica?
+
+Un número está en notación científica cuando se escribe como
+
+$$
+a \times 10^{n} \qquad\text{con}\qquad 1 \le a \lt 10
+$$
+
+- $a$ se llama **mantisa**: un solo dígito distinto de cero antes del punto.
+- $n$ es un número entero: positivo para números grandes y negativo para números pequeños.
+
+<TraductorNotacion />
+
+<PasoAPaso titulo="Pasar 6 371 000 m (radio de la Tierra) a notación científica">
+<Paso expr="6\,371\,000." inicio>
+Todo número entero tiene un punto decimal "invisible" al final.
+</Paso>
+<Paso op="\leftarrow 6" opTexto="lugares" expr="6.371\,000">
+Movemos el punto hacia la izquierda hasta que quede **un solo dígito** antes de él. Contamos: fueron **6 lugares**.
+</Paso>
+<Paso op="\times 10^{6}" opTexto="para compensar" expr="\boxed{6.371\times 10^{6}\un{m}}" herramienta="0.1">
+Al mover el punto a la izquierda, el número se hizo **más chico** (pasó de millones a 6.371). Para que valga lo mismo, lo multiplicamos por $10^{6}$. Los ceros finales ya no hacen falta.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Pasar 0.000 45 a notación científica">
+<Paso expr="0.000\,45" inicio>
+Un número menor que 1.
+</Paso>
+<Paso op="\rightarrow 4" opTexto="lugares" expr="0004.5">
+Movemos el punto hacia la **derecha** hasta pasar el primer dígito distinto de cero (el 4). Fueron **4 lugares**.
+</Paso>
+<Paso op="\times 10^{-4}" opTexto="para compensar" expr="\boxed{4.5\times 10^{-4}}">
+Al mover el punto a la derecha el número se hizo **más grande**, así que compensamos dividiendo entre $10^4$, que es lo mismo que multiplicar por $10^{-4}$. Los ceros a la izquierda desaparecen.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="Regla para no confundirte">
+**Número grande → exponente positivo. Número pequeño (menor que 1) → exponente negativo.** El valor del exponente es cuántos lugares se movió el punto.
+</Aside>
+
+## 3. Multiplicar y dividir
+
+La gran ventaja de la notación científica: **se trabaja por separado con las mantisas y con las potencias de 10.**
+
+- Al **multiplicar**, se multiplican las mantisas y **se suman** los exponentes: $10^{m}\cdot 10^{n} = 10^{m+n}$.
+- Al **dividir**, se dividen las mantisas y **se restan** los exponentes: $\dfrac{10^{m}}{10^{n}} = 10^{m-n}$.
+
+¿Por qué? Porque $10^{2}\cdot 10^{3} = (10\cdot 10)(10\cdot 10\cdot 10) = 10^{5}$: se juntan todos los dieces. (Lo verás a fondo en 🧰 0.5).
+
+<PasoAPaso titulo="Multiplicar G por la masa de la Tierra" meta="El producto GM aparece en todos los problemas de satélites.">
+<Paso expr="G M = (6.674\times 10^{-11})(5.97\times 10^{24})" inicio>
+Dos números en notación científica que se multiplican.
+</Paso>
+<Paso op="\text{reacomodar}" expr="G M = (\cam{6.674\times 5.97})\times(\cam{10^{-11}\times 10^{24}})">
+Como en una multiplicación el orden no importa, juntamos las mantisas por un lado y las potencias de 10 por otro.
+</Paso>
+<Paso op="\times" opTexto="mantisas" expr="G M = \cam{39.84}\times 10^{-11+24}" herramienta="0.5">
+$6.674\times 5.97 = 39.84$. Las potencias de 10 se multiplican **sumando** los exponentes.
+</Paso>
+<Paso op="+" opTexto="exponentes" expr="G M = 39.84\times 10^{\cam{13}}">
+$-11 + 24 = 13$. Cuidado con el signo: sumar un negativo es restar.
+</Paso>
+<Paso op="\text{normalizar}" expr="\boxed{G M = 3.984\times 10^{14}}">
+$39.84$ no está entre 1 y 10. Lo escribimos como $3.984\times 10^{1}$ (movimos el punto un lugar a la izquierda), así que el exponente sube en 1: $10^{13}\times 10^{1} = 10^{14}$.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Calcular la gravedad en la superficie: g = GM/R²" meta="Con el resultado anterior y el radio de la Tierra.">
+<Paso expr="g = \frac{G M}{R^2} = \frac{3.984\times 10^{14}}{(6.371\times 10^{6})^2}" inicio>
+Sustituimos $GM$ y $R_T = 6.371\times 10^6$ m.
+</Paso>
+<Paso op="(a\times 10^{n})^2 = a^2\times 10^{2n}" expr="g = \frac{3.984\times 10^{14}}{\cam{40.59\times 10^{12}}}" herramienta="0.5">
+Al elevar al cuadrado, la mantisa se eleva al cuadrado ($6.371^2 = 40.59$) y el exponente **se multiplica por 2** ($10^{6\cdot 2} = 10^{12}$).
+</Paso>
+<Paso op="\text{normalizar}" expr="g = \frac{3.984\times 10^{14}}{\cam{4.059\times 10^{13}}}">
+$40.59\times 10^{12} = 4.059\times 10^{13}$.
+</Paso>
+<Paso op="\div" opTexto="mantisas;  −  exponentes" expr="g = \cam{0.9815}\times 10^{14-13} = 0.9815\times 10^{1}">
+$3.984 \div 4.059 = 0.9815$, y al dividir se **restan** los exponentes: $14 - 13 = 1$.
+</Paso>
+<Paso op="\times 10" expr="\boxed{g \approx 9.82\un{m/s^2}}">
+$0.9815\times 10 = 9.815$. ¡Es la gravedad que conoces! Salió sólo de $G$, la masa y el radio de la Tierra (lo retomamos en la lección 1.5).
+</Paso>
+</PasoAPaso>
+
+## 4. Sumar y restar
+
+Aquí **no** se suman los exponentes. Para sumar, las dos cantidades deben tener **la misma potencia de 10** (como sumar metros con metros).
+
+<PasoAPaso titulo="Radio de la órbita de la ISS: 6.371×10⁶ m + 4×10⁵ m">
+<Paso expr="r = 6.371\times 10^{6} + 4\times 10^{5}" inicio>
+Radio de la Tierra más la altura de la ISS (400 km).
+</Paso>
+<Paso op="4\times 10^{5} = 0.4\times 10^{6}" expr="r = 6.371\times 10^{6} + \cam{0.4\times 10^{6}}">
+Igualamos las potencias. Para subir el exponente de 5 a 6, la mantisa se hace 10 veces más chica: $4 \to 0.4$.
+</Paso>
+<Paso op="+" opTexto="mantisas" expr="\boxed{r = 6.771\times 10^{6}\un{m}}">
+Ahora sí: $6.371 + 0.4 = 6.771$, y la potencia de 10 se queda igual (como en $6.371\,\text{m} + 0.4\,\text{m}$).
+</Paso>
+</PasoAPaso>
+
+## 5. En la calculadora
+
+<Predice
+  pregunta="Quieres calcular $3.2\times 10^{4}$ por $2\times 10^{3}$. ¿Qué secuencia de teclas es correcta?"
+  opciones="3.2 × 10 EXP 4 × 2 × 10 EXP 3 || 3.2 EXP 4 × 2 EXP 3 || 3.2 × 10 ^ 4 × 2 × 10 ^ 3, sin paréntesis"
+  correcta={1}
+>
+
+La tecla `EXP` (o `EE`, o `×10ˣ`) **ya significa "por diez a la"**. Si tecleas `3.2 × 10 EXP 4` estás calculando $3.2\times 10\times 10^4$: diez veces más. La opción C también da el resultado correcto en este caso, pero con divisiones se rompe si olvidas paréntesis. Lo más seguro es usar `EXP` y poner el denominador entre paréntesis: `3.984 EXP 14 ÷ ( 6.371 EXP 6 ) x²`.
+
+</Predice>
+
+## 6. Errores típicos
+
+<Aside type="danger" title="Cuidado con estos">
+
+1. **Teclear `× 10 EXP`**: sale 10 veces más grande.
+2. **Sumar exponentes cuando se suman números.** $2\times 10^3 + 3\times 10^3 = 5\times 10^3$, no $5\times 10^6$.
+3. **Dejar la mantisa sin normalizar** ($39.84\times 10^{13}$). No está mal, pero en examen piden $3.984\times 10^{14}$.
+4. **Equivocarse de signo en el exponente al dividir**: $10^{-11}/10^{24} = 10^{-11-24} = 10^{-35}$.
+5. **Elevar sólo la mantisa al cuadrado**: $(6.371\times 10^6)^2 = 40.59\times 10^{12}$, no $40.59\times 10^{6}$.
+
+</Aside>
+
+## Resumen
+
+<div class="formulario">
+<Formula titulo="Forma" expr="a\times 10^{n},\; 1\le a\lt 10">grande → n positivo; pequeño → n negativo</Formula>
+<Formula titulo="Multiplicar" expr="(a\cdot 10^m)(b\cdot 10^n) = ab\cdot 10^{m+n}">después normaliza</Formula>
+<Formula titulo="Dividir" expr="\dfrac{a\cdot 10^m}{b\cdot 10^n} = \dfrac{a}{b}\cdot 10^{m-n}">se restan los exponentes</Formula>
+<Formula titulo="Potencia" expr="(a\cdot 10^n)^k = a^k\cdot 10^{nk}">el exponente se multiplica</Formula>
+</div>
+
+## Practica
+
+<Ejercicio
+  titulo="Multiplicación en notación científica"
+  nivel="básico"
+  vars="a=1.2:9.8:0.1; m=-8:8:1; b=1.2:9.8:0.1; n=-8:8:1"
+  enunciado="Calcula $([[a]]\times 10^{[[m]]})\times([[b]]\times 10^{[[n]]})$. Escribe el resultado con notación «e», por ejemplo 3.5e7."
+  respuesta="a*10**m*b*10**n"
+  unidad=""
+  pistas="Multiplica las mantisas: $[[a]]\times [[b]]$. || Suma los exponentes: $[[m]] + ([[n]])$. Si la mantisa queda mayor que 10, normaliza."
+  solucion="Mantisas: $[[a]]\times [[b]] = [[= a*b|4]]$. || Exponentes: $[[m]] + ([[n]]) = [[= m+n|0]]$. || Resultado: $[[= a*b|4]]\times 10^{[[= m+n|0]]} = [[= a*b*10**(m+n)|3]]$."
+  errores="a*b*10**(m*n) :: Multiplicaste los exponentes; al multiplicar potencias de la misma base se **suman**. || a*b*10**(m+n+1) :: Te salió 10 veces más grande. ¿Tecleaste × 10 antes de EXP?"
+/>
+
+<Ejercicio
+  titulo="División en notación científica"
+  nivel="intermedio"
+  vars="a=1.2:9.8:0.1; m=-6:12:1; b=1.2:9.8:0.1; n=-6:12:1"
+  enunciado="Calcula $\dfrac{[[a]]\times 10^{[[m]]}}{[[b]]\times 10^{[[n]]}}$."
+  respuesta="a*10**m/(b*10**n)"
+  unidad=""
+  pistas="Divide las mantisas: $[[a]] \div [[b]]$. || Resta los exponentes: el de arriba menos el de abajo, $[[m]] - ([[n]])$."
+  solucion="Mantisas: $[[a]]\div [[b]] = [[= a/b|4]]$. || Exponentes: $[[m]] - ([[n]]) = [[= m-n|0]]$. || Resultado: $[[= a/b|4]]\times 10^{[[= m-n|0]]} = [[= a/b*10**(m-n)|3]]$."
+  errores="a/b*10**(n-m) :: Restaste los exponentes al revés: es el de **arriba** menos el de **abajo**. || a/b*10**(m+n) :: Sumaste los exponentes; al dividir se **restan**."
+/>
+
+<Ejercicio
+  titulo="La gravedad en Marte"
+  nivel="reto"
+  vars="G=6.674e-11; M=6.42e23; R=3.39e6"
+  enunciado="Marte tiene una masa de $[[M]]$ kg y un radio de $[[R]]$ m. Con $G = [[G]]\,\mathrm{N\,m^2/kg^2}$, calcula la gravedad en su superficie con $g = \dfrac{GM}{R^2}$."
+  respuesta="G*M/R**2"
+  unidad="\text{m/s}^2"
+  pistas="Primero el numerador: multiplica las mantisas y suma los exponentes de $G$ y $M$. || Luego eleva $R$ al cuadrado: la mantisa al cuadrado y el exponente por 2. Finalmente divide."
+  solucion="$GM = (6.674\times 10^{-11})(6.42\times 10^{23}) = 42.85\times 10^{12} = 4.285\times 10^{13}$. || $R^2 = (3.39\times 10^{6})^2 = 11.49\times 10^{12} = 1.149\times 10^{13}$. || $g = \dfrac{4.285\times 10^{13}}{1.149\times 10^{13}} = 3.73\times 10^{0} \approx [[= G*M/R**2]]\un{m/s^2}$. Más o menos un tercio de la gravedad de la Tierra."
+  errores="G*M/R :: Olvidaste elevar el radio al cuadrado."
+/>

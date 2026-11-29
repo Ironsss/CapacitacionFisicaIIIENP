@@ -1,0 +1,153 @@
+---
+title: 0.8 Vectores y diagramas de cuerpo libre
+description: Magnitud y dirección, suma de vectores, componentes, resultante, y cómo dibujar todas las fuerzas que actúan sobre un objeto.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import Formula from '../../../components/Formula.astro';
+import SimVectores from '../../../components/SimVectores.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="¿Dónde la vas a usar?">
+En las leyes de Newton (1.4), en la fuerza centrípeta (1.2), en la gravitación (1.5) y en el campo magnético (2.2). Velocidad, aceleración y fuerza son **vectores**: no basta con decir "cuánto", también hay que decir "hacia dónde".
+</Aside>
+
+<NotaAsesor>
+
+**Preconcepción fuerte:** "si algo se mueve, hay una fuerza en la dirección del movimiento". En el DCL de un satélite, muchos dibujan una "fuerza hacia adelante". La única fuerza es la gravedad, hacia el centro de la Tierra. Pregúntales: "¿quién o qué empujaría al satélite hacia adelante?".
+
+**Regla práctica para el DCL:** cada fuerza debe tener un **agente**, algo que la ejerce (la Tierra, la cuerda, el piso). Si no pueden nombrar quién la ejerce, esa fuerza no existe.
+
+</NotaAsesor>
+
+## 1. Escalares y vectores
+
+- **Escalar:** se describe con un número y su unidad. Por ejemplo: masa (5 kg), temperatura (25 °C), tiempo, energía, rapidez.
+- **Vector:** tiene **magnitud** (tamaño) **y dirección**. Por ejemplo: desplazamiento (3 km al norte), velocidad, aceleración, fuerza.
+
+Un vector se escribe con flechita: $\vec F$. Su magnitud se escribe sin flecha, $F$, o con barras, $|\vec F|$. Se dibuja como una flecha cuya longitud es proporcional a su magnitud.
+
+## 2. Sumar vectores: punta con cola
+
+Para sumar $\vec A + \vec B$, se dibuja $\vec B$ empezando donde **termina** $\vec A$. La **resultante** $\vec R$ va desde el inicio de $\vec A$ hasta la punta de $\vec B$.
+
+<Aside type="caution" title="Los vectores no se suman como números">
+Una fuerza de 3 N más una de 4 N **no siempre** dan 7 N. Si apuntan en la misma dirección sí dan 7 N; si van en direcciones opuestas dan 1 N; si son perpendiculares dan 5 N. Pruébalo con los botones de la simulación.
+</Aside>
+
+<SimVectores />
+
+## 3. Componentes: el método que siempre funciona
+
+Cualquier vector se puede escribir como la suma de un vector horizontal ($x$) y uno vertical ($y$), llamados sus **componentes**. Con el ángulo $\theta$ medido desde el eje $x$ positivo:
+
+$$
+A_x = A\cos\theta \qquad A_y = A\operatorname{sen}\theta
+$$
+
+Para sumar vectores, **se suman las componentes por separado** (las $x$ con las $x$ y las $y$ con las $y$), y luego se arma la resultante con Pitágoras:
+
+<PasoAPaso titulo="Sumar 3 N hacia la derecha y 4 N hacia arriba">
+<Paso expr="\vec A = (3, 0)\un{N},\qquad \vec B = (0, 4)\un{N}" inicio>
+$\vec A$ sólo tiene componente $x$ y $\vec B$ sólo componente $y$: son perpendiculares.
+</Paso>
+<Paso op="\text{sumar componentes}" expr="R_x = 3 + 0 = 3\un{N},\qquad R_y = 0 + 4 = 4\un{N}">
+Las $x$ con las $x$ y las $y$ con las $y$.
+</Paso>
+<Paso op="\text{Pitágoras}" expr="R = \sqrt{R_x^2 + R_y^2} = \sqrt{3^2 + 4^2} = \sqrt{25} = \cam{5\un{N}}" herramienta="0.5">
+$R_x$, $R_y$ y $R$ forman un triángulo rectángulo, y $R$ es la hipotenusa. **Ojo:** se suman los cuadrados y **después** se saca la raíz; $\sqrt{9+16} \ne 3 + 4$.
+</Paso>
+<Paso op="\tan^{-1}" expr="\theta_R = \tan^{-1}\left(\frac{R_y}{R_x}\right) = \tan^{-1}\left(\frac{4}{3}\right) \approx \boxed{53.1^\circ}" herramienta="0.7">
+El ángulo de la resultante, medido desde el eje $x$. Calculadora en DEG.
+</Paso>
+</PasoAPaso>
+
+## 4. Diagramas de cuerpo libre (DCL)
+
+Un DCL dibuja **un solo objeto** como un punto, con **todas las fuerzas que actúan sobre él** como flechas que salen del punto. Es el primer paso para usar $\sum \vec F = m\vec a$ (lección 1.4).
+
+**Cómo hacerlo:**
+
+1. Aísla el objeto: dibújalo como un punto.
+2. Agrega el **peso** $\vec W = m\vec g$, hacia abajo (lo ejerce la Tierra).
+3. Busca todo lo que **toca** al objeto: cada contacto puede dar una fuerza (la normal de una superficie, la tensión de una cuerda, la fricción).
+4. **No** agregues fuerzas sin agente: "la fuerza del movimiento", "la fuerza centrífuga" o "la inercia" no son fuerzas.
+
+| Situación | Fuerzas en el DCL |
+| --- | --- |
+| Libro en reposo sobre una mesa | Peso (abajo) y normal de la mesa (arriba), iguales en tamaño |
+| Piedra girando con cuerda (en el plano horizontal) | Tensión hacia el centro (y el peso, si se ve de lado) |
+| Satélite en órbita | **Sólo** la gravedad, hacia el centro de la Tierra |
+| Auto tomando una curva | Peso, normal y fricción hacia el centro de la curva |
+
+<Predice
+  pregunta="Lanzas una pelota hacia arriba. Mientras sube (ya sin tocar tu mano), ¿qué fuerzas actúan sobre ella? (Ignora el aire)."
+  opciones="El peso hacia abajo y la fuerza de tu lanzamiento hacia arriba. || Sólo el peso, hacia abajo. || Ninguna, porque va subiendo."
+  correcta={1}
+>
+
+Cuando la pelota deja tu mano, tu mano **ya no la toca**, así que no puede ejercer fuerza. La pelota sigue subiendo por **inercia** (la velocidad que ya tenía), mientras el peso la va frenando. Con un satélite pasa lo mismo: no necesita una fuerza "hacia adelante" para seguir moviéndose.
+
+</Predice>
+
+## Errores típicos
+
+<Aside type="danger" title="Cuidado con estos">
+
+1. **Sumar magnitudes como números** sin fijarse en las direcciones.
+2. **Sumar componentes $x$ con $y$**.
+3. **Inventar fuerzas sin agente** en el DCL ("fuerza del movimiento", "fuerza centrífuga").
+4. **Medir el ángulo desde el eje equivocado** y luego usar $\cos$ donde iba $\operatorname{sen}$.
+
+</Aside>
+
+## Resumen
+
+<div class="formulario">
+<Formula titulo="Componentes" expr="A_x = A\cos\theta,\; A_y = A\operatorname{sen}\theta">θ desde el eje x</Formula>
+<Formula titulo="Suma" expr="R_x = A_x + B_x,\; R_y = A_y + B_y">x con x, y con y</Formula>
+<Formula titulo="Magnitud" expr="R = \sqrt{R_x^2 + R_y^2}">Pitágoras</Formula>
+<Formula titulo="Dirección" expr="\theta_R = \tan^{-1}\left(\dfrac{R_y}{R_x}\right)">ojo con el cuadrante</Formula>
+</div>
+
+## Practica
+
+<Ejercicio
+  titulo="Fuerzas perpendiculares"
+  nivel="básico"
+  vars="a=2:20:1; b=2:20:1"
+  enunciado="Sobre un objeto actúan dos fuerzas perpendiculares: [[a]] N hacia el este y [[b]] N hacia el norte. ¿Cuál es la magnitud de la fuerza resultante?"
+  respuesta="sqrt(a**2+b**2)"
+  unidad="\text{N}"
+  pistas="Las fuerzas perpendiculares forman los catetos de un triángulo rectángulo. || $R = \sqrt{a^2 + b^2}$."
+  solucion="$R = \sqrt{[[a]]^2 + [[b]]^2} = \sqrt{[[= a**2|0]] + [[= b**2|0]]} = \sqrt{[[= a**2+b**2|0]]} \approx [[= sqrt(a**2+b**2)]]\un{N}$."
+  errores="a+b :: Sumaste las magnitudes como números; como son perpendiculares, se usa Pitágoras. || a**2+b**2 :: Te faltó sacar la raíz."
+/>
+
+<Ejercicio
+  titulo="Componente vertical"
+  nivel="básico"
+  vars="F=20:300:10; t=15:75:5"
+  enunciado="Un cohete de juguete recibe un empuje de [[F]] N a [[t]]° sobre la horizontal. ¿Cuál es la componente vertical del empuje?"
+  respuesta="F*sin(t*pi/180)"
+  unidad="\text{N}"
+  pistas="La componente vertical es el cateto opuesto al ángulo con la horizontal. || $F_y = F\operatorname{sen}\theta$ (calculadora en DEG)."
+  solucion="$F_y = [[F]]\operatorname{sen}[[t]]^\circ = [[F]]\times [[= sin(t*pi/180)|4]] \approx [[= F*sin(t*pi/180)]]\un{N}$."
+  errores="F*cos(t*pi/180) :: Eso es la componente horizontal. La vertical va con seno. || F*sin(t) :: Tu calculadora está en radianes; ponla en DEG."
+/>
+
+<Ejercicio
+  titulo="Ángulo de la resultante"
+  nivel="intermedio"
+  vars="a=2:15:1; b=2:15:1"
+  enunciado="Una fuerza tiene componentes $R_x = [[a]]$ N y $R_y = [[b]]$ N. ¿Qué ángulo forma con el eje $x$, en grados?"
+  respuesta="atan(b/a)*180/pi"
+  unidad="^\circ"
+  pistas="$\tan\theta = \dfrac{R_y}{R_x}$. || Usa la tecla $\tan^{-1}$ con la calculadora en DEG."
+  solucion="$\theta = \tan^{-1}\left(\dfrac{[[b]]}{[[a]]}\right) = \tan^{-1}([[= b/a|4]]) \approx [[= atan(b/a)*180/pi]]^\circ$."
+  errores="atan(a/b)*180/pi :: Invertiste la fracción: es $R_y/R_x$ (opuesto entre adyacente). || atan(b/a) :: Ese resultado está en radianes; pon la calculadora en DEG."
+/>

@@ -1,0 +1,194 @@
+---
+title: 0.5 Potencias y raíces
+description: Leyes de los exponentes, raíces cuadradas y cúbicas, exponentes negativos y fraccionarios, con el cálculo de la órbita geoestacionaria.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="¿Dónde la vas a usar?">
+En la gravitación ($1/r^2$), en la tercera ley de Kepler ($T^2 \propto r^3$, que pide raíces cúbicas), en la energía cinética ($v^2$), en la potencia del viento ($v^3$) y cada vez que eleves unidades al cuadrado.
+</Aside>
+
+<NotaAsesor>
+
+**Clave pedagógica:** no hay que memorizar las leyes. Todas salen de **escribir la potencia como multiplicación repetida**. Si un alumno duda, pídele que expanda: $a^2\cdot a^3 = (a\cdot a)(a\cdot a\cdot a)$.
+
+**Calculadora:** muchos no saben sacar raíz cúbica. Enséñales la tecla `∛` o `ˣ√`, y la alternativa `^(1/3)` **con paréntesis**.
+
+</NotaAsesor>
+
+## 1. ¿Qué es una potencia?
+
+$$
+a^n = \underbrace{a\cdot a\cdots a}_{n\text{ veces}}
+$$
+
+$a$ es la **base** y $n$ el **exponente**. Por ejemplo, $r^3 = r\cdot r\cdot r$. Todas las leyes salen de aquí.
+
+## 2. Las leyes de los exponentes (y por qué funcionan)
+
+<PasoAPaso titulo="Producto de potencias: aᵐ·aⁿ = aᵐ⁺ⁿ">
+<Paso expr="a^2\cdot a^3" inicio>
+Dos potencias de la **misma base** que se multiplican.
+</Paso>
+<Paso op="\text{expandir}" expr="(a\cdot a)\cdot(a\cdot a\cdot a)">
+Escribimos cada potencia como multiplicación repetida.
+</Paso>
+<Paso op="\text{contar}" expr="a\cdot a\cdot a\cdot a\cdot a = \boxed{a^{5} = a^{2+3}}">
+Son 5 aes en total: los exponentes **se suman**.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Cociente de potencias: aᵐ/aⁿ = aᵐ⁻ⁿ">
+<Paso expr="\frac{r^2}{r}" inicio>
+Aparece al simplificar $\dfrac{(\omega r)^2}{r}$ en la aceleración centrípeta.
+</Paso>
+<Paso op="\text{expandir}" expr="\frac{r\cdot r}{r}">
+Arriba hay dos $r$ y abajo una.
+</Paso>
+<Paso op="\text{cancelar}" expr="\frac{r\cdot \cancel{r}}{\cancel{r}} = \boxed{r = r^{2-1}}">
+Cada $r$ de abajo se cancela con una de arriba: los exponentes **se restan**.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="¿Por qué a⁰ = 1 y a⁻ⁿ = 1/aⁿ?">
+<Paso expr="\frac{a^3}{a^3} = 1" inicio>
+Cualquier cosa (distinta de cero) entre sí misma da 1.
+</Paso>
+<Paso op="\text{restar exponentes}" expr="\frac{a^3}{a^3} = a^{3-3} = \boxed{a^0 = 1}">
+Pero con la ley del cociente también da $a^0$. Como las dos cosas son lo mismo, $a^0 = 1$.
+</Paso>
+<Paso op="\text{otro caso}" expr="\frac{a^2}{a^5} = a^{2-5} = a^{-3} \quad\text{y también}\quad \frac{a\cdot a}{a\cdot a\cdot a\cdot a\cdot a} = \frac{1}{a^3}">
+Con el cociente sale $a^{-3}$, y cancelando sale $\dfrac{1}{a^3}$. Por eso $a^{-n} = \dfrac{1}{a^n}$: el exponente negativo significa "va en el denominador". Así, $\dfrac{1}{r^2} = r^{-2}$.
+</Paso>
+</PasoAPaso>
+
+**Potencia de un producto:** $(ab)^n = a^n b^n$. Cada factor se eleva. Por ejemplo, $(\omega r)^2 = \omega^2 r^2$ y $(2\pi)^2 = 4\pi^2$.
+
+**Potencia de una potencia:** $(a^m)^n = a^{m\cdot n}$. Por ejemplo, $(10^{6})^2 = 10^{12}$.
+
+**Potencia de una fracción:** $\left(\dfrac{a}{b}\right)^n = \dfrac{a^n}{b^n}$. Por ejemplo, $\left(\dfrac{T}{2\pi}\right)^2 = \dfrac{T^2}{4\pi^2}$.
+
+<Predice
+  pregunta="¿Cuánto es $(3 + 4)^2$?"
+  opciones="$3^2 + 4^2 = 25$ || $7^2 = 49$ || $2\cdot 3\cdot 4 = 24$"
+  correcta={1}
+>
+
+**Las potencias se reparten en productos, no en sumas.** $(a + b)^2 \ne a^2 + b^2$. Lo correcto es $(a+b)^2 = a^2 + 2ab + b^2 = 9 + 24 + 16 = 49$. Error muy común: $(R + h)^2 \ne R^2 + h^2$. Primero suma, luego eleva.
+
+</Predice>
+
+## 3. Raíces
+
+Una raíz **deshace** una potencia:
+
+- $\sqrt{x}$ es el número que, **al cuadrado**, da $x$. Así, $\sqrt{49} = 7$ porque $7^2 = 49$.
+- $\sqrt[3]{x}$ es el número que, **al cubo**, da $x$. Así, $\sqrt[3]{8} = 2$ porque $2^3 = 8$.
+
+Las raíces también son potencias, pero con **exponente fraccionario**:
+
+$$
+\sqrt{x} = x^{1/2} \qquad \sqrt[3]{x} = x^{1/3} \qquad x^{3/2} = \left(\sqrt{x}\right)^3
+$$
+
+Comprobación: $\left(x^{1/2}\right)^2 = x^{\frac12\cdot 2} = x^1 = x$ ✔️.
+
+**Raíz de un producto:** $\sqrt{ab} = \sqrt{a}\sqrt{b}$ (sí se puede). **Raíz de una suma:** $\sqrt{a+b} \ne \sqrt{a} + \sqrt{b}$ (no se puede).
+
+**Raíces de unidades:** $\sqrt{\mathrm{m^2/s^2}} = \mathrm{m/s}$. Las unidades también "salen" de la raíz.
+
+## 4. Aplicación: ¿a qué altura va un satélite geoestacionario?
+
+Un satélite geoestacionario da una vuelta en lo que tarda la Tierra en girar ($T = 86\,164$ s, un día sidéreo), así que desde el suelo se ve siempre en el mismo punto. En 🧰 0.3 despejamos su radio:
+
+<PasoAPaso titulo="Cálculo del radio geoestacionario">
+<Paso expr="r = \sqrt[3]{\frac{G M\,T^2}{4\pi^2}}" inicio>
+Datos: $GM = 3.984\times 10^{14}\,\mathrm{m^3/s^2}$ y $T = 86\,164\un{s} = 8.6164\times 10^{4}\un{s}$.
+</Paso>
+<Paso op="T^2" expr="T^2 = (8.6164\times 10^{4})^2 = \cam{74.24\times 10^{8}} = 7.424\times 10^{9}\un{s^2}" herramienta="0.1">
+Al cuadrado: la mantisa al cuadrado ($8.6164^2 = 74.24$) y el exponente por 2. Después normalizamos.
+</Paso>
+<Paso op="\times GM" expr="G M\,T^2 = (3.984\times 10^{14})(7.424\times 10^{9}) = \cam{2.958\times 10^{24}}\un{m^3}">
+$3.984\times 7.424 = 29.58$ y $10^{14+9} = 10^{23}$, lo que da $29.58\times 10^{23} = 2.958\times 10^{24}$. Unidades: $\mathrm{\tfrac{m^3}{s^2}\cdot s^2 = m^3}$.
+</Paso>
+<Paso op="\div 4\pi^2" expr="\frac{G M T^2}{4\pi^2} = \frac{2.958\times 10^{24}}{39.48} = \cam{7.493\times 10^{22}}\un{m^3}">
+$4\pi^2 \approx 39.48$, y $2.958\div 39.48 = 0.07493$, así que el resultado es $0.07493\times 10^{24} = 7.493\times 10^{22}$.
+</Paso>
+<Paso op="\sqrt[3]{\phantom{x}}" expr="r = \sqrt[3]{7.493\times 10^{22}} = \sqrt[3]{\cam{74.93\times 10^{21}}}">
+**Truco:** para sacar raíz cúbica a mano conviene que el exponente sea **múltiplo de 3**. Pasamos de $10^{22}$ a $10^{21}$ y la mantisa se hace 10 veces más grande.
+</Paso>
+<Paso op="\sqrt[3]{ab} = \sqrt[3]{a}\sqrt[3]{b}" expr="r = \sqrt[3]{74.93}\times\sqrt[3]{10^{21}} = 4.216\times 10^{7}\un{m}">
+$\sqrt[3]{74.93} \approx 4.216$ (porque $4.216^3 \approx 74.93$) y $\sqrt[3]{10^{21}} = 10^{21/3} = 10^{7}$. Unidades: $\sqrt[3]{\mathrm{m^3}} = \mathrm{m}$ ✔️.
+</Paso>
+<Paso op="- R_T" opTexto="altura sobre el suelo" expr="h = r - R_T = 42\,160\un{km} - 6371\un{km} \approx \boxed{35\,800\un{km}}">
+Ése es el radio desde el centro de la Tierra. Sobre la superficie, la altura es de casi 36 000 km: ahí orbitan los satélites de comunicaciones mexicanos.
+</Paso>
+</PasoAPaso>
+
+En la calculadora: `( 3.984 EXP 14 × 86164 x² ÷ ( 4 × π x² ) ) ^ ( 1 ÷ 3 )`, o usa la tecla `∛`.
+
+## Errores típicos
+
+<Aside type="danger" title="Cuidado con estos">
+
+1. **Repartir la potencia en una suma**: $(R+h)^2 \ne R^2 + h^2$.
+2. **Repartir la raíz en una suma**: $\sqrt{a^2+b^2} \ne a + b$.
+3. **Elevar sólo un factor**: $(\omega r)^2 = \omega^2 r^2$, no $\omega r^2$.
+4. **Teclear `x ^ 1/3` sin paréntesis**: la calculadora hace $x^1 \div 3$.
+5. **Pensar que $a^{-2}$ es negativo**: es $\dfrac{1}{a^2}$, que es positivo.
+
+</Aside>
+
+## Resumen
+
+<div class="formulario">
+<Formula titulo="Producto y cociente" expr="a^m a^n = a^{m+n},\quad \dfrac{a^m}{a^n} = a^{m-n}">misma base</Formula>
+<Formula titulo="Exponente cero y negativo" expr="a^0 = 1,\quad a^{-n} = \dfrac{1}{a^n}">negativo = va abajo</Formula>
+<Formula titulo="Productos" expr="(ab)^n = a^n b^n,\quad (a^m)^n = a^{mn}">en sumas, NO</Formula>
+<Formula titulo="Raíces" expr="\sqrt{x} = x^{1/2},\quad \sqrt[3]{x} = x^{1/3}">deshacen ² y ³</Formula>
+</div>
+
+## Practica
+
+<Ejercicio
+  titulo="Raíz cúbica"
+  nivel="básico"
+  vars="r=2:9:0.5"
+  enunciado="Un cubo tiene un volumen de [[= r**3|4]] m³. ¿Cuánto mide su lado? (Es decir, ¿qué número al cubo da ese volumen?)"
+  respuesta="r"
+  unidad="\text{m}"
+  pistas="El volumen de un cubo es $V = L^3$; despeja $L$ con raíz cúbica. || En la calculadora usa la tecla ∛, o eleva a la (1÷3) con paréntesis."
+  solucion="$L = \sqrt[3]{V} = \sqrt[3]{[[= r**3|4]]} = [[r]]\un{m}$. || Comprobación: $[[r]]^3 = [[= r**3|4]]$ ✔️."
+  errores="r**1.5 :: Sacaste raíz cuadrada en lugar de cúbica. || r**3/3 :: Dividiste entre 3; la raíz cúbica no es lo mismo que dividir entre 3."
+/>
+
+<Ejercicio
+  titulo="Velocidad de escape de la Tierra"
+  nivel="intermedio"
+  vars="GM=3.984e14; R=6.371e6"
+  enunciado="La rapidez mínima para escapar de la gravedad terrestre es $v_e = \sqrt{\dfrac{2GM}{R}}$. Calcúlala con $GM = 3.984\times 10^{14}\,\mathrm{m^3/s^2}$ y $R = 6.371\times 10^{6}$ m."
+  respuesta="sqrt(2*GM/R)"
+  unidad="\text{m/s}"
+  pistas="Primero calcula lo de adentro: $\dfrac{2GM}{R}$. || Al dividir potencias de 10 se restan los exponentes. Luego saca raíz."
+  solucion="$\dfrac{2GM}{R} = \dfrac{7.968\times 10^{14}}{6.371\times 10^{6}} = 1.251\times 10^{8}\un{m^2/s^2}$. || $v_e = \sqrt{1.251\times 10^{8}} = \sqrt{1.251}\times 10^{4} \approx [[= sqrt(2*GM/R)]]\un{m/s}$, unos 11.2 km/s. || Truco: $\sqrt{10^8} = 10^{8/2} = 10^4$, porque el exponente es par."
+  errores="2*GM/R :: Te faltó sacar la raíz cuadrada. || sqrt(GM/R) :: Olvidaste el 2: eso es la rapidez orbital a ras del suelo, no la de escape."
+/>
+
+<Ejercicio
+  titulo="Kepler: radio de una órbita a partir del periodo"
+  nivel="reto"
+  vars="GM=3.984e14; T=2:24:1"
+  enunciado="¿A qué distancia del centro de la Tierra debe estar un satélite para dar una vuelta cada [[T]] h? Usa $r = \sqrt[3]{\dfrac{GM\,T^2}{4\pi^2}}$ con $GM = 3.984\times 10^{14}\,\mathrm{m^3/s^2}$."
+  respuesta="cbrt(GM*(T*3600)**2/(4*pi**2))"
+  unidad="\text{m}"
+  pistas="Convierte $T$ a segundos (× 3600) antes de elevarlo al cuadrado. || Calcula todo lo de adentro y al final saca la raíz cúbica."
+  solucion="$T = [[T]]\times 3600 = [[= T*3600|0]]\un{s}$, y $T^2 = [[= (T*3600)**2|4]]\un{s^2}$. || $\dfrac{GM\,T^2}{4\pi^2} = \dfrac{(3.984\times 10^{14})([[= (T*3600)**2|4]])}{39.48} = [[= GM*(T*3600)**2/(4*pi**2)|4]]\un{m^3}$. || $r = \sqrt[3]{[[= GM*(T*3600)**2/(4*pi**2)|4]]} \approx [[= cbrt(GM*(T*3600)**2/(4*pi**2))]]\un{m}$."
+  errores="cbrt(GM*T**2/(4*pi**2)) :: Usaste $T$ en horas; conviértelo a segundos. || sqrt(GM*(T*3600)**2/(4*pi**2)) :: Sacaste raíz cuadrada; es raíz **cúbica**."
+/>

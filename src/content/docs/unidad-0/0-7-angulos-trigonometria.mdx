@@ -1,0 +1,176 @@
+---
+title: 0.7 Ángulos, radianes y trigonometría
+description: Grados y radianes, seno, coseno y tangente en el triángulo y en el círculo unitario, y la función seno en el tiempo para la corriente alterna.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import Formula from '../../../components/Formula.astro';
+import SimCirculo from '../../../components/SimCirculo.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="¿Dónde la vas a usar?">
+En el movimiento circular ($\omega$ en rad/s, lección 1.2), para descomponer fuerzas en componentes (🧰 0.8), en el flujo magnético $\Phi = BA\cos\theta$ y en el voltaje de la corriente alterna $V = V_0\operatorname{sen}(\omega t)$ (lección 2.2).
+</Aside>
+
+<NotaAsesor>
+
+**El error más caro:** la calculadora en modo equivocado (DEG o RAD). Haz que cada alumno revise su calculadora: `sen(90)` debe dar 1 en DEG. En la simulación, la última línea muestra lo que saldría con la calculadora en RAD.
+
+**Notación:** en español se escribe $\operatorname{sen}$, pero las calculadoras dicen `sin`. Aclara que son lo mismo.
+
+</NotaAsesor>
+
+## 1. Radianes
+
+Un **radián** es el ángulo para el cual **el arco mide lo mismo que el radio**. Por eso el ángulo en radianes es "cuántos radios caben en el arco":
+
+$$
+\theta = \frac{s}{r}\qquad(\text{arco entre radio})
+$$
+
+Una vuelta completa tiene un arco de $2\pi r$, así que mide $\dfrac{2\pi r}{r} = 2\pi$ radianes. De ahí sale la equivalencia clave:
+
+$$
+360^\circ = 2\pi\text{ rad} \qquad\Longleftrightarrow\qquad 180^\circ = \pi\text{ rad}
+$$
+
+<PasoAPaso titulo="Convertir 60° a radianes">
+<Paso expr="60^\circ" inicio>
+Queremos el mismo ángulo en radianes.
+</Paso>
+<Paso op="\times\dfrac{\pi\text{ rad}}{180^\circ}" opTexto="factor unitario" expr="60^\circ \times \frac{\pi\text{ rad}}{180^\circ}" herramienta="0.2">
+Como $180^\circ = \pi$ rad, esta fracción vale 1. Los grados van abajo para tacharse.
+</Paso>
+<Paso op="\text{simplificar}" expr="\frac{60}{180}\pi = \boxed{\frac{\pi}{3}\text{ rad} \approx 1.047\text{ rad}}" herramienta="0.4">
+$\dfrac{60}{180} = \dfrac{1}{3}$. Para el camino inverso (de radianes a grados), se multiplica por $\dfrac{180^\circ}{\pi}$.
+</Paso>
+</PasoAPaso>
+
+| Grados | 0° | 30° | 45° | 60° | 90° | 180° | 270° | 360° |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Radianes | 0 | $\tfrac{\pi}{6}$ | $\tfrac{\pi}{4}$ | $\tfrac{\pi}{3}$ | $\tfrac{\pi}{2}$ | $\pi$ | $\tfrac{3\pi}{2}$ | $2\pi$ |
+
+## 2. Seno, coseno y tangente en un triángulo rectángulo
+
+En un triángulo con un ángulo recto, para uno de los otros ángulos $\theta$:
+
+$$
+\operatorname{sen}\theta = \frac{\text{cateto opuesto}}{\text{hipotenusa}} \qquad \cos\theta = \frac{\text{cateto adyacente}}{\text{hipotenusa}} \qquad \tan\theta = \frac{\text{opuesto}}{\text{adyacente}}
+$$
+
+**Para qué sirve en física:** si conoces la hipotenusa (por ejemplo, la magnitud de una fuerza $F$) y el ángulo, despejando obtienes los catetos:
+
+$$
+\text{adyacente} = F\cos\theta \qquad \text{opuesto} = F\operatorname{sen}\theta
+$$
+
+Y al revés: si conoces los catetos, el ángulo es $\theta = \tan^{-1}\left(\dfrac{\text{opuesto}}{\text{adyacente}}\right)$ (tecla `tan⁻¹` o `atan`).
+
+## 3. El círculo unitario
+
+Si dibujas un círculo de radio 1 y un punto que gira un ángulo $\theta$, sus coordenadas son **exactamente** $(\cos\theta, \operatorname{sen}\theta)$. Así se definen el seno y el coseno para cualquier ángulo, incluidos los mayores de 90°.
+
+<SimCirculo />
+
+Observa en la simulación:
+
+- $\operatorname{sen}\theta$ y $\cos\theta$ siempre están entre $-1$ y $1$.
+- Entre 180° y 360°, el punto está abajo y el seno es **negativo**.
+- Al girar, la altura del punto dibuja la **curva seno**, que se repite cada $2\pi$.
+
+## 4. La función seno en el tiempo (corriente alterna)
+
+Si algo gira con velocidad angular constante $\omega$, su ángulo es $\theta = \omega t$, y su altura sube y baja como $\operatorname{sen}(\omega t)$. Un generador eléctrico es una bobina que gira, así que produce un voltaje
+
+$$
+V(t) = V_0 \operatorname{sen}(\omega t)
+$$
+
+donde $V_0$ es el voltaje máximo.
+
+<PasoAPaso titulo="El voltaje de un enchufe en México">
+<Paso expr="f = 60\un{Hz},\qquad V_{\text{ef}} = 127\un{V}" inicio>
+En México la corriente alterna tiene una frecuencia de 60 Hz. Los 127 V son el voltaje "eficaz", una especie de promedio.
+</Paso>
+<Paso op="\omega = 2\pi f" expr="\omega = 2\pi(60) \approx \cam{377}\un{rad/s}">
+La generadora da 60 vueltas por segundo, y cada vuelta son $2\pi$ rad.
+</Paso>
+<Paso op="V_0 = \sqrt{2}\,V_{\text{ef}}" expr="V_0 = \sqrt{2}\,(127) \approx \cam{180}\un{V}">
+Para un voltaje senoidal, el máximo es $\sqrt 2$ veces el eficaz (lo verás en la lección 2.2).
+</Paso>
+<Paso op="\text{sustituir}" expr="\boxed{V(t) = 180\,\operatorname{sen}(377\,t)}\quad (t\text{ en segundos})">
+Por ejemplo, en $t = 2$ ms $= 0.002$ s: $V = 180\operatorname{sen}(0.754) \approx 123$ V. **Ojo:** $377\times 0.002 = 0.754$ está en **radianes**, así que la calculadora debe estar en **RAD**.
+</Paso>
+</PasoAPaso>
+
+<Predice
+  pregunta="Tu calculadora está en modo DEG y calculas $180\operatorname{sen}(377\times 0.002)$. ¿Qué obtienes?"
+  opciones="123 V, el valor correcto. || Unos 2.4 V, un valor muy distinto. || Error de la calculadora."
+  correcta={1}
+>
+
+En DEG, la calculadora interpreta 0.754 como **grados** (un ángulo diminuto) y da $180\operatorname{sen}(0.754^\circ) \approx 2.37$ V. **Regla:** si el ángulo viene de $\omega t$ o está en radianes, usa RAD. Si te lo dan en grados (como en un plano inclinado de 30°), usa DEG.
+
+</Predice>
+
+## Errores típicos
+
+<Aside type="danger" title="Cuidado con estos">
+
+1. **Calculadora en el modo equivocado.** Revisa siempre: ¿el ángulo está en grados o en radianes?
+2. **Confundir seno y coseno**: el coseno va con el lado **adyacente** al ángulo (el que lo toca).
+3. **Usar grados en $s = \theta r$ o en $v = \omega r$**: esas fórmulas sólo funcionan en radianes.
+4. **Pensar que $\operatorname{sen}(2\theta) = 2\operatorname{sen}\theta$**: no es cierto. Pruébalo con $\theta = 90^\circ$.
+
+</Aside>
+
+## Resumen
+
+<div class="formulario">
+<Formula titulo="Radianes" expr="180^\circ = \pi\text{ rad}">θ = s/r</Formula>
+<Formula titulo="Componentes" expr="F_x = F\cos\theta,\; F_y = F\operatorname{sen}\theta">θ medido desde el eje x</Formula>
+<Formula titulo="Ángulo a partir de catetos" expr="\theta = \tan^{-1}\left(\dfrac{\text{op}}{\text{ady}}\right)">tecla tan⁻¹</Formula>
+<Formula titulo="Corriente alterna" expr="V = V_0\operatorname{sen}(\omega t)">ω = 2πf; calculadora en RAD</Formula>
+</div>
+
+## Practica
+
+<Ejercicio
+  titulo="Grados a radianes"
+  nivel="básico"
+  vars="g=10:350:5"
+  enunciado="Convierte [[g]]° a radianes."
+  respuesta="g*pi/180"
+  unidad="\text{rad}"
+  pistas="Multiplica por $\dfrac{\pi\text{ rad}}{180^\circ}$."
+  solucion="$[[g]]^\circ\times\dfrac{\pi}{180^\circ} \approx [[= g*pi/180]]\un{rad}$."
+  errores="g*180/pi :: Usaste el factor al revés; para tachar los grados, $180^\circ$ va abajo."
+/>
+
+<Ejercicio
+  titulo="Componente horizontal de una fuerza"
+  nivel="intermedio"
+  vars="F=10:200:10; t=10:80:5"
+  enunciado="Jalas una caja con una cuerda, con una fuerza de [[F]] N que forma un ángulo de [[t]]° con el piso. ¿Cuál es la componente horizontal de la fuerza?"
+  respuesta="F*cos(t*pi/180)"
+  unidad="\text{N}"
+  pistas="La componente horizontal es el cateto **adyacente** al ángulo: usa coseno. || $F_x = F\cos\theta$, con la calculadora en DEG."
+  solucion="$F_x = F\cos\theta = [[F]]\cos [[t]]^\circ = [[F]]\times [[= cos(t*pi/180)|4]] \approx [[= F*cos(t*pi/180)]]\un{N}$."
+  errores="F*sin(t*pi/180) :: Usaste seno; la componente horizontal es adyacente al ángulo con el piso, así que va con coseno. || F*cos(t) :: Tu calculadora estaba en radianes; ponla en DEG."
+/>
+
+<Ejercicio
+  titulo="Voltaje instantáneo"
+  nivel="reto"
+  vars="t=1:7:1"
+  enunciado="El voltaje de un enchufe es $V(t) = 180\operatorname{sen}(377\,t)$, con $t$ en segundos. ¿Cuánto vale en $t = [[t]]$ ms?"
+  respuesta="180*sin(377*t/1000)"
+  unidad="\text{V}"
+  pistas="Convierte los milisegundos a segundos (÷ 1000). || El argumento $377t$ está en radianes: pon la calculadora en RAD."
+  solucion="$t = [[t]]\un{ms} = [[= t/1000|0]]\un{s}$. || $377\times [[= t/1000|0]] = [[= 377*t/1000|4]]$ rad. || $V = 180\operatorname{sen}([[= 377*t/1000|4]]) \approx [[= 180*sin(377*t/1000)]]\un{V}$."
+  errores="180*sin(377*t/1000*pi/180) :: Tu calculadora está en DEG; el argumento está en radianes. || 180*sin(377*t) :: Olvidaste pasar los milisegundos a segundos."
+/>

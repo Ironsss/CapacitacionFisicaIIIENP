@@ -1,0 +1,217 @@
+---
+title: 0.3 Despejes - operaciones inversas
+description: Cómo dejar sola cualquier variable de una fórmula, entendiendo cada paso en lugar de memorizar "pasa dividiendo".
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="¿Dónde la vas a usar?">
+En casi todos los problemas. Las fórmulas vienen escritas para calcular una cosa (por ejemplo, $v = 2\pi r/T$), pero el problema te pide otra ($T$, o $r$). Despejar es **reacomodar la fórmula** para que la incógnita quede sola.
+</Aside>
+
+<NotaAsesor>
+
+**Lo que suelen saber:** reglas como "lo que está multiplicando pasa dividiendo". Funcionan en casos sencillos, pero fallan con raíces, cuadrados y fracciones dentro de fracciones, porque no saben **por qué** funcionan.
+
+**Objetivo de esta sesión:** que, ante cualquier paso, puedan decir **qué operación se aplicó a ambos lados**. Haz que verbalicen: "multiplico ambos lados por $r$".
+
+**Ejercicio diagnóstico:** despejar $v$ de $E = \tfrac12 mv^2$. Los errores típicos son $v = \sqrt{2E}/m$ y $v = 2E/m$ (olvidan la raíz).
+
+</NotaAsesor>
+
+## 1. La ecuación es una balanza
+
+El signo $=$ dice que **los dos lados valen lo mismo**, como una balanza equilibrada. Si le haces algo a un lado, tienes que hacerle **exactamente lo mismo** al otro para que siga equilibrada.
+
+La pregunta para despejar siempre es: **¿qué operación deshace lo que le están haciendo a mi incógnita?**
+
+| Si la incógnita está... | Para quitarlo... |
+| --- | --- |
+| sumada con algo ($x + a$) | restamos $a$ en ambos lados |
+| restada ($x - a$) | sumamos $a$ en ambos lados |
+| multiplicada ($a\,x$) | dividimos entre $a$ en ambos lados |
+| dividida ($x/a$) | multiplicamos por $a$ en ambos lados |
+| en el denominador ($a/x$) | multiplicamos por $x$ en ambos lados (la "subimos") |
+| al cuadrado ($x^2$) | sacamos raíz cuadrada en ambos lados |
+| al cubo ($x^3$) | sacamos raíz cúbica en ambos lados |
+| dentro de una raíz ($\sqrt{x}$) | elevamos al cuadrado ambos lados |
+
+<Aside type="note" title="¿Y la regla «pasa dividiendo»?">
+Es un **atajo** para el resultado de dividir ambos lados. En $3x = 12$, al dividir ambos lados entre 3 queda $x = 12/3$: el 3 "pasó dividiendo". El atajo está bien, pero si no sabes de dónde sale, te vas a equivocar en los casos difíciles.
+</Aside>
+
+## 2. Despejes de un paso
+
+<PasoAPaso titulo="De v = d/t, despejar d">
+<Paso expr="v = \frac{d}{t}" inicio>
+$d$ está **dividida** entre $t$.
+</Paso>
+<Paso op="\times t" opTexto="en ambos lados" expr="v\,\cam{t} = \frac{d}{t}\,\cam{t}">
+Lo contrario de dividir entre $t$ es multiplicar por $t$. Lo hacemos **en ambos lados**.
+</Paso>
+<Paso op="\frac{t}{t} = 1" opTexto="simplificar" expr="\boxed{d = v\,t}">
+A la derecha, $\dfrac{d}{t}\cdot t = d\cdot\dfrac{t}{t} = d\cdot 1 = d$. Reescribimos con la incógnita a la izquierda (es lo mismo leer la igualdad al revés).
+</Paso>
+</PasoAPaso>
+
+## 3. Cuando la incógnita está abajo
+
+<PasoAPaso titulo="De v = d/t, despejar t">
+<Paso expr="v = \frac{d}{t}" inicio>
+Ahora la incógnita $t$ está en el **denominador**. Primero hay que subirla.
+</Paso>
+<Paso op="\times t" opTexto="en ambos lados" expr="v\,\cam{t} = d">
+Multiplicamos ambos lados por $t$: a la derecha se cancela y $t$ queda "arriba", del lado izquierdo.
+</Paso>
+<Paso op="\div v" opTexto="en ambos lados" expr="\boxed{t = \frac{d}{\cam{v}}}">
+Ahora $t$ está multiplicada por $v$; lo deshacemos dividiendo entre $v$.
+</Paso>
+</PasoAPaso>
+
+<Aside type="tip" title="Truco para fórmulas del tipo a = b/c">
+En una fórmula de tres letras $a = \dfrac{b}{c}$, **la de abajo y la que está sola intercambian lugares**: $c = \dfrac{b}{a}$. Si $v = \dfrac{d}{t}$, entonces $t = \dfrac{d}{v}$. Sirve para revisar, pero sólo con fórmulas de esa forma exacta.
+</Aside>
+
+## 4. El orden importa: como desenvolver un regalo
+
+Si a la incógnita le hicieron **varias operaciones**, se deshacen **en orden inverso**: la última que se hizo es la primera que se deshace, como un regalo, donde lo último que se puso (el moño) es lo primero que se quita.
+
+<PasoAPaso titulo="De la energía cinética E = ½mv², despejar v">
+<Paso expr="E = \frac{1}{2} m v^2" inicio>
+A $v$ le hicieron, en orden: 1) elevar al cuadrado, 2) multiplicar por $m$, 3) multiplicar por $\tfrac12$. Desenvolvemos de afuera hacia adentro.
+</Paso>
+<Paso op="\times 2" opTexto="en ambos lados" expr="\cam{2}E = m v^2">
+Quitamos el $\tfrac12$: $2\cdot\tfrac12 = 1$.
+</Paso>
+<Paso op="\div m" opTexto="en ambos lados" expr="\frac{2E}{\cam{m}} = v^2">
+Quitamos la $m$ dividiendo. Ojo: dividimos **todo** el lado izquierdo entre $m$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{v = \sqrt{\frac{2E}{m}}}" herramienta="0.5">
+Lo último que queda es el cuadrado: lo deshacemos con raíz cuadrada, y la raíz abarca **todo** el lado izquierdo, no sólo el 2. Usamos la raíz positiva porque una rapidez no es negativa.
+</Paso>
+</PasoAPaso>
+
+<Predice
+  pregunta="Para despejar $r$ de la ley de gravitación $F = \dfrac{GMm}{r^2}$, ¿cuál es el primer paso más conveniente?"
+  opciones="Sacar raíz cuadrada en ambos lados. || Multiplicar ambos lados por $r^2$ para subir la incógnita. || Dividir ambos lados entre $GMm$."
+  correcta={1}
+>
+
+Si sacas raíz primero, tendrías $\sqrt{F} = \dfrac{\sqrt{GMm}}{r}$. Funciona, pero es más enredado. Cuando la incógnita está en el denominador, lo más limpio es **subirla primero**. Mira el despeje completo abajo.
+
+</Predice>
+
+<PasoAPaso titulo="De F = GMm/r², despejar r">
+<Paso expr="F = \frac{G M m}{r^2}" inicio>
+La incógnita está abajo y al cuadrado.
+</Paso>
+<Paso op="\times r^2" opTexto="en ambos lados" expr="F\,\cam{r^2} = G M m">
+Subimos $r^2$ multiplicando ambos lados.
+</Paso>
+<Paso op="\div F" opTexto="en ambos lados" expr="r^2 = \frac{G M m}{\cam{F}}">
+$r^2$ está multiplicada por $F$; dividimos entre $F$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{r = \sqrt{\frac{G M m}{F}}}" herramienta="0.5">
+Sacamos raíz para quitar el cuadrado.
+</Paso>
+</PasoAPaso>
+
+## 5. El despeje más largo del curso
+
+En la lección de satélites aparece $T = 2\pi\sqrt{\dfrac{r^3}{GM}}$, que da el periodo de una órbita. Para saber **a qué altura** poner un satélite que tarde un día en dar la vuelta, hay que despejar $r$:
+
+<PasoAPaso titulo="De T = 2π√(r³/GM), despejar r" meta="A r le hicieron: elevar al cubo, dividir entre GM, sacar raíz y multiplicar por 2π. Desenvolvemos en orden inverso.">
+<Paso expr="T = 2\pi\sqrt{\frac{r^3}{G M}}" inicio>
+Lo último que se le hizo a $r$ fue multiplicar todo por $2\pi$, así que es lo primero que quitamos.
+</Paso>
+<Paso op="\div 2\pi" opTexto="en ambos lados" expr="\frac{T}{\cam{2\pi}} = \sqrt{\frac{r^3}{G M}}">
+Dividimos entre $2\pi$ para dejar sola la raíz.
+</Paso>
+<Paso op="(\ )^2" opTexto="en ambos lados" expr="\frac{T^2}{\cam{4\pi^2}} = \frac{r^3}{G M}" herramienta="0.5">
+El cuadrado deshace la raíz. A la izquierda, $\left(\dfrac{T}{2\pi}\right)^2 = \dfrac{T^2}{(2\pi)^2} = \dfrac{T^2}{4\pi^2}$: se elevan el numerador y el denominador, y $(2\pi)^2 = 4\pi^2$.
+</Paso>
+<Paso op="\times G M" opTexto="en ambos lados" expr="\frac{\cam{G M}\,T^2}{4\pi^2} = r^3">
+$r^3$ estaba dividida entre $GM$; multiplicamos por $GM$.
+</Paso>
+<Paso op="\sqrt[3]{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{r = \sqrt[3]{\frac{G M\,T^2}{4\pi^2}}}" herramienta="0.5">
+La raíz **cúbica** deshace el cubo. Con $T = 1$ día sale $r \approx 42\,200$ km desde el centro de la Tierra: la órbita geoestacionaria (lo calculamos en 🧰 0.5).
+</Paso>
+</PasoAPaso>
+
+## 6. Despejes con sumas
+
+Con sumas hay que tener cuidado: **un término se mueve completo**, y en una fracción no se puede "cancelar" un sumando.
+
+<PasoAPaso titulo="De T_K = T_C + 273.15, despejar T_C">
+<Paso expr="T_K = T_C + 273.15" inicio>
+A $T_C$ le están **sumando** 273.15.
+</Paso>
+<Paso op="- 273.15" opTexto="en ambos lados" expr="\boxed{T_C = T_K - 273.15}">
+Lo contrario de sumar es restar. A la derecha, $+273.15 - 273.15 = 0$.
+</Paso>
+</PasoAPaso>
+
+## Errores típicos
+
+<Aside type="danger" title="Cuidado con estos">
+
+1. **Hacerle la operación a un solo lado**, o a un solo término de un lado.
+2. **Sacar raíz sólo a una parte**: de $v^2 = \dfrac{2E}{m}$ sale $v = \sqrt{\dfrac{2E}{m}}$, no $v = \dfrac{\sqrt{2E}}{m}$.
+3. **Repartir la raíz en una suma**: $\sqrt{a^2 + b^2} \ne a + b$. Por ejemplo, $\sqrt{9 + 16} = 5$, pero $3 + 4 = 7$.
+4. **Despejar en el orden equivocado** (por ejemplo, sacar raíz antes de quitar lo que multiplica a la raíz).
+5. **Invertir el despeje de una fracción**: de $a = \dfrac{v^2}{r}$ sale $r = \dfrac{v^2}{a}$, no $\dfrac{a}{v^2}$.
+
+</Aside>
+
+## Resumen
+
+<div class="formulario">
+<Formula titulo="Regla de oro" expr="\text{lo mismo a ambos lados}">para que la igualdad se mantenga</Formula>
+<Formula titulo="Operaciones inversas" expr="+\leftrightarrow -\quad \times\leftrightarrow\div \quad x^2\leftrightarrow\sqrt{x}">x³ ↔ ∛x</Formula>
+<Formula titulo="Orden" expr="\text{última hecha} \to \text{primera deshecha}">como desenvolver un regalo</Formula>
+<Formula titulo="Incógnita abajo" expr="a = \dfrac{b}{x} \;\Rightarrow\; x = \dfrac{b}{a}">primero súbela multiplicando</Formula>
+</div>
+
+## Practica
+
+<Ejercicio
+  titulo="¿Cuánto tarda?"
+  nivel="básico"
+  vars="d=100:900:50; v=20:90:5"
+  enunciado="Un auto recorre [[d]] km a una rapidez constante de [[v]] km/h. Despeja $t$ de $v = d/t$ y calcula el tiempo en horas."
+  respuesta="d/v"
+  unidad="\text{h}"
+  pistas="$t$ está en el denominador: multiplica ambos lados por $t$. || Luego divide entre $v$: $t = \dfrac{d}{v}$."
+  solucion="$v = \dfrac{d}{t} \Rightarrow v\,t = d \Rightarrow t = \dfrac{d}{v}$. || $t = \dfrac{[[d]]}{[[v]]} \approx [[= d/v]]\un{h}$."
+  errores="v/d :: Invertiste el despeje: $t = d/v$, no $v/d$. || d*v :: Multiplicaste; $t$ estaba dividiendo a $d$, así que $t = d/v$."
+/>
+
+<Ejercicio
+  titulo="Rapidez a partir de la energía cinética"
+  nivel="intermedio"
+  vars="E=100:5000:100; m=2:40:1"
+  enunciado="Un objeto de [[m]] kg tiene una energía cinética de [[E]] J. Despeja $v$ de $E = \tfrac12 m v^2$ y calcula su rapidez."
+  respuesta="sqrt(2*E/m)"
+  unidad="\text{m/s}"
+  pistas="Desenvuelve en orden: primero quita el ½ (× 2), luego la $m$ (÷ m) y al final el cuadrado (raíz). || $v = \sqrt{\dfrac{2E}{m}}$."
+  solucion="$E = \tfrac12 m v^2 \Rightarrow 2E = m v^2 \Rightarrow \dfrac{2E}{m} = v^2 \Rightarrow v = \sqrt{\dfrac{2E}{m}}$. || $v = \sqrt{\dfrac{2([[E]])}{[[m]]}} = \sqrt{[[= 2*E/m|4]]} \approx [[= sqrt(2*E/m)]]\un{m/s}$."
+  errores="2*E/m :: Te faltó sacar la raíz cuadrada al final. || sqrt(E/m) :: Olvidaste multiplicar por 2 para quitar el ½. || sqrt(2*E)/m :: La raíz debe abarcar toda la fracción $\dfrac{2E}{m}$, no sólo el numerador."
+/>
+
+<Ejercicio
+  titulo="¿A qué distancia están?"
+  nivel="reto"
+  vars="G=6.674e-11; M=5.97e24; m=500:2000:100; F=500:4500:250"
+  enunciado="La Tierra atrae a un satélite de [[m]] kg con una fuerza de [[F]] N. Con $G = 6.674\times 10^{-11}$ y $M_T = 5.97\times 10^{24}$ kg, despeja $r$ de $F = \dfrac{GMm}{r^2}$ y calcula la distancia al centro de la Tierra."
+  respuesta="sqrt(G*M*m/F)"
+  unidad="\text{m}"
+  pistas="Sube $r^2$ multiplicando ambos lados, divide entre $F$ y saca raíz: $r = \sqrt{\dfrac{GMm}{F}}$. || Primero calcula $GM = 3.984\times 10^{14}$ y multiplícalo por la masa del satélite."
+  solucion="$r = \sqrt{\dfrac{GMm}{F}}$. || $GMm = (3.984\times 10^{14})([[m]]) = [[= G*M*m|4]]$. || $r = \sqrt{\dfrac{[[= G*M*m|4]]}{[[F]]}} = \sqrt{[[= G*M*m/F|4]]} \approx [[= sqrt(G*M*m/F)]]\un{m}$."
+  errores="G*M*m/F :: Te faltó la raíz: eso es $r^2$."
+/>

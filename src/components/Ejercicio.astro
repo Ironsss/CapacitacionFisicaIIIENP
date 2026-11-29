@@ -21,6 +21,7 @@ interface Props {
   pistas?: string;
   solucion: string;
   errores?: string;
+  sinDiagnostico?: boolean; // desactiva la detección automática de factores (10ⁿ, 2, 60…)
 }
 const p = Astro.props;
 const datos = JSON.stringify({
@@ -30,6 +31,7 @@ const datos = JSON.stringify({
   unidad: p.unidad ?? '',
   cifras: p.cifras ?? 3,
   tolerancia: p.tolerancia ?? 0.02,
+  diag: !p.sinDiagnostico,
   pistas: p.pistas ? p.pistas.split('||').map((s) => s.trim()) : [],
   solucion: p.solucion.split('||').map((s) => s.trim()),
   errores: p.errores
@@ -57,7 +59,7 @@ const nivel = p.nivel ?? 'básico';
     <span class="ej-unidad" data-unidad></span>
     <button type="submit" class="btn btn-prim">Comprobar</button>
   </form>
-  <p class="ej-ayuda">Puedes escribir notación científica como <code>3.2e4</code> o <code>3.2x10^4</code>. Se acepta un margen de ±2 %.</p>
+  <p class="ej-ayuda">Puedes escribir notación científica como <code>3.2e4</code> o <code>3.2x10^4</code>. <span data-margen>Se acepta un margen de ±2 %.</span></p>
   <div class="ej-fb" data-fb aria-live="polite"></div>
   <div class="ej-acc">
     <button type="button" class="btn" data-pista>💡 Pista</button>
@@ -76,12 +78,12 @@ const nivel = p.nivel ?? 'básico';
 
   type Datos = {
     vars: string; enunciado: string; respuesta: string; unidad: string; cifras: number;
-    tolerancia: number; pistas: string[]; solucion: string[]; errores: { expr: string; msg: string }[];
+    tolerancia: number; diag: boolean; pistas: string[]; solucion: string[]; errores: { expr: string; msg: string }[];
   };
 
   const MATES = {
     pi: Math.PI, PI: Math.PI, sqrt: Math.sqrt, cbrt: Math.cbrt, sin: Math.sin, cos: Math.cos,
-    tan: Math.tan, abs: Math.abs, pow: Math.pow, log10: Math.log10, ln: Math.log, exp: Math.exp,
+    tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan, atan2: Math.atan2, abs: Math.abs, pow: Math.pow, log10: Math.log10, ln: Math.log, exp: Math.exp,
   };
 
   function decimalesDe(n: string) {
@@ -131,7 +133,10 @@ const nivel = p.nivel ?? 'básico';
       cuerpo = cuerpo.trim();
       if (cuerpo.startsWith('=')) {
         const [expr, c] = cuerpo.slice(1).split('|');
-        return numTex(evaluar(expr, valores), c ? parseInt(c) : cifras);
+        const val = evaluar(expr, valores);
+        // "|0" = número tal cual (enteros, exponentes), sin forzar cifras significativas
+        if (c && c.trim() === '0') return agrupar(String(+val.toPrecision(10)));
+        return numTex(val, c ? parseInt(c) : cifras);
       }
       return formato[cuerpo] ? formato[cuerpo](valores[cuerpo]) : `\\text{¿${cuerpo}?}`;
     };
@@ -155,6 +160,7 @@ const nivel = p.nivel ?? 'básico';
     for (const e of d.errores) {
       try { if (cerca(r, evaluar(e.expr, valores), d.tolerancia)) return e.msg; } catch { /* nada */ }
     }
+    if (!d.diag) return null;
     const q = r / correcta;
     if (cerca(q, -1, 0.02)) return 'El número está bien pero el signo no. Revisa si restaste al revés.';
     const k = Math.log10(Math.abs(q));
@@ -180,6 +186,7 @@ const nivel = p.nivel ?? 'básico';
     const pistasOl = $('[data-pistas]'), solBox = $('[data-solbox]'), solList = $('[data-sollist]');
     const btnPista = $<HTMLButtonElement>('[data-pista]');
     $('[data-unidad]').innerHTML = d.unidad ? tex(d.unidad) : '';
+    $('[data-margen]').textContent = d.tolerancia > 0 ? `Se acepta un margen de ±${Math.round(d.tolerancia * 100)} %.` : 'La respuesta debe ser exacta.';
     let estado: { valores: Record<string, number>; formato: Record<string, (v: number) => string>; correcta: number };
     let pistasVistas = 0;
 
