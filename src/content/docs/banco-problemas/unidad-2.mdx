@@ -1,0 +1,187 @@
+---
+title: Banco de problemas · Unidad 2
+description: Doce problemas tipo examen de la Unidad 2 (generación de energía eléctrica), de básico a reto, con valores aleatorios, pistas y diagnóstico de errores.
+---
+
+import Ejercicio from '../../../components/Ejercicio.astro';
+
+Doce problemas de la **Unidad 2**, en orden de dificultad. Cada uno cambia sus números cada vez que recargas la página. Debajo del título verás de qué lección sale. Constantes (las mismas de las lecciones): $g = 9.8\un{m/s^2}$, $c_{agua} = 4186\un{J/(kg\,{}^\circ C)}$, $\rho_{agua} = 1000\un{kg/m^3}$, red doméstica de $127\un{V}$ y $60\un{Hz}$. Las tarifas y el factor de emisiones son **ilustrativos**, como en la lección 2.9.
+
+[Volver al índice del banco](../) · [Problemas de la Unidad 1](../unidad-1/)
+
+## Nivel básico
+
+**Q1.** Sale de [2.0 Puente · Electricidad básica](../../unidad-2/2-0-puente-electricidad/), con las conversiones de [0.2](../../unidad-0/0-2-conversion-unidades/).
+
+<Ejercicio
+  titulo="Q1 · La batería del celular"
+  nivel="básico"
+  vars="mAh=3000:5500:500; P=10:30:5"
+  enunciado="La batería de un celular tiene una capacidad de [[mAh]] mAh a 3.7 V. Se carga con un cargador que entrega [[P]] W (supón que toda esa potencia llega a la batería). ¿Cuántos minutos tarda en cargarse desde cero?"
+  respuesta="mAh/1000*3.7*3600/P/60"
+  unidad="\text{min}"
+  pistas="mAh es carga: $1\text{ mAh} = 10^{-3}\text{ A}\times 3600\text{ s} = 3.6\text{ C}$. Con la carga y la tensión, la energía es $E = QV$. || El tiempo es $t = E/P$ (energía entre potencia). Divide entre 60 para pasar a minutos."
+  solucion="Carga: $Q = [[mAh]]\text{ mAh} = \dfrac{[[mAh]]}{1000}\un{A}\times 3600\un{s} = [[= mAh/1000*3600|0]]\un{C}$. || Energía: $E = QV = ([[= mAh/1000*3600|0]])(3.7) \approx [[= mAh/1000*3.7*3600|4]]\un{J}$. || Tiempo: $t = \dfrac{E}{P} = \dfrac{[[= mAh/1000*3.7*3600|4]]}{[[P]]} \approx [[= mAh/1000*3.7*3600/P|4]]\un{s}$. || En minutos: $t \approx [[= mAh/1000*3.7*3600/P/60]]\un{min}$."
+  errores="mAh/1000*3.7*3600/P :: Está en segundos; la pregunta pide minutos (÷ 60). || mAh*3.7*3600/P/60 :: Olvidaste pasar los mAh a Ah (÷ 1000)."
+/>
+
+**Q2.** Sale de [2.1 Plantas generadoras y transmisión](../../unidad-2/2-1-plantas-transmision/).
+
+<Ejercicio
+  titulo="Q2 · La corriente en la línea de 13.2 kV"
+  nivel="básico"
+  vars="P=15:60:5"
+  enunciado="Un transformador de poste, que se alimenta de una línea de media tensión de 13.2 kV, atiende a varias casas que juntas consumen [[P]] kW. Supón un transformador ideal. ¿Qué corriente, en amperes, circula por la línea de 13.2 kV?"
+  respuesta="P*1000/13200"
+  unidad="\text{A}"
+  pistas="Un transformador ideal no pierde potencia: la potencia que entra es la que sale, $P = V_1 I_1$. || Despeja $I_1 = \dfrac{P}{V_1}$, con la potencia en W y la tensión en V."
+  solucion="Transformador ideal: $P_{entrada} = P_{salida} = [[P]]\un{kW} = [[= P*1000|0]]\un{W}$. || $P = V_1I_1$, así que $I_1 = \dfrac{P}{V_1} = \dfrac{[[= P*1000|0]]}{13\,200}$. || $I_1 \approx [[= P*1000/13200]]\un{A}$. (Del lado de 127 V la corriente sería $\dfrac{[[= P*1000|0]]}{127} \approx [[= P*1000/127]]\un{A}$: por eso se transmite en alta tensión)."
+  errores="P/13200 :: Dejaste la potencia en kW. Pásala a W (× 1000). || P*1000/127 :: Esa es la corriente del lado de 127 V. La pregunta es por la línea de 13.2 kV. || P*1000*13200 :: Multiplicaste en lugar de dividir: $I = P/V$."
+/>
+
+**Q3.** Sale de [2.9 Sustentabilidad](../../unidad-2/2-9-sustentabilidad/) y [2.0](../../unidad-2/2-0-puente-electricidad/) (potencia por tiempo).
+
+<Ejercicio
+  titulo="Q3 · El CO₂ de una tarde de generación"
+  nivel="básico"
+  vars="P=100:500:50; t=1:12:1"
+  enunciado="Una central eléctrica entrega [[P]] MW durante [[t]] horas. Con el factor ilustrativo de la lección 2.9, 0.44 kg de CO₂ por kWh generado, ¿cuántas **toneladas** de CO₂ se emiten? (1 t = 1000 kg)."
+  respuesta="P*1000*t*0.44/1000"
+  unidad="\text{t de CO}_2"
+  pistas="Energía = potencia por tiempo. Con $P$ en kW y $t$ en horas, la energía sale en kWh: $1\text{ MW} = 1000\text{ kW}$. || Multiplica los kWh por 0.44 kg/kWh para tener kg, y divide entre 1000 para tener toneladas."
+  solucion="Energía: $E = Pt = ([[P]]\times 1000\un{kW})([[t]]\un{h}) = [[= P*1000*t|0]]\un{kWh}$. || Emisiones: $m = (0.44)([[= P*1000*t|0]]) \approx [[= P*1000*t*0.44|4]]\un{kg}$. || En toneladas: $m \approx [[= P*1000*t*0.44/1000]]\un{t}$ de CO₂."
+  errores="P*1000*t*0.44*1000 :: Para pasar de kg a toneladas se **divide** entre 1000, no se multiplica. || P*1000*t*0.44 :: Está en kg; la pregunta pide toneladas (÷ 1000)."
+/>
+
+**Q4.** Sale de [2.2 Ley de Faraday e inducción electromagnética](../../unidad-2/2-2-ley-faraday/).
+
+<Ejercicio
+  titulo="Q4 · La tensión pico de la red"
+  nivel="básico"
+  vars="V=110:240:10"
+  enunciado="Un capacitor de un cargador debe soportar el valor máximo de la tensión alterna de una red cuyo valor eficaz es de [[V]] V. ¿Cuál es la tensión pico, en volts? (En la red mexicana de 127 V el pico es 179.6 V)."
+  respuesta="V*sqrt(2)"
+  unidad="\text{V}"
+  sinDiagnostico
+  pistas="El valor eficaz de una señal senoidal es el pico dividido entre $\sqrt{2}$: $\varepsilon_{ef} = \dfrac{\varepsilon_{max}}{\sqrt{2}}$. || Despeja el pico: $\varepsilon_{max} = \sqrt{2}\,\varepsilon_{ef}$."
+  solucion="Relación entre pico y eficaz: $\varepsilon_{ef} = \dfrac{\varepsilon_{max}}{\sqrt{2}}$. || Despejamos: $\varepsilon_{max} = \sqrt{2}\,\varepsilon_{ef} = (1.414)([[V]])$. || $\varepsilon_{max} \approx [[= V*sqrt(2)]]\un{V}$. (Con 127 V sale $127\sqrt{2} \approx 179.6\un{V}$, como en la lección)."
+  errores="V/sqrt(2) :: Dividiste en lugar de multiplicar: el pico es **mayor** que el eficaz. || V*2 :: Usaste 2 en lugar de $\sqrt{2}$. || V :: Ese es el valor eficaz, no el pico."
+/>
+
+## Nivel intermedio
+
+**Q5.** Sale de [2.0 Puente · Electricidad básica](../../unidad-2/2-0-puente-electricidad/), [2.3 Calor, trabajo y conservación de la energía](../../unidad-2/2-3-calor-trabajo/) y [2.5 Máquinas y eficiencia](../../unidad-2/2-5-maquinas-eficiencia/).
+
+<Ejercicio
+  titulo="Q5 · El boiler eléctrico"
+  nivel="intermedio"
+  vars="m=10:60:5; dT=15:35:5; P=1500:3000:500; eta=70:95:5"
+  enunciado="Un calentador eléctrico de [[P]] W tiene una eficiencia de [[eta]] % (el resto se pierde al ambiente). ¿Cuántos minutos tarda en calentar [[m]] kg de agua, subiendo su temperatura [[dT]] °C? ($c = 4186$ J/(kg °C))."
+  respuesta="m*4186*dT/(P*eta/100)/60"
+  unidad="\text{min}"
+  pistas="Primero calcula el calor que necesita el agua: $Q = mc\,\Delta T$. || La potencia útil es $P_u = \eta P$ (con $\eta$ como fracción, no como porcentaje). El tiempo es $t = Q/P_u$, en segundos; pásalo a minutos."
+  solucion="Calor que necesita el agua: $Q = mc\Delta T = ([[m]])(4186)([[dT]]) = [[= m*4186*dT|4]]\un{J}$. || Potencia útil: $P_u = \eta P = ([[eta]]/100)([[P]]) = [[= P*eta/100|4]]\un{W}$. || Tiempo: $t = \dfrac{Q}{P_u} = \dfrac{[[= m*4186*dT|4]]}{[[= P*eta/100|4]]} \approx [[= m*4186*dT/(P*eta/100)|4]]\un{s}$. || En minutos: $t \approx [[= m*4186*dT/(P*eta/100)/60]]\un{min}$."
+  errores="m*4186*dT/P/60 :: Ignoraste la eficiencia: no toda la potencia calienta el agua. Usa $\eta P$. || m*4186*dT/(P*eta/100) :: Está en segundos; falta pasar a minutos (÷ 60). || m*4186*dT/(P*eta)/60 :: Usaste $\eta$ como porcentaje. Divídelo entre 100 antes de multiplicar."
+/>
+
+**Q6.** Sale de [2.4 Transformaciones de energía](../../unidad-2/2-4-transformaciones-energia/) y [2.9 Sustentabilidad](../../unidad-2/2-9-sustentabilidad/).
+
+<Ejercicio
+  titulo="Q6 · ¿A cuántas casas alimenta la presa?"
+  nivel="intermedio"
+  vars="Q=100:400:50; h=30:100:10; eta=85:92:1"
+  enunciado="Una presa tiene una caída de [[h]] m y un gasto de [[Q]] m³/s, con una eficiencia total de [[eta]] %. Supón que funciona sin parar durante 30 días (720 h) y que cada casa consume 150 kWh al mes. ¿A cuántas casas abastecería? ($\rho = 1000$ kg/m³, $g = 9.8$ m/s²)."
+  respuesta="1000*9.8*Q*h*(eta/100)/1e6*1000*720/150"
+  unidad="\text{casas}"
+  pistas="Potencia de la presa: $P = \eta\rho g Q h$, en W. Pásala a kW dividiendo entre 1000. || Energía del mes: $E = P\times 720\text{ h}$, en kWh. El número de casas es $E$ entre 150 kWh por casa."
+  solucion="Potencia: $P = \eta\rho gQh = ([[eta]]/100)(1000)(9.8)([[Q]])([[h]]) \approx [[= 1000*9.8*Q*h*(eta/100)|4]]\un{W} = [[= 1000*9.8*Q*h*(eta/100)/1000|4]]\un{kW}$. || Energía en 720 h: $E = Pt = ([[= 1000*9.8*Q*h*(eta/100)/1000|4]])(720) \approx [[= 1000*9.8*Q*h*(eta/100)/1000*720|4]]\un{kWh}$. || Casas: $N = \dfrac{E}{150} \approx [[= 1000*9.8*Q*h*(eta/100)/1000*720/150]]$ casas."
+  errores="1000*9.8*Q*h*(eta/100)/1e6*720/150 :: Dejaste la potencia en MW. Para tener kWh necesitas la potencia en kW (× 1000 desde MW). || 1000*9.8*Q*h*(eta/100)/1000*720 :: Sólo calculaste la energía del mes; falta dividir entre el consumo por casa."
+/>
+
+**Q7.** Sale de [2.3 Calor, trabajo y conservación de la energía](../../unidad-2/2-3-calor-trabajo/), [2.5 Máquinas y eficiencia](../../unidad-2/2-5-maquinas-eficiencia/) y [2.9 Sustentabilidad](../../unidad-2/2-9-sustentabilidad/).
+
+<Ejercicio
+  titulo="Q7 · El agua de enfriamiento de una planta"
+  nivel="intermedio"
+  vars="P=500:1500:100; eta=32:40:1; dT=5:12:1"
+  enunciado="Una planta nuclear junto al mar, como Laguna Verde, entrega [[P]] MW eléctricos con una eficiencia de [[eta]] %. Todo el calor que desecha se lleva con agua de mar, que al pasar por el condensador sube su temperatura [[dT]] °C. ¿Cuántos m³ de agua de mar por segundo hacen falta? ($c = 4186$ J/(kg °C), $\rho = 1000$ kg/m³)."
+  respuesta="(P/(eta/100)-P)*1e6/(4186*dT)/1000"
+  unidad="\text{m}^3/\text{s}"
+  pistas="El calor que entra es $Q_c = \dfrac{P}{\eta}$ y el que se desecha es $Q_f = Q_c - P$. Esa es una **potencia** (calor por segundo), en MW. || Cada segundo, el agua recibe $Q_f$ joules: $Q_f = \dot{m}c\Delta T$. Despeja la masa por segundo y pásala a m³/s dividiendo entre 1000 kg/m³."
+  solucion="Potencia térmica de entrada: $\dfrac{P}{\eta} = \dfrac{[[P]]}{[[eta]]/100} \approx [[= P/(eta/100)|4]]\un{MW}$. || Calor desechado: $P_{desecho} = [[= P/(eta/100)|4]] - [[P]] \approx [[= P/(eta/100)-P|4]]\un{MW} = [[= (P/(eta/100)-P)*1e6|4]]\un{W}$. || Cada segundo: $\dot{m} = \dfrac{P_{desecho}}{c\Delta T} = \dfrac{[[= (P/(eta/100)-P)*1e6|4]]}{(4186)([[dT]])} \approx [[= (P/(eta/100)-P)*1e6/(4186*dT)|4]]\un{kg/s}$. || En volumen: $\dfrac{\dot{m}}{\rho} \approx [[= (P/(eta/100)-P)*1e6/(4186*dT)/1000]]\un{m^3/s}$."
+  errores="P*1e6/(4186*dT)/1000 :: Usaste la potencia eléctrica. El agua se lleva el calor **desechado**, $P/\eta - P$. || (P/(eta/100))*1e6/(4186*dT)/1000 :: Usaste la potencia térmica total. Una parte (la eléctrica $P$) sí se aprovechó; el agua sólo se lleva la que se desecha. || (P/(eta/100)-P)*1e6/(4186*dT) :: Está en kg/s; la pregunta pide m³/s (÷ 1000)."
+/>
+
+**Q8.** Sale de [2.7 Materiales piezoeléctricos](../../unidad-2/2-7-piezoelectricos/) y [0.1 Notación científica](../../unidad-0/0-1-notacion-cientifica/).
+
+<Ejercicio
+  titulo="Q8 · El reloj de cuarzo que se atrasa"
+  nivel="intermedio"
+  vars="ppm=5:30:5"
+  enunciado="Un cristal de reloj vibra a 32 768 Hz, pero una cierta temperatura lo hace ir [[ppm]] partes por millón (ppm) más lento, es decir, un error relativo de $[[ppm]]\times10^{-6}$. ¿Cuántos segundos se atrasa el reloj en un mes de 30 días?"
+  respuesta="ppm*1e-6*30*86400"
+  unidad="\text{s}"
+  pistas="El error relativo multiplica al tiempo real: atraso $= (\text{error relativo})\times(\text{tiempo transcurrido})$. || Pasa los 30 días a segundos: $30\times24\times3600 = 2\,592\,000$ s. Usa $[[ppm]]\times10^{-6}$ como número."
+  solucion="Tiempo transcurrido: $t = 30\times 24\times 3600 = 2.592\times10^{6}\un{s}$. || Error relativo: $[[ppm]]\times10^{-6}$. || Atraso: $\Delta t = ([[ppm]]\times10^{-6})(2.592\times10^{6}) \approx [[= ppm*1e-6*30*86400]]\un{s}$. (La frecuencia del cristal baja en $32\,768\times[[ppm]]\times10^{-6} \approx [[= 32768*ppm*1e-6|3]]\un{Hz}$)."
+  errores="ppm*1e-6*30*24 :: Calculaste con horas; la respuesta debe estar en segundos (× 3600 por hora). || ppm*30*86400 :: Olvidaste que ppm significa $10^{-6}$: es una fracción diminuta."
+/>
+
+**Q9.** Sale de [2.1 Plantas generadoras y transmisión](../../unidad-2/2-1-plantas-transmision/), [2.8 Superconductores](../../unidad-2/2-8-superconductores/) y [2.9 Sustentabilidad](../../unidad-2/2-9-sustentabilidad/).
+
+<Ejercicio
+  titulo="Q9 · El calor de un cable en un año"
+  nivel="intermedio"
+  vars="I=500:2000:100; R=0.05:0.2:0.05; precio=1:4:0.5"
+  enunciado="Un cable subterráneo de cobre lleva una corriente constante de [[I]] A y tiene una resistencia de [[R]] Ω. Si el kWh cuesta [[precio]] pesos (valor ilustrativo), ¿cuántos **millones de pesos** al año se pierden en forma de calor? Un año tiene 8760 h. (Un cable superconductor no tendría esa pérdida)."
+  respuesta="I**2*R*8760/1000*precio/1e6"
+  unidad="\text{millones de pesos}"
+  pistas="Potencia disipada: $P = I^2R$, en W. Pásala a kW. || Energía en un año: $E = P\times 8760$ h, en kWh. El costo es $E$ por el precio del kWh; al final divide entre un millón."
+  solucion="Potencia perdida: $P = I^2R = ([[I]])^2([[R]]) = [[= I**2*R|4]]\un{W} = [[= I**2*R/1000|4]]\un{kW}$. || Energía en un año: $E = Pt = ([[= I**2*R/1000|4]])(8760) \approx [[= I**2*R*8760/1000|4]]\un{kWh}$. || Costo: $([[= I**2*R*8760/1000|4]])([[precio]]) \approx [[= I**2*R*8760/1000*precio|4]]$ pesos. || En millones de pesos: $\approx [[= I**2*R*8760/1000*precio/1e6]]$ millones."
+  errores="I*R*8760/1000*precio/1e6 :: Usaste $P = IR$ (eso es un voltaje). La potencia disipada es $I^2R$. || I**2*R*8760*precio/1e6 :: Dejaste la potencia en W. Para el precio por kWh pásala a kW (÷ 1000). || I**2*R*8760/1000*precio :: Está en pesos; la pregunta pide millones (÷ $10^{6}$)."
+/>
+
+**Q10.** Sale de [2.3 Calor, trabajo y conservación de la energía](../../unidad-2/2-3-calor-trabajo/) (experimento de Joule) y [2.4 Transformaciones de energía](../../unidad-2/2-4-transformaciones-energia/).
+
+<Ejercicio
+  titulo="Q10 · ¿Se calienta el agua al caer?"
+  nivel="intermedio"
+  vars="dT=0.1:1:0.1"
+  enunciado="Una cascada vierte agua que cae desde una altura $h$. Suponiendo que **toda** la energía potencial del agua se convierte en calor al llegar abajo (sin evaporación ni salpicaduras), ¿qué altura de caída haría falta para que el agua se caliente [[dT]] °C? Da la altura en metros. ($c = 4186$ J/(kg °C), $g = 9.8$ m/s²)."
+  respuesta="4186*dT/9.8"
+  unidad="\text{m}"
+  pistas="Por cada kilogramo de agua: la energía potencial es $mgh$ y el calor que se gana es $mc\Delta T$. || Iguala $mgh = mc\Delta T$. La masa se cancela: despeja $h = \dfrac{c\Delta T}{g}$."
+  solucion="Conservación de la energía: $mgh = mc\Delta T$. La masa se cancela. || Despejamos: $h = \dfrac{c\,\Delta T}{g} = \dfrac{(4186)([[dT]])}{9.8}$. || $h \approx [[= 4186*dT/9.8]]\un{m}$. (Por eso en una cascada real casi no se nota: 1 °C pediría unos 427 m de caída)."
+  errores="9.8*dT/4186 :: Pusiste $g$ y $c$ al revés: $h = c\Delta T/g$. || 4186*dT*9.8 :: Multiplicaste por $g$. La altura se obtiene **dividiendo** entre $g$."
+/>
+
+## Nivel reto
+
+**Q11.** Sale de [2.1 Plantas generadoras y transmisión](../../unidad-2/2-1-plantas-transmision/) y [2.5 Máquinas y eficiencia](../../unidad-2/2-5-maquinas-eficiencia/).
+
+<Ejercicio
+  titulo="Q11 · Del combustible a las casas"
+  nivel="reto"
+  vars="P=300:600:100; eta=33:40:1; V=230:400:170; R=5:15:5"
+  enunciado="Una termoeléctrica entrega [[P]] MW eléctricos con una eficiencia de [[eta]] %. Esa potencia se transmite por una línea de [[V]] kV cuyos cables tienen una resistencia total de [[R]] Ω. ¿Qué porcentaje de la potencia **térmica** que entra a la planta llega, como potencia eléctrica, al final de la línea?"
+  respuesta="(P-(P*1e6/(V*1e3))**2*R/1e6)/(P/(eta/100))*100"
+  unidad="\%"
+  pistas="Hay dos eficiencias en cadena: la de la planta ($P = \eta P_{térmica}$) y las pérdidas de la línea ($P_{perd} = I^2R$, con $I = P/V$ en unidades de W y V). || La potencia al final de la línea es $P - P_{perd}$. El porcentaje pedido es $\dfrac{P - P_{perd}}{P_{térmica}}\times100$."
+  solucion="Potencia térmica de entrada: $P_t = \dfrac{P}{\eta} = \dfrac{[[P]]}{[[eta]]/100} \approx [[= P/(eta/100)|4]]\un{MW}$. || Corriente en la línea: $I = \dfrac{P}{V} = \dfrac{[[P]]\times10^{6}}{[[V]]\times10^{3}} \approx [[= P*1e6/(V*1e3)|4]]\un{A}$. || Pérdida en los cables: $P_{perd} = I^2R = ([[= P*1e6/(V*1e3)|4]])^2([[R]]) \approx [[= (P*1e6/(V*1e3))**2*R/1e6|4]]\un{MW}$. || Potencia que llega: $[[P]] - [[= (P*1e6/(V*1e3))**2*R/1e6|4]] \approx [[= P-(P*1e6/(V*1e3))**2*R/1e6|4]]\un{MW}$. || Porcentaje: $\dfrac{[[= P-(P*1e6/(V*1e3))**2*R/1e6|4]]}{[[= P/(eta/100)|4]]}\times100 \approx [[= (P-(P*1e6/(V*1e3))**2*R/1e6)/(P/(eta/100))*100]]\,\%$."
+  errores="(P-(P*1e6/V)**2*R/1e6)/(P/(eta/100))*100 :: Usaste $V$ en kV dentro de $I = P/V$. Pasa a volts ($\times10^{3}$)."
+  sinDiagnostico
+/>
+
+**Q12.** Sale de [2.2 Ley de Faraday e inducción electromagnética](../../unidad-2/2-2-ley-faraday/), con la lección [1.2](../../unidad-1/1-2-mcu/) para las rpm.
+
+<Ejercicio
+  titulo="Q12 · Un generador eólico para la red de 60 Hz"
+  nivel="reto"
+  vars="N=200:400:50; B=0.8:1.2:0.1; A=0.2:0.5:0.1"
+  enunciado="El rotor de un aerogenerador gira lento, a 15 rpm. Una caja de engranes multiplica la rapidez por 240 antes del generador, que tiene una bobina de [[N]] vueltas y [[A]] m² de área en un campo de [[B]] T. ¿Cuál es la fem **eficaz** que entrega el generador, en kV? Verifica que la frecuencia sea la de la red mexicana."
+  respuesta="N*B*A*2*pi*(15*240/60)/sqrt(2)/1000"
+  unidad="\text{kV}"
+  pistas="Rapidez del generador: $15\times240 = 3600$ rpm. Pásala a vueltas por segundo ($\div60$): eso es la frecuencia $f$. || La fem máxima es $\varepsilon_{max} = NBA\omega$, con $\omega = 2\pi f$. La eficaz es $\varepsilon_{ef} = \varepsilon_{max}/\sqrt{2}$. Al final pasa a kV."
+  solucion="Rapidez del generador: $15\times240 = 3600\un{rpm}$, es decir, $f = \dfrac{3600}{60} = 60\un{Hz}$ (¡la frecuencia de la red!). || Frecuencia angular: $\omega = 2\pi f = 2\pi(60) \approx [[= 2*pi*60|4]]\un{rad/s}$. || Fem máxima: $\varepsilon_{max} = NBA\omega = ([[N]])([[B]])([[A]])([[= 2*pi*60|4]]) \approx [[= N*B*A*2*pi*60|4]]\un{V}$. || Fem eficaz: $\varepsilon_{ef} = \dfrac{\varepsilon_{max}}{\sqrt{2}} \approx [[= N*B*A*2*pi*60/sqrt(2)|4]]\un{V} \approx [[= N*B*A*2*pi*(15*240/60)/sqrt(2)/1000]]\un{kV}$."
+  errores="N*B*A*2*pi*(15*240/60) :: Esa es la fem **máxima** en volts. La pregunta pide la eficaz (÷ $\sqrt{2}$) y en kV (÷ 1000). || N*B*A*2*pi*(15*240/60)/sqrt(2) :: Está en volts; la pregunta pide kV (÷ 1000). || N*B*A*2*pi*15/sqrt(2)/1000 :: Olvidaste la caja de engranes: la bobina gira a 3600 rpm, no a 15."
+  sinDiagnostico
+/>
