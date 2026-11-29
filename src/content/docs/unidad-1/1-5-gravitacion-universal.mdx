@@ -1,0 +1,532 @@
+---
+title: 1.5 Gravitación universal
+description: La ley de Newton, g = GM/R², masa contra peso y energía potencial gravitacional; deducción de la velocidad orbital y de la tercera ley de Kepler con el cañón de Newton.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimCanonNewton from '../../../components/SimCanonNewton.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Calcular la fuerza gravitacional entre dos masas con $F = \dfrac{GMm}{r^2}$ y decir cómo cambia al variar la distancia.
+- Obtener $g = \dfrac{GM}{R^2}$ y calcular su valor a cualquier altura y en otros astros.
+- Distinguir masa de peso y explicar la **energía potencial gravitacional** $E_p = -\dfrac{GMm}{r}$, con su signo y su cero en el infinito.
+- **Deducir** $v = \sqrt{GM/r}$ y $T^2 = \dfrac{4\pi^2}{GM}\,r^3$ (la tercera ley de Kepler) igualando la gravedad con la fuerza centrípeta.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Notación científica (0.1), conversión de unidades (0.2), despejes (0.3), fracciones (0.4), potencias y raíces (0.5, indispensables), proporcionalidad (0.6) y análisis dimensional (0.10). En cada paso hay enlaces 🧰.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (3 sesiones de 50 min)">
+
+**Programa:** contenido conceptual 1.5 (gravitación universal, energía potencial gravitacional) y procedimentales de modelación y de problemas numéricos. Esta es la **lección central** de la unidad: aquí se cierra el círculo entre 1.2, 1.3 y 1.4.
+
+**Sesión 1:** pregunta y predicciones (10 min) → cañón de Newton con registro (15 min) → ley de gravitación y $g$ (25 min).
+**Sesión 2:** masa contra peso (10 min) → energía potencial (20 min) → ejemplos de la Luna y de Mexsat (20 min).
+**Sesión 3:** **deducción central** paso a paso, con los alumnos escribiendo cada línea (25 min) → ejercicios en parejas (20 min) → cierre (5 min).
+
+**Preconcepciones frecuentes:**
+- «En el espacio no hay gravedad.» Es la más importante. La gravedad llega muy lejos; los astronautas flotan por caída libre.
+- «La Tierra atrae más a un objeto pesado que a uno ligero, y por eso caen distinto.» La fuerza sí es mayor, pero la aceleración es la misma porque la masa del objeto se cancela. (Sin aire.)
+- «La energía potencial negativa es un error.» Es una convención: se elige el cero en el infinito, y todo lo que está ligado a la Tierra tiene energía menor que cero.
+- «Peso y masa son lo mismo.» Se trabaja en la sección 3.3.
+
+**Pregunta para diagnosticar:** «¿Quién atrae a quién con más fuerza, la Tierra a la Luna o la Luna a la Tierra?» Si dudan, regresa a la tercera ley (1.4): son iguales.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+La Luna está a casi **384 mil kilómetros**. Aun así, la Tierra la atrae lo suficiente para obligarla a dar una vuelta cada 27 días. ¿Cuánta fuerza hace falta para eso? Y la Estación Espacial, que está a sólo 400 km, ¿qué tanta gravedad siente?
+
+<Predice
+  titulo="Predicción 1: la gravedad en la Estación Espacial"
+  pregunta="La ISS orbita a unos 400 km sobre el suelo. Comparada con la gravedad en la superficie, ¿cuánta gravedad hay ahí?"
+  opciones="Prácticamente cero: por eso los astronautas flotan. || Casi igual: alrededor de 89 % de la que hay en el suelo. || Aproximadamente la mitad."
+  correcta={1}
+>
+
+El radio de la Tierra es $6371$ km y la estación está a $6771$ km del **centro**: sólo $6\ \%$ más lejos. Como la gravedad cae con el cuadrado de la distancia, baja nada más un poco. Lo calcularás con números en la sección 3.2. Los astronautas flotan porque ellos y la estación están en **caída libre**, no porque falte gravedad.
+
+</Predice>
+
+<Predice
+  titulo="Predicción 2: duplicar la distancia"
+  pregunta="Si una nave se aleja de la Tierra hasta estar al doble de distancia del centro, ¿qué le pasa a la fuerza gravitacional que siente?"
+  opciones="Se reduce a la mitad. || Se reduce a la cuarta parte. || Se reduce a la octava parte."
+  correcta={1}
+>
+
+La fuerza es inversamente proporcional al **cuadrado** de la distancia: $\dfrac{1}{2^2} = \dfrac14$. Si triplicas la distancia, queda $\dfrac19$. Es una proporcionalidad inversa cuadrática (🧰 0.6).
+
+</Predice>
+
+## 2. Explora con la simulación
+
+Newton imaginó un cañón en la cima de una montaña altísima (sobre la atmósfera, para que no haya aire) disparando horizontalmente. Cuanto más rápido dispara, más lejos cae la bala... hasta que algo curioso ocurre.
+
+<SimCanonNewton />
+
+**Retos de exploración** (mueve la rapidez con el control y el cañón vuelve a disparar):
+
+1. Dispara a $v_0 = 3$ km/s. ¿Dónde cae la bala? Sube la rapidez de poco en poco y anota la distancia que recorre antes de caer.
+2. Encuentra la rapidez a la que la bala **ya no toca el suelo**. Compárala con $v_{\text{circ}}$ del panel de abajo. (Hay un botón para ponerla exacta.)
+3. Con una rapidez un poco mayor que $v_{\text{circ}}$ (por ejemplo, 9 km/s), ¿la órbita sigue siendo un círculo? ¿Dónde va más rápida la bala, cerca o lejos de la Tierra? ¿Te recuerda alguna de las leyes de Kepler?
+4. Sube la rapidez hasta que la bala **no vuelva**. ¿Cerca de qué valor empieza a escapar? (Esto se profundiza en la lección 1.6.)
+5. Activa las flechas. La gravedad (naranja) apunta **siempre al centro**. ¿Qué ángulo forma con la velocidad (azul) en una órbita circular? Y entonces, ¿por qué la gravedad no cambia la rapidez de la bala, pero sí su dirección?
+
+<Aside type="note" title="Qué simplifica esta simulación">
+No hay aire, la Tierra es una esfera perfecta y no gira, y la montaña tiene exactamente la altura del radio de la Tierra. Con aire real, ninguna bala podría orbitar a ras de suelo. Las flechas no están a escala (sólo muestran dirección).
+</Aside>
+
+## 3. Las ideas clave
+
+### 3.1 La ley de la gravitación universal
+
+Newton propuso que **todas las masas se atraen**, y que la misma fuerza que hace caer una manzana mantiene a la Luna en su órbita. Dos masas $M$ y $m$, con sus centros separados una distancia $r$, se atraen con una fuerza de magnitud:
+
+$$
+F = \frac{G\,M\,m}{r^2} \qquad G = 6.674\times10^{-11}\ \frac{\text{N}\cdot\text{m}^2}{\text{kg}^2}
+$$
+
+Qué dice la fórmula:
+
+- $F$ **crece con cada masa**: duplicar $M$ o $m$ duplica la fuerza.
+- $F$ **cae con el cuadrado de la distancia**: al doble de distancia, un cuarto de fuerza.
+- Actúa **en ambos cuerpos con la misma magnitud** (tercera ley de Newton, 1.4): la Tierra jala a la Luna igual que la Luna a la Tierra.
+- $r$ es la distancia **entre los centros**, no entre las superficies.
+
+$G$ es **muy** pequeña, por eso no notamos la gravedad entre personas: dos personas de $60$ kg y $80$ kg a $1$ m se atraen con $F \approx 3.2\times10^{-7}$ N. Hace falta una masa tan grande como un planeta para que la gravedad sea evidente.
+
+<PasoAPaso titulo="Fuerza Tierra-Luna" meta="M_T = 5.972×10²⁴ kg, M_Luna = 7.348×10²² kg, r = 3.844×10⁸ m.">
+<Paso expr="F = \dfrac{G\,M_T\,M_L}{r^2}" inicio>
+La ley de gravitación, con $M = M_T$ y $m = M_L$.
+</Paso>
+<Paso op="\text{sustituir}" expr="F = \dfrac{(6.674\times10^{-11})(5.972\times10^{24})(7.348\times10^{22})}{(3.844\times10^{8})^2}">
+Todos los datos en unidades del SI: kg y m. (Si te dieran la distancia en km, habría que convertirla primero.)
+</Paso>
+<Paso op="\text{numerador}" expr="F = \dfrac{2.929\times10^{37}}{\cam{1.478\times10^{17}}}" herramienta="0.1">
+Numerador: $6.674\times5.972\times7.348 = 292.9$, con exponente $-11+24+22 = 35$, o sea $2.929\times10^{37}$. Denominador: $(3.844)^2 = 14.78$ y $(10^8)^2 = 10^{16}$, o sea $1.478\times10^{17}$.
+</Paso>
+<Paso op="\div" opTexto="mantisas y potencias por separado" expr="\boxed{F \approx 1.98\times10^{20}\un{N}}" herramienta="0.1">
+Se dividen los números ($2.929/1.478 = 1.98$) y se **restan** los exponentes ($37-17 = 20$). Son unos doscientos mil billones de newtons.
+</Paso>
+</PasoAPaso>
+
+### 3.2 La aceleración de la gravedad: $g = GM/R^2$
+
+Cerca de la superficie, el peso de un objeto es la fuerza gravitacional de la Tierra. Igualamos las dos expresiones:
+
+<PasoAPaso titulo="Deducción de g = GM/R²" meta="Un objeto de masa m sobre la superficie de un planeta de masa M y radio R.">
+<Paso expr="P = F_g" inicio>
+El peso **es** la fuerza gravitacional que ejerce la Tierra sobre el objeto.
+</Paso>
+<Paso op="P = mg,\ F_g = \dfrac{GMm}{R^2}" opTexto="sustituimos" expr="m\,g = \dfrac{G\,M\,m}{R^2}">
+En la superficie, la distancia al centro es el radio $R$ de la Tierra. El peso es $mg$ (lección 1.4).
+</Paso>
+<Paso op="\div m" opTexto="en ambos lados" expr="g = \dfrac{G\,M\,\cam{m}}{R^2\,\cam{m}} \;\Rightarrow\; \boxed{g = \dfrac{G\,M}{R^2}}" herramienta="0.3">
+La masa $m$ del objeto **se cancela**. Por eso todos los objetos caen con la misma aceleración sin aire, sean pesados o ligeros.
+</Paso>
+<Paso op="\text{sustituir con los datos de la Tierra}" expr="g = \dfrac{(6.674\times10^{-11})(5.972\times10^{24})}{(6.371\times10^{6})^2} \approx 9.82\un{m/s^2}" herramienta="0.1">
+Numerador: $6.674\times5.972 = 39.86$ con exponente $-11+24 = 13$, o sea $3.986\times10^{14}$. Denominador: $(6.371\times10^6)^2 = 4.059\times10^{13}$. El cociente da $9.82$ m/s²: es la «g» que usamos como $9.8$ m/s². (La diferencia en el segundo decimal es por la rotación de la Tierra y porque no es una esfera perfecta.)
+</Paso>
+</PasoAPaso>
+
+**Lo importante:** $g$ **no es una constante universal**. Depende del astro (su masa y su radio) y de la distancia al centro. A una distancia $r$ cualquiera del centro, el mismo razonamiento da:
+
+$$
+g(r) = \frac{G\,M}{r^2} \qquad \text{con } r = R + h
+$$
+
+Observa la aplicación a varios casos (ya con números verificados):
+
+- **A 400 km de altura (ISS):** $r = 6.371\times10^6 + 4.00\times10^5 = 6.771\times10^6$ m y $g = \dfrac{3.986\times10^{14}}{(6.771\times10^6)^2} \approx 8.69$ m/s². Es el $88.5\ \%$ de la gravedad del suelo.
+- **A 2240 m de altitud (Ciudad de México):** $g \approx 9.81$ m/s². Casi no cambia, porque 2 km son muy poco frente a $6371$ km.
+- **Al doble de distancia del centro ($r = 2R$, a $6371$ km de altura):** $g \approx 2.45$ m/s², un cuarto del valor del suelo.
+- **A 36 000 km de altura (órbita geoestacionaria):** $g \approx 0.222$ m/s². No es cero: es esa gravedad la que mantiene ahí a los satélites.
+- **En la superficie de la Luna** ($M = 7.348\times10^{22}$ kg, $R = 1.737\times10^6$ m): $g_L = \dfrac{(6.674\times10^{-11})(7.348\times10^{22})}{(1.737\times10^6)^2} \approx 1.63$ m/s², unas seis veces menos.
+
+<Aside type="danger" title="«En el espacio no hay gravedad»: falso">
+La gravedad nunca llega a ser cero; sólo disminuye con la distancia. A 400 km sigue siendo casi 89 % de la del suelo. Lo que **parece** ausencia de gravedad en la Estación es **caída libre**: el astronauta y la nave caen juntos, así que ninguno empuja al otro. Si de verdad no hubiera gravedad, la Estación saldría disparada en línea recta (primera ley) en vez de orbitar.
+</Aside>
+
+### 3.3 Masa y peso
+
+| | Masa $m$ | Peso $P$ |
+| --- | --- | --- |
+| ¿Qué es? | Cuánta materia (y cuánta inercia) tiene el objeto | La fuerza gravitacional que ejerce un astro sobre él |
+| Tipo | Escalar | Vector (apunta al centro del astro) |
+| Unidad | kilogramo (kg) | newton (N) |
+| ¿Cambia de lugar a lugar? | **No** | **Sí**: $P = m\,g$ y $g$ depende de dónde estés |
+
+Un astronauta de $m = 70$ kg:
+
+- En el suelo: $P = 70\times9.8 = 686$ N.
+- En la Luna: $P = 70\times1.63 \approx 114$ N (la sexta parte de lo que pesa aquí; su masa sigue siendo 70 kg).
+- En la ISS: la gravedad **sí** actúa sobre él; $P = mg(r) = 70\times8.69 \approx 609$ N. Pero su peso **aparente** (lo que marcaría una báscula) es cero, porque la báscula también está en caída libre y no lo empuja.
+
+### 3.4 Energía potencial gravitacional
+
+Recordarás de la secundaria que $E_p = mgh$. Esa fórmula **sólo sirve cerca de la superficie**, donde $g$ casi no cambia. Para distancias grandes se usa:
+
+$$
+E_p = -\frac{G\,M\,m}{r}
+$$
+
+**Cómo leer esta fórmula (ideas clave):**
+
+- **El cero está en el infinito.** Cuando el objeto está infinitamente lejos de la Tierra no interactúa con ella y se define $E_p = 0$.
+- **Es negativa en todos lados.** Si $r$ es finito, $\dfrac{GMm}{r} > 0$, y con el signo menos queda $E_p < 0$. Un objeto «ligado» a la Tierra tiene **menos** energía que uno libre en el infinito. Para llevarlo hasta allá hay que **aportarle** energía (sin energía, no te escapas: volverías a caer).
+- **Crece al alejarse.** Al subir, $r$ aumenta, $\dfrac{GMm}{r}$ disminuye, y $E_p$ se hace «menos negativa». Subir es **ganar** energía potencial, igual que con $mgh$.
+- **La energía total** de un satélite (cinética más potencial) también es negativa si está ligado. Eso se desarrolla en la 1.6.
+
+La fórmula se demuestra con cálculo integral (sumando el trabajo de la fuerza $\dfrac{GMm}{r^2}$ desde $r$ hasta infinito). Aquí no la deducimos, pero sí comprobamos que **concuerda con lo que ya sabes**: para alturas pequeñas debe reproducir $mgh$.
+
+<PasoAPaso titulo="Comprobación: E_p gravitacional reproduce mgh para h pequeña" meta="Diferencia de energía entre la superficie (r = R) y una altura h.">
+<Paso expr="\Delta E_p = E_p(R+h) - E_p(R)" inicio>
+Cuánta energía potencial gana el objeto al subir de $r = R$ a $r = R + h$.
+</Paso>
+<Paso op="\text{sustituir}" expr="\Delta E_p = -\dfrac{GMm}{R+h} - \left(-\dfrac{GMm}{R}\right) = GMm\left(\dfrac{1}{R} - \dfrac{1}{R+h}\right)">
+Quitamos el paréntesis cambiando el signo del segundo término y factorizamos $GMm$.
+</Paso>
+<Paso op="\text{denominador común}" expr="\Delta E_p = GMm\,\dfrac{(R+h) - R}{R\,(R+h)} = GMm\,\dfrac{\cam{h}}{R\,(R+h)}" herramienta="0.4">
+Restamos fracciones llevándolas a un mismo denominador, $R(R+h)$. En el numerador queda $(R+h)-R = h$.
+</Paso>
+<Paso op="R + h \approx R" opTexto="si h es muy pequeña frente a R" expr="\Delta E_p \approx \dfrac{GMm\,h}{R^2} = m\left(\dfrac{GM}{R^2}\right)h">
+Si subes unos metros o kilómetros, $R+h$ casi no cambia frente a $R$, así que el denominador se vuelve $R^2$.
+</Paso>
+<Paso op="\dfrac{GM}{R^2} = g" expr="\boxed{\Delta E_p \approx m\,g\,h}" herramienta="0.5">
+Reconocemos $g = \dfrac{GM}{R^2}$ (sección 3.2). Así, $E_p = -GMm/r$ **contiene** a $mgh$ como caso particular, y el nuevo cero (el infinito) sólo cambia la «referencia».
+</Paso>
+</PasoAPaso>
+
+**Números (para un satélite de 1000 kg):**
+
+- En la superficie: $E_p = -\dfrac{GMm}{R_T} = -\dfrac{(3.986\times10^{14})(1000)}{6.371\times10^{6}} \approx -6.26\times10^{10}$ J.
+- A 400 km de altura: $E_p = -\dfrac{(3.986\times10^{14})(1000)}{6.771\times10^{6}} \approx -5.89\times10^{10}$ J.
+- La diferencia es la energía que costó subirlo: $\Delta E_p \approx +3.70\times10^{9}$ J, o sea $3.7$ GJ.
+- Si hubieras usado $mgh = (1000)(9.8)(4.00\times10^5) = 3.92\times10^9$ J, te habría salido $6\ \%$ de más, porque $g$ **disminuye** al subir y $mgh$ la supone constante. Con alturas pequeñas la diferencia desaparece.
+
+### 3.5 Deducción central: la tercera ley de Kepler
+
+Aquí junta todo lo que sabes. Un satélite de masa $m$ da vueltas en una órbita **circular** de radio $r$ alrededor de un cuerpo de masa $M$. ¿Qué fuerza lo mantiene en el círculo? (De 1.2 y 1.4: la fuerza neta hacia el centro es la fuerza centrípeta.) ¿Quién la ejerce? La gravedad. Entonces:
+
+<PasoAPaso titulo="Deducción de la rapidez orbital" meta="La gravedad hace de fuerza centrípeta: F_g = F_c.">
+<Paso expr="F_g = F_c" inicio>
+**Idea:** la única fuerza que actúa sobre el satélite es la gravedad, y la fuerza neta de un movimiento circular uniforme es la centrípeta (lección 1.2). Son la misma fuerza vista de dos formas.
+</Paso>
+<Paso op="F_g = \dfrac{GMm}{r^2},\ F_c = \dfrac{mv^2}{r}" opTexto="sustituimos" expr="\dfrac{G\,M\,m}{r^2} = \dfrac{m\,v^2}{r}">
+A la izquierda, la ley de gravitación de la sección 3.1. A la derecha, $F_c = m\,a_c = m\,\dfrac{v^2}{r}$.
+</Paso>
+<Paso op="\div m" opTexto="en ambos lados" expr="\dfrac{G\,M}{r^2} = \dfrac{v^2}{r}" herramienta="0.3">
+**La masa del satélite se cancela:** da igual que pese una tonelada o un gramo, orbita igual a la misma altura.
+</Paso>
+<Paso op="\times r" opTexto="en ambos lados" expr="\dfrac{G\,M}{r} = v^2" herramienta="0.3">
+Del lado izquierdo, $\dfrac{GM}{r^2}\cdot r = \dfrac{GM}{r}$ (se cancela una $r$). Del derecho, $\dfrac{v^2}{r}\cdot r = v^2$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{v = \sqrt{\dfrac{G\,M}{r}}}" herramienta="0.5">
+Raíz cuadrada en los dos lados (tomamos la positiva, porque es una rapidez). Resultado importante: **la rapidez orbital sólo depende de $M$ y de $r$**, y es **menor** a mayor radio.
+</Paso>
+</PasoAPaso>
+
+Ahora, para llegar al **periodo**, usamos que en un círculo $v = \dfrac{2\pi r}{T}$ (lección 1.2):
+
+<PasoAPaso titulo="Deducción de T² = (4π²/GM) r³" meta="Tercera ley de Kepler, con su constante.">
+<Paso expr="v = \sqrt{\dfrac{G\,M}{r}}" inicio>
+El resultado anterior.
+</Paso>
+<Paso op="v = \dfrac{2\pi r}{T}" opTexto="sustituimos" expr="\dfrac{2\pi r}{T} = \sqrt{\dfrac{G\,M}{r}}">
+Una vuelta es la circunferencia $2\pi r$ en un tiempo $T$ (lección 1.2). Ya tenemos una ecuación con $T$.
+</Paso>
+<Paso op="(\ )^2" opTexto="en ambos lados" expr="\dfrac{4\pi^2\,r^2}{T^2} = \dfrac{G\,M}{r}" herramienta="0.5">
+Elevamos al cuadrado para quitar la raíz. A la izquierda, $\left(\dfrac{2\pi r}{T}\right)^2 = \dfrac{(2\pi)^2 r^2}{T^2} = \dfrac{4\pi^2 r^2}{T^2}$: **cada factor** se eleva al cuadrado, incluida la constante $2$.
+</Paso>
+<Paso op="\times T^2" opTexto="en ambos lados" expr="4\pi^2\,r^2 = \dfrac{G\,M\,\cam{T^2}}{r}" herramienta="0.3">
+$T^2$ está en un denominador; la operación contraria a dividir es multiplicar.
+</Paso>
+<Paso op="\times r" opTexto="en ambos lados" expr="4\pi^2\,r^3 = G\,M\,T^2" herramienta="0.5">
+Quitamos la $r$ del denominador de la derecha. A la izquierda, $r^2\cdot r = r^3$ (sumamos los exponentes).
+</Paso>
+<Paso op="\div G M" opTexto="en ambos lados" expr="\boxed{T^2 = \dfrac{4\pi^2}{G\,M}\;r^3}" herramienta="0.3">
+Dejamos sola a $T^2$. **Esta es la tercera ley de Kepler** (1.3): el cuadrado del periodo es proporcional al cubo del radio, y ahora sabemos la constante: $\dfrac{4\pi^2}{GM}$, que **sólo depende de la masa del cuerpo central**. Para la Tierra vale $\dfrac{4\pi^2}{GM_T} = 9.90\times10^{-14}\ \text{s}^2/\text{m}^3$.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="Hasta dónde vale esta deducción">
+Se hizo para órbitas **circulares**, con la masa del satélite despreciable frente a la del cuerpo central (así el centro no se mueve). Kepler demostró (y Newton explicó) que para una elipse el mismo resultado vale con $r$ igual al **semieje mayor**, pero eso ya no lo deducimos aquí.
+</Aside>
+
+**Cómo se conecta con 1.2, 1.3 y 1.4:** en la **1.2** aprendiste que algo que gira necesita una fuerza hacia el centro. En la **1.3** supiste, por observación, que $T^2 \propto r^3$. En la **1.4** viste que esa fuerza neta tiene que existir aunque el satélite «flote». Ahora sabes que esa fuerza es la gravedad y **de dónde sale** la ley de Kepler.
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Ley de gravitación" expr="F = \dfrac{G\,M\,m}{r^2}">N; r entre centros; G = 6.674×10⁻¹¹ N·m²/kg²</Formula>
+<Formula titulo="Gravedad a una distancia r" expr="g = \dfrac{G\,M}{r^2}">m/s²; en la superficie r = R; a una altura h, r = R + h</Formula>
+<Formula titulo="Peso" expr="P = m\,g">N; depende del lugar. La masa no.</Formula>
+<Formula titulo="Energía potencial gravitacional" expr="E_p = -\dfrac{G\,M\,m}{r}">J; cero en el infinito, siempre negativa</Formula>
+<Formula titulo="Rapidez orbital (circular)" expr="v = \sqrt{\dfrac{G\,M}{r}}">m/s; no depende de la masa del satélite</Formula>
+<Formula titulo="Tercera ley de Kepler" expr="T^2 = \dfrac{4\pi^2}{G\,M}\,r^3">s²; órbita circular de radio r</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="384 400 km a m (distancia Tierra-Luna)"
+  inicio="384400|km"
+  factores="1000|m|1|km"
+  porques="Un kilómetro son 1000 m. Ponemos «km» abajo para que se tache con el de arriba."
+  calculo="384\,400\times 1000\un{m}"
+  resultado="3.844\times 10^{8}\un{m}"
+/>
+
+<Conversor
+  titulo="24 h a s (un día)"
+  inicio="24|h"
+  factores="3600|s|1|h"
+  porques="Una hora son 3600 s (60 min × 60 s). Ponemos «h» abajo para que se tache."
+  calculo="24\times 3600\un{s}"
+  resultado="86\,400\un{s}"
+/>
+
+<Conversor
+  titulo="7.91 km/s a km/h (rapidez circular rasante)"
+  inicio="7.91|km|s"
+  factores="3600|s|1|h"
+  porques="Una hora son 3600 s. Como el segundo estaba abajo, el factor lo lleva arriba para que se tache."
+  calculo="7.91\times 3600\un{km/h}"
+  resultado="28\,476\un{km/h}"
+/>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: ¿Cuánto pesa una persona en la Luna?
+
+Una astronauta tiene una masa de $m = 70$ kg. ¿Cuánto pesa en la Luna? ($M_L = 7.348\times10^{22}$ kg, $R_L = 1.737\times10^{6}$ m.)
+
+<PasoAPaso titulo="Peso en la Luna">
+<Paso expr="g_L = \dfrac{G\,M_L}{R_L^2}" inicio>
+El mismo $g = GM/R^2$ de la sección 3.2, ahora con los datos de la Luna.
+</Paso>
+<Paso op="\text{sustituir}" expr="g_L = \dfrac{(6.674\times10^{-11})(7.348\times10^{22})}{(1.737\times10^{6})^2} = \dfrac{4.904\times10^{12}}{3.017\times10^{12}}" herramienta="0.1">
+Numerador: $6.674\times7.348 = 49.04$, exponente $-11+22 = 11$: $4.904\times10^{12}$. Denominador: $1.737^2 = 3.017$, exponente $12$.
+</Paso>
+<Paso op="\div" expr="g_L \approx \cam{1.63\un{m/s^2}}" herramienta="0.1">
+Dividimos los números; los exponentes se cancelan ($12-12 = 0$).
+</Paso>
+<Paso op="P = m\,g_L" expr="P = (70\un{kg})(1.63\un{m/s^2}) \approx \boxed{114\un{N}}">
+En la Tierra, esa persona pesa $686$ N. En la Luna, $114$ N: la sexta parte. Su **masa** sigue siendo $70$ kg; lo único que cambió es la atracción.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: ¿Cuánto dura un mes lunar, según la tercera ley?
+
+Usa $T^2 = \dfrac{4\pi^2}{GM}\,r^3$ con $r = 3.844\times10^8$ m y $M = M_T$ para estimar el periodo de la Luna.
+
+<PasoAPaso titulo="El periodo de la Luna">
+<Paso expr="T^2 = \dfrac{4\pi^2}{G M_T}\,r^3" inicio>
+La ley deducida en la sección 3.5, con la Tierra como cuerpo central.
+</Paso>
+<Paso op="r^3" expr="r^3 = (3.844\times10^{8})^3 = \cam{5.680\times10^{25}\un{m^3}}" herramienta="0.5">
+$3.844^3 = 56.80$ y $(10^8)^3 = 10^{24}$, así que $56.80\times10^{24} = 5.680\times10^{25}$.
+</Paso>
+<Paso op="\times 9.90\times10^{-14}" expr="T^2 = (9.90\times10^{-14})(5.680\times10^{25}) = 5.62\times10^{12}\un{s^2}" herramienta="0.1">
+Multiplicamos los números ($9.90\times5.680 = 56.2$) y **sumamos** los exponentes ($-14 + 25 = 11$): $56.2\times10^{11} = 5.62\times10^{12}$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" expr="T = \sqrt{5.62\times10^{12}} \approx 2.37\times10^{6}\un{s}" herramienta="0.5">
+Raíz de la mantisa y mitad del exponente: $\sqrt{5.62} = 2.37$ y $\sqrt{10^{12}} = 10^6$.
+</Paso>
+<Paso op="\div 86\,400" opTexto="s → días" expr="\dfrac{2.37\times10^{6}}{86\,400} \approx \boxed{27.5\un{días}}" herramienta="0.2">
+El mes sideral real de la Luna es 27.3 días: coincidencia excelente. La pequeña diferencia viene de despreciar la masa de la Luna frente a la de la Tierra (el centro de giro no es exactamente el centro de la Tierra).
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: La órbita geoestacionaria (Mexsat y compañía)
+
+Los satélites geoestacionarios, como los de la constelación Mexsat, parecen quietos en el cielo porque dan una vuelta a la Tierra en el **mismo tiempo que la Tierra gira**: un día. Aquí usamos $T = 24$ h $= 86\,400$ s. (El día sideral real mide 23 h 56 min, y por eso el radio real sale unos 80 km menor; para este curso basta con 24 h.) ¿A qué radio orbitan?
+
+<PasoAPaso titulo="El radio de la órbita geoestacionaria">
+<Paso expr="T^2 = \dfrac{4\pi^2}{G M_T}\,r^3" inicio>
+Tercera ley, deducida arriba. La incógnita es $r$, que está elevada al cubo.
+</Paso>
+<Paso op="\times \dfrac{G M_T}{4\pi^2}" opTexto="en ambos lados" expr="r^3 = \dfrac{G\,M_T\,T^2}{4\pi^2}" herramienta="0.3">
+Para dejar $r^3$ sola, multiplicamos por lo que lo divide.
+</Paso>
+<Paso op="G M_T\,T^2" expr="r^3 = \dfrac{(3.986\times10^{14})(86\,400)^2}{4\pi^2} = \dfrac{(3.986\times10^{14})(7.465\times10^{9})}{39.48}" herramienta="0.1">
+$GM_T = 6.674\times10^{-11}\times5.972\times10^{24} = 3.986\times10^{14}$. Además $86\,400^2 = 7.465\times10^{9}$ y $4\pi^2 = 39.48$.
+</Paso>
+<Paso op="\text{calcular}" expr="r^3 = \dfrac{2.975\times10^{24}}{39.48} = \cam{7.537\times10^{22}\un{m^3}}" herramienta="0.1">
+Numerador: $3.986\times7.465 = 29.75$, exponentes $14+9 = 23$, o sea $2.975\times10^{24}$ tras ajustar la notación científica.
+</Paso>
+<Paso op="\sqrt[3]{\phantom{x}}" opTexto="raíz cúbica" expr="r = \sqrt[3]{7.537\times10^{22}} \approx \boxed{4.22\times10^{7}\un{m}}" herramienta="0.5">
+Para sacar raíz cúbica en notación científica, conviene que el exponente sea múltiplo de 3: $75.37\times10^{21}$. La raíz cúbica de $75.37$ es $4.224$ y la de $10^{21}$ es $10^7$.
+</Paso>
+<Paso op="h = r - R_T" expr="h = 4.22\times10^{7} - 6.37\times10^{6} \approx 3.59\times10^{7}\un{m}" herramienta="0.1">
+Esto es la **altura sobre el suelo**: unos $35\,900$ km. **Error clásico:** olvidar restar el radio de la Tierra, o reportar $r$ como si fuera la altura.
+</Paso>
+<Paso op="v = \sqrt{GM/r}" opTexto="rapidez" expr="v = \sqrt{\dfrac{3.986\times10^{14}}{4.224\times10^{7}}} \approx 3.07\times10^{3}\un{m/s}" herramienta="0.5">
+Unos $3.07$ km/s: más lento que la ISS ($7.67$ km/s), porque está más lejos. Se mueve **más despacio y tarda más** en dar la vuelta, tal como dice Kepler.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 4: La rapidez de la ISS
+
+Usa $v = \sqrt{GM_T/r}$ con $r = 6.771\times10^6$ m (la ISS orbita a 400 km de altura).
+
+<PasoAPaso titulo="Rapidez orbital de la ISS">
+<Paso expr="v = \sqrt{\dfrac{G\,M_T}{r}} = \sqrt{\dfrac{3.986\times10^{14}}{6.771\times10^{6}}}" inicio>
+Sustituimos directamente. Recuerda: $r = R_T + h = 6.371\times10^6 + 4.0\times10^5$ (¡del **centro** de la Tierra!).
+</Paso>
+<Paso op="\div" expr="v = \sqrt{5.887\times10^{7}} \approx \boxed{7.67\times10^{3}\un{m/s}}" herramienta="0.5">
+$3.986/6.771 = 0.5887$, que con el exponente $14-6 = 8$ es $5.887\times10^{7}$; la raíz da $7.67\times10^3$ m/s $= 7.67$ km/s.
+</Paso>
+<Paso op="T = 2\pi r / v" opTexto="periodo" expr="T = \dfrac{2\pi\,(6.771\times10^{6})}{7.67\times10^{3}} \approx 5546\un{s} \approx 92.4\un{min}">
+La ISS realmente tarda $92.7$ min (lección 1.2). La diferencia es de $0.3\ \%$: consistente con las aproximaciones de este modelo de órbita circular perfecta.
+</Paso>
+</PasoAPaso>
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar r de v = √(GM/r)">
+<Paso expr="v = \sqrt{\dfrac{G\,M}{r}}" inicio>
+La incógnita está dentro de una raíz y en un denominador.
+</Paso>
+<Paso op="(\ )^2" opTexto="en ambos lados" expr="v^2 = \dfrac{G\,M}{r}" herramienta="0.5">
+Lo contrario de la raíz cuadrada es elevar al cuadrado.
+</Paso>
+<Paso op="\times r" opTexto="en ambos lados" expr="v^2\,r = G\,M" herramienta="0.3">
+Subimos $r$ multiplicando ambos lados.
+</Paso>
+<Paso op="\div v^2" opTexto="en ambos lados" expr="\boxed{r = \dfrac{G\,M}{v^2}}" herramienta="0.3">
+Dejamos sola a $r$ dividiendo entre $v^2$.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar M de g = GM/R²">
+<Paso expr="g = \dfrac{G\,M}{R^2}" inicio>
+Con esto se «pesa» un planeta: si mides $g$ y $R$, sale su masa.
+</Paso>
+<Paso op="\times R^2" opTexto="en ambos lados" expr="g\,R^2 = G\,M" herramienta="0.3">
+$R^2$ está dividiendo; la operación contraria es multiplicar.
+</Paso>
+<Paso op="\div G" opTexto="en ambos lados" expr="\boxed{M = \dfrac{g\,R^2}{G}}" herramienta="0.3">
+Dejamos sola a $M$. Con $g = 9.8$ y $R = 6.371\times10^6$ m sale $M \approx 5.96\times10^{24}$ kg, muy cerca del valor correcto.
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Usar la altura como distancia $r$.** La distancia es entre **centros**: $r = R + h$.
+2. **Olvidar elevar $r$ al cuadrado** en la ley de gravitación, o elevar al cuadrado sólo parte del producto.
+3. **No convertir a SI:** km a m antes de sustituir en $G$ (que está en N·m²/kg²).
+4. **Decir «en el espacio no hay gravedad».** Hay gravedad; lo que hay es caída libre.
+5. **Confundir masa y peso:** $m = 70$ kg no cambia en la Luna; $P$ sí.
+6. **Pensar que el satélite pesado orbita más rápido.** La masa del satélite se cancela: $v$ y $T$ no dependen de $m$.
+7. **Escribir $E_p = +GMm/r$.** Con el cero en el infinito, la energía potencial es negativa.
+8. **Usar $mgh$ lejos de la superficie.** Sólo es una buena aproximación para $h \ll R$.
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="La fuerza sobre un satélite"
+  nivel="básico"
+  vars="m=500:2000:100; r=7000:12000:500"
+  enunciado="Un satélite de [[m]] kg está a [[r]] km del centro de la Tierra ($M_T = 5.972\times10^{24}$ kg; $G = 6.674\times10^{-11}$ N·m²/kg²). ¿Qué fuerza gravitacional ejerce la Tierra sobre él?"
+  respuesta="6.674e-11*5.972e24*m/(r*1000)**2"
+  unidad="\text{N}"
+  pistas="Usa la ley de gravitación, $F = \dfrac{G M m}{r^2}$. || Convierte $r$ a metros (× 1000) antes de elevarla al cuadrado."
+  solucion="$r = [[r]]\un{km} = [[= r*1000|0]]\un{m}$. || $F = \dfrac{(6.674\times10^{-11})(5.972\times10^{24})([[m]])}{([[= r*1000|0]])^2}$. || $F \approx [[= 6.674e-11*5.972e24*m/(r*1000)**2]]\un{N}$."
+  errores="6.674e-11*5.972e24*m/r**2 :: No convertiste los km a metros. || 6.674e-11*5.972e24*m/(r*1000) :: No elevaste la distancia al cuadrado. || 6.674e-11*5.972e24*m/(r*1000-6.371e6)**2 :: Restaste el radio de la Tierra. En la ley de gravitación $r$ es la distancia al centro, justo lo que te dieron."
+/>
+
+<Ejercicio
+  titulo="La gravedad a cierta altura"
+  nivel="básico"
+  vars="h=300:3000:100"
+  enunciado="¿Cuánto vale la aceleración de la gravedad a [[h]] km de altura sobre la superficie de la Tierra? ($R_T = 6.371\times10^{6}$ m.)"
+  respuesta="6.674e-11*5.972e24/(6.371e6+h*1000)**2"
+  unidad="\text{m/s}^2"
+  pistas="Usa $g = \dfrac{G M_T}{r^2}$ con $r = R_T + h$. || Convierte la altura a metros y súmala al radio de la Tierra."
+  solucion="$r = 6.371\times10^{6} + [[h]]\times10^{3} = [[= 6.371e6+h*1000|0]]\un{m}$. || $g = \dfrac{(6.674\times10^{-11})(5.972\times10^{24})}{([[= 6.371e6+h*1000|0]])^2} \approx [[= 6.674e-11*5.972e24/(6.371e6+h*1000)**2]]\un{m/s^2}$."
+  errores="6.674e-11*5.972e24/(h*1000)**2 :: Usaste la altura como distancia. La distancia al centro es $R_T + h$. || 6.674e-11*5.972e24/6.371e6**2 :: Calculaste $g$ en la superficie y olvidaste la altura."
+/>
+
+<Ejercicio
+  titulo="Un astronauta en la Luna"
+  nivel="intermedio"
+  vars="m=50:100:5"
+  enunciado="Una astronauta de [[m]] kg camina en la Luna ($M_L = 7.348\times10^{22}$ kg, $R_L = 1.737\times10^{6}$ m). ¿Cuánto pesa allí, en newtons?"
+  respuesta="m*6.674e-11*7.348e22/(1.737e6)**2"
+  unidad="\text{N}"
+  pistas="Primero calcula $g_L = \dfrac{G M_L}{R_L^2}$. || Luego $P = m\,g_L$."
+  solucion="$g_L = \dfrac{(6.674\times10^{-11})(7.348\times10^{22})}{(1.737\times10^{6})^2} \approx [[= 6.674e-11*7.348e22/(1.737e6)**2|3]]\un{m/s^2}$. || $P = m\,g_L = ([[m]])([[= 6.674e-11*7.348e22/(1.737e6)**2|3]]) \approx [[= m*6.674e-11*7.348e22/(1.737e6)**2]]\un{N}$."
+  errores="m*9.8 :: Usaste la gravedad de la Tierra. La Luna tiene otra masa y otro radio. || m*6.674e-11*7.348e22/1.737e6 :: No elevaste el radio de la Luna al cuadrado."
+/>
+
+<Ejercicio
+  titulo="La rapidez de un satélite"
+  nivel="intermedio"
+  vars="h=300:2000:100"
+  enunciado="Un satélite describe una órbita circular a [[h]] km sobre la superficie de la Tierra. ¿Con qué rapidez se mueve, en m/s? ($M_T = 5.972\times10^{24}$ kg, $R_T = 6.371\times10^{6}$ m.)"
+  respuesta="sqrt(6.674e-11*5.972e24/(6.371e6+h*1000))"
+  unidad="\text{m/s}"
+  pistas="Usa $v = \sqrt{\dfrac{G M}{r}}$. || El radio de la órbita es $r = R_T + h$, en metros."
+  solucion="$r = 6.371\times10^{6} + [[h]]\times10^{3} = [[= 6.371e6+h*1000|0]]\un{m}$. || $v = \sqrt{\dfrac{(6.674\times10^{-11})(5.972\times10^{24})}{[[= 6.371e6+h*1000|0]]}} \approx [[= sqrt(6.674e-11*5.972e24/(6.371e6+h*1000))]]\un{m/s}$."
+  errores="sqrt(6.674e-11*5.972e24/(h*1000)) :: Usaste la altura como radio de la órbita. Debes sumar el radio de la Tierra. || 6.674e-11*5.972e24/(6.371e6+h*1000) :: Falta la raíz cuadrada; ese es $v^2$. || sqrt(6.674e-11*5.972e24/6.371e6) :: Olvidaste sumar la altura al radio de la Tierra."
+/>
+
+<Ejercicio
+  titulo="Diseñar un satélite sincronizado"
+  nivel="reto"
+  vars="T=6:24:2"
+  enunciado="¿A qué distancia del centro de la Tierra debe orbitar un satélite que da una vuelta cada [[T]] horas? Da la respuesta en kilómetros. (Usa $G M_T = 3.986\times10^{14}$ m³/s².)"
+  respuesta="(6.674e-11*5.972e24*(T*3600)**2/(4*pi**2))**(1/3)/1000"
+  unidad="\text{km}"
+  pistas="Despeja $r$ de $T^2 = \dfrac{4\pi^2}{G M}\,r^3$: $r^3 = \dfrac{G M T^2}{4\pi^2}$. || Convierte $T$ a segundos (× 3600) y, al final, saca la raíz **cúbica** y pasa a km."
+  solucion="$T = [[T]]\un{h} = [[= T*3600|0]]\un{s}$. || $r^3 = \dfrac{(3.986\times10^{14})([[= T*3600|0]])^2}{4\pi^2} \approx [[= 6.674e-11*5.972e24*(T*3600)**2/(4*pi**2)]]\un{m^3}$. || $r = \sqrt[3]{r^3} \approx [[= (6.674e-11*5.972e24*(T*3600)**2/(4*pi**2))**(1/3)]]\un{m} \approx [[= (6.674e-11*5.972e24*(T*3600)**2/(4*pi**2))**(1/3)/1000]]\un{km}$."
+  errores="(6.674e-11*5.972e24*T**2/(4*pi**2))**(1/3)/1000 :: No convertiste las horas a segundos. || 6.674e-11*5.972e24*(T*3600)**2/(4*pi**2)/1000 :: Olvidaste la raíz cúbica; ese número es $r^3$. || (6.674e-11*5.972e24*(T*3600)**2/(4*pi**2))**(1/3)/1000-6371 :: Calculaste la altura sobre el suelo, pero te piden la distancia al centro."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Calcular la fuerza gravitacional y decir qué pasa si duplicas la distancia o una de las masas.
+- [ ] Deducir $g = \dfrac{GM}{R^2}$ igualando $mg$ con $\dfrac{GMm}{R^2}$ y explicar por qué la masa se cancela.
+- [ ] Calcular $g$ a una altura $h$ (con $r = R + h$) y en otro astro.
+- [ ] Explicar la diferencia entre masa y peso con un ejemplo con números.
+- [ ] Explicar por qué $E_p = -\dfrac{GMm}{r}$ es negativa y qué significa que el cero esté en el infinito.
+- [ ] **Deducir $v = \sqrt{GM/r}$ y $T^2 = \dfrac{4\pi^2}{GM}\,r^3$ sin ver el material**, justificando cada paso.
+- [ ] Explicar por qué «en el espacio no hay gravedad» es falso.
+
+**Siguiente:** en la **1.6 (Energía de enlace)** usarás $E_p = -\dfrac{GMm}{r}$ más la energía cinética para ver cuánta energía se necesita para escapar de la Tierra, y en la **1.7** y **1.8** aplicarás todo esto a la Luna y a los satélites artificiales. Si necesitas repasar: [1.2 MCU](../1-2-mcu/), [1.3 Leyes de Kepler](../1-3-leyes-kepler/) y [1.4 Leyes de Newton](../1-4-leyes-newton/).
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: «pesar» la Tierra con el péndulo.** Material: hilo, una pesa pequeña, cronómetro, cinta métrica y una calculadora.
+
+1. Cuelga la pesa de un hilo de $L = 1.00$ m y mide el periodo $T$ de oscilaciones pequeñas (cronometra 20 oscilaciones y divide). Para amplitudes pequeñas, $T = 2\pi\sqrt{L/g}$ (se les da esta fórmula; el asesor puede comentar que se deduce de la segunda ley).
+2. Despeja $g = \dfrac{4\pi^2 L}{T^2}$ y calcúlala con tus datos.
+3. Con $R_T = 6.371\times10^6$ m y $G$, usa $M = \dfrac{gR^2}{G}$ (despeje de la sección 6) para estimar la masa de la Tierra. Compárala con $5.972\times10^{24}$ kg.
+4. Repite a distintas longitudes (variable controlada: la misma amplitud). Grafica $T^2$ contra $L$: debe salir una recta cuya pendiente es $\dfrac{4\pi^2}{g}$ (🧰 0.9).
+
+**Variables a controlar:** amplitud pequeña, mismo hilo sin estirarse, medir $L$ hasta el **centro** de la pesa, y varias repeticiones del cronometraje.
+
+**Preguntas de cierre:** ¿La masa de la pesa influye en $T$? ¿Por qué? (Se cancela como en la deducción de $g$.) ¿Qué cambiaría si hicieras el experimento en la Luna?
+
+**Para quien va adelantado:** que calcule la gravedad en la superficie de Marte ($M = 6.42\times10^{23}$ kg, $R = 3.39\times10^{6}$ m) y deduzca cuánto pesaría un alumno de 60 kg ahí. ($g \approx 3.73$ m/s², unos 224 N.) Y que busque por qué la rapidez de escape de la Luna es mucho menor que la de la Tierra (se retomará en 1.6).
+
+</NotaAsesor>

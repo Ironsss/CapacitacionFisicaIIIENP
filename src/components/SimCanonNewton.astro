@@ -1,0 +1,179 @@
+---
+/** Cañón de Newton: una bala disparada horizontalmente desde una montaña altísima, con gravedad F = GMm/r². */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-canon>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">El cañón de Newton</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas aria-label="Una bala disparada desde lo alto de una montaña alrededor de la Tierra: cae, orbita o escapa según su rapidez"></canvas>
+      <div class="sim-leyenda">
+        <span><i style="background:#1c7ed6"></i> velocidad (sólo dirección)</span>
+        <span><i style="background:#e8590c"></i> gravedad (sólo dirección, siempre hacia el centro)</span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Rapidez de disparo $v_0$`)} /></span> <output data-out="v0"></output></span>
+        <input type="range" min="1" max="13" step="0.01" value="6" data-in="v0" />
+      </label>
+
+      <div class="sim-toggles">
+        <label><input type="checkbox" checked data-ver="vec" /> Flechas</label>
+        <label><input type="checkbox" data-ver="lento" /> Cámara lenta</label>
+      </div>
+
+      <div class="sim-botones">
+        <button type="button" class="btn btn-prim" data-btn="lanzar">💥 Disparar de nuevo</button>
+        <button type="button" class="btn" data-btn="pausa">⏸ Pausa</button>
+        <button type="button" class="btn" data-btn="circular">Poner la rapidez circular</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+  <p class="calc-texto" data-live></p>
+</section>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, flecha, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-canon]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const inp = q<HTMLInputElement>('[data-in="v0"]');
+    const ver = (k: string) => q<HTMLInputElement>(`[data-ver="${k}"]`).checked;
+
+    // Constantes (las del curso)
+    const GM = 6.674e-11 * 5.972e24;
+    const R = 6.371e6;
+    const VC = Math.sqrt(GM / R); // rapidez circular rasante
+    const VE = Math.SQRT2 * VC; // rapidez de escape
+    const RVISTA = 4 * R; // radio de la vista, en metros
+    const ESCALA_T = 600; // segundos simulados por segundo real
+    const DT = 2; // paso de integración (s simulados)
+
+    type Estado = 'vuelo' | 'cayo' | 'escapo';
+    let x = 0, y = R, vx = 0, vy = 0, t = 0;
+    let estado: Estado = 'vuelo';
+    let estela: { x: number; y: number }[] = [];
+    let pausa = false;
+
+    const v0 = () => parseFloat(inp.value) * 1000;
+    let st: ReturnType<typeof lienzo> | null = null;
+    st = lienzo(canvas, (w) => Math.max(300, Math.min(440, w * 0.9)), () => dibujar());
+
+    function lanzar() {
+      x = 0; y = R; vx = v0(); vy = 0; t = 0; estado = 'vuelo'; estela = [{ x, y }];
+      dibujar();
+    }
+
+    function paso() {
+      // Velocidad-Verlet: estable para órbitas
+      const r1 = Math.hypot(x, y);
+      const ax = (-GM * x) / r1 ** 3, ay = (-GM * y) / r1 ** 3;
+      x += vx * DT + 0.5 * ax * DT * DT; y += vy * DT + 0.5 * ay * DT * DT;
+      const r2 = Math.hypot(x, y);
+      const bx = (-GM * x) / r2 ** 3, by = (-GM * y) / r2 ** 3;
+      vx += 0.5 * (ax + bx) * DT; vy += 0.5 * (ay + by) * DT;
+      t += DT;
+      if (r2 < R * 0.9999) { estado = 'cayo'; return; }
+      if (r2 > 12 * R) { estado = 'escapo'; }
+    }
+
+    function dibujar() {
+      if (!st || !st.w) return;
+      const { w, h, ctx } = st;
+      const col = colores(raiz);
+      ctx.clearRect(0, 0, w, h);
+      const s = Math.min(w, h) / 2 / RVISTA; // px por metro
+      const cx = w / 2, cy = h / 2;
+      const X = (m: number) => cx + m * s, Y = (m: number) => cy - m * s;
+
+      // Tierra
+      ctx.fillStyle = '#1c7ed6'; ctx.globalAlpha = 0.25;
+      ctx.beginPath(); ctx.arc(cx, cy, R * s, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = col.medio; ctx.lineWidth = 1.5; ctx.stroke();
+      texto(ctx, 'Tierra', cx, cy + 4, col.texto, { alinear: 'center', tam: 12, peso: 600 });
+
+      // Cañón (en la cima, sobre el eje y) apuntando a la derecha
+      ctx.fillStyle = col.texto;
+      ctx.fillRect(X(0) - 4, Y(R) - 7, 22, 6);
+      ctx.beginPath(); ctx.arc(X(0), Y(R) - 2, 5, 0, 2 * Math.PI); ctx.fill();
+
+      // Estela
+      ctx.strokeStyle = col.acento; ctx.lineWidth = 2; ctx.beginPath();
+      estela.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))));
+      ctx.stroke();
+
+      // Bala
+      const bx = X(x), by = Y(y);
+      if (estado !== 'escapo' || Math.hypot(x, y) < 12 * R) {
+        ctx.fillStyle = col.mal; ctx.beginPath(); ctx.arc(bx, by, 5, 0, 2 * Math.PI); ctx.fill();
+        if (ver('vec') && estado === 'vuelo') {
+          const vm = Math.hypot(vx, vy) || 1, r = Math.hypot(x, y) || 1;
+          flecha(ctx, bx, by, (vx / vm) * 34, (-vy / vm) * 34, col.v, 2.5);
+          flecha(ctx, bx, by, (-x / r) * 34, (y / r) * 34, col.a, 2.5);
+        }
+      }
+
+      const msj = estado === 'cayo' ? 'La bala toca el suelo: cae.'
+        : estado === 'escapo' ? 'La bala se fue: nunca regresa.'
+        : v0() >= VE ? 'Rapidez de escape o más: trayectoria abierta.'
+        : v0() >= VC * 0.999 ? 'Órbita: cae todo el tiempo, pero el suelo se curva igual.'
+        : 'Rapidez baja: la trayectoria choca con la Tierra.';
+      texto(ctx, msj, 10, h - 12, col.texto, { tam: 12, peso: 600 });
+    }
+
+    function calcular() {
+      const v = v0();
+      q<HTMLOutputElement>('[data-out="v0"]').textContent = `${(v / 1000).toFixed(2)} km/s`;
+      const n = (z: number) => numTex(z, 3);
+      const filas = [
+        `v_{\\text{circ}} = \\sqrt{\\dfrac{GM}{R_T}} = \\sqrt{\\dfrac{(6.674\\times10^{-11})(5.972\\times10^{24})}{6.371\\times10^{6}}} = ${n(VC / 1000)}\\un{km/s}`,
+        `v_{\\text{escape}} = \\sqrt{2}\\,v_{\\text{circ}} = ${n(VE / 1000)}\\un{km/s}\\quad(\\text{se deduce en la lección 1.6})`,
+        `\\text{Tu disparo: } v_0 = ${n(v / 1000)}\\un{km/s} \\;\\Rightarrow\\; \\dfrac{v_0}{v_{\\text{circ}}} = ${n(v / VC)}`,
+      ];
+      q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+    }
+
+    function vivo() {
+      const r = Math.hypot(x, y), vel = Math.hypot(vx, vy);
+      q('[data-live]').textContent = `Altura sobre el suelo: ${((r - R) / 1000).toFixed(0)} km · rapidez: ${(vel / 1000).toFixed(2)} km/s · tiempo: ${(t / 60).toFixed(1)} min`;
+    }
+
+    inp.addEventListener('input', () => { calcular(); lanzar(); });
+    q<HTMLInputElement>('[data-ver="vec"]').addEventListener('change', dibujar);
+    q<HTMLButtonElement>('[data-btn="lanzar"]').addEventListener('click', lanzar);
+    q<HTMLButtonElement>('[data-btn="circular"]').addEventListener('click', () => {
+      inp.value = (VC / 1000).toFixed(2); calcular(); lanzar();
+    });
+    q<HTMLButtonElement>('[data-btn="pausa"]').addEventListener('click', (e) => {
+      pausa = !pausa; (e.currentTarget as HTMLButtonElement).textContent = pausa ? '▶ Reanudar' : '⏸ Pausa';
+    });
+
+    let visible = true, ultimo = 0;
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
+    const bucle = (ts: number) => {
+      const dtReal = Math.min(0.05, (ts - (ultimo || ts)) / 1000);
+      ultimo = ts;
+      if (visible && !pausa && estado === 'vuelo') {
+        const pasos = Math.max(1, Math.round((dtReal * ESCALA_T * (ver('lento') ? 0.25 : 1)) / DT));
+        for (let i = 0; i < pasos && estado === 'vuelo'; i++) paso();
+        estela.push({ x, y });
+        if (estela.length > 3000) estela.shift();
+        dibujar(); vivo();
+      }
+      requestAnimationFrame(bucle);
+    };
+    calcular(); lanzar(); vivo();
+    requestAnimationFrame(bucle);
+  });
+</script>
