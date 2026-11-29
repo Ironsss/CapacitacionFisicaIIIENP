@@ -1,0 +1,359 @@
+---
+title: 2.8 Superconductores
+description: Resistencia cero por debajo de la temperatura crítica, efecto Meissner y levitación, qué pasaría con las pérdidas P = I²R, y qué aplicaciones son reales hoy.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimSuperconductor from '../../../components/SimSuperconductor.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Explicar qué es un superconductor y qué significa la temperatura crítica $T_c$.
+- Pasar temperaturas de grados Celsius a kelvin y decidir si un material es superconductor a una temperatura dada.
+- Explicar con tus palabras el efecto Meissner y por qué un imán puede levitar sobre un superconductor.
+- Calcular las pérdidas $P = I^2R$ de una línea de transmisión y decir qué pasaría si $R = 0$.
+- Distinguir las aplicaciones reales de los superconductores de lo que todavía es promesa.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Despejes (0.3), potencias y raíces (0.5), conversión de unidades y prefijos como kV y MW (0.2) y notación científica (0.1). Cada paso de las deducciones tiene su enlace 🧰.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (1 sesión de 50 min)">
+
+**Programa:** conversión de temperaturas a kelvin, efecto Joule, comportamiento de materiales a bajas temperaturas y aplicaciones tecnológicas de la electricidad.
+
+**Plan:** pregunta detonadora y predicción (8 min) → simulación guiada (12 min) → $P=I^2R$ y el enlace con la 2.1 (15 min) → aplicaciones y honestidad sobre costos (8 min) → ejercicios (7 min).
+
+**Preconcepciones frecuentes:**
+- "Superconductor es un conductor muy bueno, como el cobre pero mejor." No: por debajo de $T_c$ la resistencia es **exactamente cero**, no solamente pequeña. Es otro estado de la materia.
+- "Ya hay cables superconductores en las casas." No. Todos los superconductores conocidos necesitan enfriarse mucho, y la superconductividad a temperatura ambiente y presión normal **no se ha logrado de forma confirmada**.
+- "Cero resistencia significa que se puede mandar cualquier corriente." Falso: arriba de una corriente crítica (o de un campo magnético crítico) el material **deja de ser superconductor**.
+- "El imán levita porque el superconductor es muy ligero o porque 'anula la gravedad'." La gravedad sigue ahí; lo que hay es una fuerza magnética hacia arriba que la compensa.
+
+**Pregunta para diagnosticar:** "Si tuviéramos un cable con resistencia cero, ¿se calentaría al pasar corriente?" (No: $P=I^2R=0$.)
+
+**Simplificación del temario:** la levitación que muestra la simulación es la versión **ideal** del efecto Meissner. En los superconductores cerámicos reales el imán queda además «anclado» en su posición por defectos del material (anclaje de flujo), y por eso puede incluso colgar debajo del disco. Para este nivel basta la versión ideal.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+En la lección 2.1 viste que al transportar electricidad por una línea, parte de la energía se pierde como calor en los cables: el **efecto Joule**, $P = I^2R$. Por eso las líneas de alta tensión trabajan a decenas o cientos de kilovolts: con voltaje alto la corriente baja, y como la corriente está **al cuadrado**, la pérdida baja mucho.
+
+Pero hay otra salida, más radical: ¿y si el cable no tuviera resistencia? En 1911 el físico holandés Heike Kamerlingh Onnes enfrió mercurio con helio líquido y observó algo que nadie esperaba.
+
+<Predice
+  pregunta="Enfrías poco a poco un alambre de mercurio, midiendo su resistencia. Al llegar a unos 4 K (casi $-269$ °C), ¿qué esperas que pase con la resistencia?"
+  opciones="Disminuye poco a poco, pero nunca llega a cero. || Cae de golpe a cero justo en una temperatura determinada. || No cambia: la resistencia es una propiedad del material y no de la temperatura."
+  correcta={1}
+>
+
+Lo que observó Onnes fue una **caída abrupta a cero**. No fue un descenso suave: arriba de cierta temperatura el mercurio tiene resistencia normal, y por debajo de ella, **ninguna**. A esa temperatura se le llama **temperatura crítica**, $T_c$. Para el mercurio es de unos $4.2$ K.
+
+Un metal común como el cobre sí disminuye su resistencia al enfriarse, pero de forma gradual y quedándose con un valor pequeño (no cero). Lo del mercurio era un fenómeno nuevo.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimSuperconductor />
+
+**Retos de exploración** (uno a la vez):
+
+1. Con el **YBCO** a $T = 184$ K, presiona **Enfriar** y observa el punto sobre la gráfica. ¿En qué temperatura exacta cae $R$ a cero? ¿Qué le ocurre al imán en ese momento?
+2. Detén el enfriamiento justo **arriba** de $T_c$ y luego justo **abajo**. Compara la potencia $P = I^2R$ del panel de cálculo en los dos casos.
+3. Con el imán levitando presiona **Calentar**. ¿Qué pasa cuando $T$ pasa de nuevo por $T_c$?
+4. Cambia el material a **mercurio** y busca en la gráfica la línea punteada de $77$ K (nitrógeno líquido). ¿Es suficiente nitrógeno líquido para volver superconductor al mercurio? ¿Y al YBCO?
+5. Fíjate en las líneas de campo (naranja) alrededor del imán: en estado normal atraviesan el disco; en estado superconductor **no entran**. Esa es la idea de la sección 3.3.
+
+## 3. Las ideas clave
+
+### 3.1 Resistencia cero por debajo de $T_c$
+
+Un **superconductor** es un material que, al enfriarse por debajo de su **temperatura crítica** $T_c$, tiene resistencia eléctrica exactamente cero:
+
+$$
+R(T) = 0 \qquad \text{si } T < T_c
+$$
+
+Esta es una propiedad del **material**: cada uno tiene su propia $T_c$. Las temperaturas se dan en **kelvin** (K), la escala absoluta, donde $0$ K es la temperatura más baja posible. El paso entre escalas es:
+
+$$
+T\,[\text{K}] = T\,[^\circ\text{C}] + 273.15
+$$
+
+<PasoAPaso titulo="De °C a K: ¿a cuántos kelvin está el nitrógeno líquido?" meta="El nitrógeno líquido hierve a unos −196 °C. Queremos esa temperatura en kelvin.">
+<Paso expr="T\,[\text{K}] = T\,[^\circ\text{C}] + 273.15" inicio>
+Los grados Celsius y los kelvin tienen el **mismo tamaño** de grado; sólo cambia dónde está el cero. Por eso la conversión es una **suma**, no una multiplicación como en las conversiones de la 0.2.
+</Paso>
+<Paso op="T_C = -196" opTexto="sustituimos" expr="T = \cam{(-196)} + 273.15" herramienta="0.3">
+Escribimos el dato entre paréntesis, porque es negativo.
+</Paso>
+<Paso op="\text{sumar}" expr="\boxed{T \approx 77\un{K}}">
+$273.15 - 196 = 77.15$, que redondeamos a $77$ K. Este valor, $77$ K, es la referencia que se usa para los superconductores «de alta temperatura».
+</Paso>
+</PasoAPaso>
+
+Algunos valores que conviene conocer (son de libro de texto; las $T_c$ son aproximadas):
+
+| Material | $T_c$ (K) | Observación |
+| --- | --- | --- |
+| Mercurio | 4.2 | El primero en descubrirse (1911). Se enfría con helio líquido. |
+| Niobio | 9.2 | Metal puro con la $T_c$ más alta entre los elementos a presión normal. |
+| YBCO (cerámico de itrio, bario, cobre y oxígeno) | ≈ 92 | Descubierto en 1987. Es superconductor **por encima** de los 77 K del nitrógeno líquido. |
+
+A los materiales con $T_c$ por encima de $77$ K se les llama de **alta temperatura**. Ojo con el nombre: «alta» aquí es muy fría para nosotros, $92$ K son unos $-181$ °C. Lo que hace especial al nitrógeno líquido es que es barato (el helio líquido es mucho más caro y escaso) y mucho más fácil de manejar.
+
+<Aside type="caution" title="No es para siempre: hay límites">
+Un superconductor deja de serlo si se rebasa su **corriente crítica** o su **campo magnético crítico**, aunque la temperatura sea la correcta. No se puede mandar «toda la corriente que se quiera». Este es uno de los retos de ingeniería de cualquier aplicación.
+</Aside>
+
+### 3.2 Si $R = 0$, entonces $P = 0$
+
+La potencia que se disipa como calor en un conductor se deduce de dos relaciones que ya conoces: la potencia eléctrica $P = VI$ y la ley de Ohm $V = IR$.
+
+<PasoAPaso titulo="Deducción: de P = VI a P = I²R" meta="Queremos la potencia disipada como calor en función de la corriente y de la resistencia.">
+<Paso expr="P = V\,I" inicio>
+La potencia eléctrica es el voltaje (energía por cada coulomb) multiplicado por la corriente (coulombs por segundo).
+</Paso>
+<Paso op="V = IR" opTexto="ley de Ohm, sustituimos" expr="P = (\cam{IR})\,I">
+Donde dice $V$ escribimos $IR$. El $V$ aquí es la caída de voltaje **a lo largo del propio cable**.
+</Paso>
+<Paso op="I\cdot I = I^2" expr="\boxed{P = I^2R}" herramienta="0.5">
+Multiplicar $I$ por sí misma es elevarla al cuadrado. Por eso **duplicar la corriente cuadruplica la pérdida**.
+</Paso>
+<Paso op="R = 0" opTexto="superconductor" expr="P = I^2\,(\cam{0}) = \boxed{0}">
+Si $R = 0$, **cualquier** corriente da $P = 0$. El cable no se calienta y no pierde energía en forma de calor.
+</Paso>
+</PasoAPaso>
+
+Eso es cierto para la **corriente continua** que circula por el material superconductor. (En corriente alterna, como la de la red de 127 V / 60 Hz, hay unas pérdidas pequeñas pero no cero; las cuentas de este curso las ignoran.)
+
+### 3.3 El efecto Meissner y la levitación
+
+La resistencia cero no es la única propiedad del estado superconductor. En 1933, Walther Meissner y Robert Ochsenfeld encontraron otra: **un superconductor expulsa el campo magnético de su interior**.
+
+$$
+B = 0 \quad \text{dentro del superconductor (si } T < T_c \text{ y el campo no es demasiado grande)}
+$$
+
+Esto es más fuerte que decir «es un conductor perfecto». Un conductor perfecto simplemente **conservaría** el campo que ya tenía adentro; el superconductor lo **saca**. Por eso se dice que es un **diamagnético perfecto**.
+
+¿Cómo lo logra? Al acercarle un imán, en la superficie del superconductor se inducen corrientes que no se frenan por la resistencia (porque $R=0$) y que producen un campo magnético que **cancela** el del imán dentro del material. Es la **ley de Lenz** llevada al extremo: la respuesta del material se opone al cambio y nunca se apaga.
+
+Esas mismas corrientes hacen que el superconductor **repela** al imán. Si la repulsión iguala al peso del imán, **el imán flota**:
+
+$$
+F_{\text{magnética}} = m\,g
+$$
+
+Es la levitación que viste en la simulación. Puedes verla en la vida real con un disco de YBCO, un imán pequeño y nitrógeno líquido, en cualquier museo de ciencias.
+
+<Aside type="note" title="Lo que simplifica la simulación">
+La simulación muestra la versión ideal (Meissner puro), donde el imán se estabiliza por repulsión. En los superconductores cerámicos reales el campo no se expulsa del todo, sino que queda **anclado** en defectos del material, y eso es lo que permite que el imán se quede en una posición sin irse hacia los lados, e incluso colgar debajo. La idea de fondo es la misma: el superconductor y el imán interactúan magnéticamente sin contacto.
+</Aside>
+
+### 3.4 ¿Y la transmisión de energía de la lección 2.1?
+
+En la [lección 2.1](../2-1-plantas-transmision/) viste que se **eleva el voltaje** para bajar la corriente y así reducir $I^2R$. Un cable superconductor atacaría el problema por el otro lado: $R = 0$.
+
+Las ventajas serían claras: sin pérdidas por calor en el cable y la posibilidad de transportar mucha corriente en un cable delgado. Pero hay costos que no se pueden ocultar:
+
+- El cable hay que **mantenerlo frío todo el tiempo** (con nitrógeno líquido, en los de alta temperatura). Enfriar consume energía y requiere equipo.
+- Los materiales (cintas cerámicas) son **caros** comparados con el cobre o el aluminio de una línea normal.
+- No cualquier tramo se justifica: existen **proyectos piloto**, sobre todo en ciudades donde meter más cables es muy difícil, pero no han reemplazado a las líneas de alta tensión convencionales.
+
+Entonces, la respuesta honesta es: los superconductores **podrían** reducir las pérdidas de transmisión a casi cero **en el cable**, pero hoy el costo del enfriamiento y del material hace que sólo se usen en casos muy particulares.
+
+### 3.5 Aplicaciones reales (y sus límites)
+
+| Aplicación | Qué hace el superconductor | Estado real |
+| --- | --- | --- |
+| **Resonancia magnética (IRM)** de los hospitales | Las bobinas de alambre superconductor (de aleaciones de niobio, se enfrían con helio líquido a unos 4 K) producen campos intensos y estables, de $1.5$ a $3$ T en los equipos clínicos comunes. | **Es la aplicación más extendida.** Hay equipos de este tipo en hospitales de todo el mundo, incluido México. |
+| **Aceleradores de partículas** (como el LHC del CERN) | Imanes superconductores que curvan los haces de partículas. | En uso. Operan a unos $2$ K. |
+| **Trenes de levitación magnética** | Imanes superconductores a bordo del tren. | El sistema japonés SCMaglev alcanzó un récord de **603 km/h** en pruebas (2015). **Todavía no es un transporte cotidiano**, y es muy costoso. |
+| **Cables de potencia** | Transmisión sin pérdidas en el cable. | Sólo proyectos piloto (sección 3.4). |
+
+<Aside type="caution" title="Para no exagerar">
+- **No** existe un superconductor confirmado a **temperatura ambiente y presión normal**. Han aparecido anuncios que no se han podido reproducir. Mientras no se logre, siempre hay que enfriar.
+- El tren de levitación de Shanghái, por ejemplo, **no** usa superconductores sino electroimanes convencionales; sólo algunos sistemas (como el japonés) los usan.
+- El helio líquido es caro y escaso, y por eso cada hospital con un equipo de IRM depende de que ese enfriamiento funcione.
+</Aside>
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Superconductividad" expr="R = 0 \quad (T < T_c)">Con T en kelvin; cada material tiene su $T_c$</Formula>
+<Formula titulo="Celsius a kelvin" expr="T_K = T_C + 273.15">Es una suma, no una multiplicación</Formula>
+<Formula titulo="Potencia disipada" expr="P = I^2 R">W; con R = 0 es cero</Formula>
+<Formula titulo="Corriente de una línea" expr="I = \dfrac{P}{V}">Ver 2.1; a más voltaje, menos corriente</Formula>
+<Formula titulo="Levitación (equilibrio)" expr="F_{\text{mag}} = m\,g">La fuerza magnética compensa el peso</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="230 kV a V (voltaje de una línea de transmisión)"
+  inicio="230|kV"
+  factores="1000|V|1|kV"
+  porques="Un kilovolt son 1000 volts. Ponemos «kV» abajo para que se tache con el de arriba."
+  calculo="230\times 1000\un{V}"
+  resultado="230\,000\un{V}"
+/>
+
+<Conversor
+  titulo="100 MW a W (potencia que transporta la línea)"
+  inicio="100|MW"
+  factores="1000000|W|1|MW"
+  porques="Un megawatt son un millón de watts ($10^6$ W). El «MW» queda abajo para tacharse."
+  calculo="100\times 10^{6}\un{W}"
+  resultado="1\times 10^{8}\un{W}"
+/>
+
+<Aside type="tip" title="Temperaturas: ¡aquí no hay factor!">
+La conversión °C ↔ K es una **suma** de $273.15$, no un factor que se tacha. Por eso no se usa un `Conversor`: lo que cambia es el origen de la escala, no el tamaño del grado.
+</Aside>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: ¿Cuánto se pierde en una línea convencional?
+
+Una línea transporta $P = 100$ MW a $V = 230$ kV. Supón (valor ilustrativo, para tener un número con el cual trabajar) que la resistencia total de sus cables es $R = 10\ \Omega$. ¿Cuánta potencia se pierde como calor?
+
+<PasoAPaso titulo="Pérdidas por efecto Joule en la línea">
+<Paso expr="I = \dfrac{P}{V}" inicio>
+Primero necesitamos la corriente. De $P = VI$ despejamos $I$ dividiendo ambos lados entre $V$.
+</Paso>
+<Paso op="\text{a unidades SI}" expr="I = \dfrac{\cam{1\times 10^{8}}\un{W}}{\cam{2.3\times 10^{5}}\un{V}}" herramienta="0.2">
+Convertimos como en la sección 4: $100$ MW $= 10^8$ W y $230$ kV $= 2.3\times 10^5$ V.
+</Paso>
+<Paso op="\div" opTexto="mantisas y potencias por separado" expr="I \approx \cam{435}\un{A}" herramienta="0.1">
+$\dfrac{1}{2.3} = 0.435$ y $10^{8-5} = 10^3$, así que $I \approx 0.435\times 10^3 = 435$ A.
+</Paso>
+<Paso op="P_{\text{perd}} = I^2 R" opTexto="sustituimos" expr="P_{\text{perd}} = (435\un{A})^2\,(10\un{\Omega}) = (1.89\times 10^{5})(10)\un{W}" herramienta="0.5">
+Elevamos al cuadrado el número **y** la unidad: $435^2 \approx 1.89\times 10^5$. (Con la corriente sin redondear, $434.78$ A, sale $1.890\times 10^5$ A².)
+</Paso>
+<Paso op="\times 10" expr="\boxed{P_{\text{perd}} \approx 1.89\times 10^{6}\un{W} \approx 1.9\un{MW}}">
+Unos $1.9$ MW de los $100$ MW, es decir, alrededor de **1.9 %**. Pasando a energía: en un día ($24$ h) son unos $45$ MWh, o sea unos $45\,000$ kWh convertidos en calor.
+</Paso>
+<Paso op="R = 0" opTexto="si el cable fuera superconductor" expr="P_{\text{perd}} = I^2(0) = 0">
+En el cable, la pérdida sería cero. **Pero** hay que sumar la energía que consume el sistema de enfriamiento, que sí es distinta de cero. Por eso la ganancia neta es menor a la que sugiere el «cero».
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: ¿Qué refrigerante necesita cada material?
+
+El nitrógeno líquido está a $77$ K. ¿Sirve para volver superconductores al mercurio ($T_c = 4.2$ K) y al YBCO ($T_c \approx 92$ K)?
+
+<PasoAPaso titulo="Comparar la temperatura con T_c">
+<Paso expr="\text{Condición: } T < T_c" inicio>
+Un material es superconductor sólo si su temperatura está **por debajo** de su $T_c$. Hay que comparar en la misma escala (kelvin).
+</Paso>
+<Paso op="77 \text{ contra } 92" opTexto="YBCO" expr="77\un{K} < 92\un{K} \;\Rightarrow\; \cam{\text{sí es superconductor}}">
+Hay un margen de $92 - 77 = 15$ K. Por eso un trozo de YBCO sumergido en nitrógeno líquido levita un imán.
+</Paso>
+<Paso op="77 \text{ contra } 4.2" opTexto="mercurio" expr="77\un{K} > 4.2\un{K} \;\Rightarrow\; \cam{\text{sigue en estado normal}}">
+Al mercurio le faltarían $77 - 4.2 = 72.8$ K más de enfriamiento. Para eso se necesita helio líquido (unos $4.2$ K), mucho más caro.
+</Paso>
+<Paso op="K \to {}^\circ\text{C}" opTexto="para tener una idea" expr="T_C = 92 - 273.15 \approx \cam{-181}\,^\circ\text{C}" herramienta="0.3">
+Despejamos de $T_K = T_C + 273.15$ restando $273.15$ de ambos lados. Aun los superconductores «de alta temperatura» son, para nosotros, extremadamente fríos.
+</Paso>
+</PasoAPaso>
+
+## 6. Errores típicos
+
+<Aside type="danger" title="Los que más se repiten">
+
+1. **Usar grados Celsius en lugar de kelvin** al comparar con $T_c$. Siempre convierte primero.
+2. **Pensar que la resistencia baja poco a poco hasta cero.** En un superconductor la caída es **abrupta** en $T_c$.
+3. **Decir que un superconductor sólo es «muy buen conductor».** Por debajo de $T_c$ la resistencia es exactamente cero y además se expulsa el campo magnético (Meissner).
+4. **Olvidar el costo del enfriamiento** al hablar de ahorro de energía en transmisión.
+5. **Escribir $P = IR$.** Esa es una confusión con $V=IR$. La pérdida es $I^2R$ (la $I$ va al cuadrado).
+6. **Creer que ya existen superconductores a temperatura ambiente.** No hay uno confirmado.
+7. **Dejar la potencia en watts cuando son megawatts** (o al revés). Revisa los prefijos (0.2).
+
+</Aside>
+
+## 7. Practica
+
+<Ejercicio
+  titulo="¿A cuántos kelvin está?"
+  nivel="básico"
+  vars="C=-200:-150:5"
+  enunciado="Un disco de YBCO se enfría con nitrógeno hasta alcanzar [[C]] °C. ¿Cuál es su temperatura en kelvin?"
+  respuesta="C+273.15"
+  unidad="\text{K}"
+  pistas="La relación es $T_K = T_C + 273.15$. || Sustituye la temperatura **con su signo negativo** y suma."
+  solucion="$T_K = T_C + 273.15 = ([[C]]) + 273.15$. || $T_K \approx [[= C+273.15]]\un{K}$. Como es menor que $92$ K, el YBCO está en estado superconductor."
+  errores="C-273.15 :: Restaste $273.15$. Para pasar de °C a K se suma. || -C+273.15 :: Cambiaste el signo de la temperatura. Hay que sumar $273.15$ al valor tal cual (negativo). || C :: Falta convertir: la temperatura en °C no es la temperatura en K."
+/>
+
+<Ejercicio
+  titulo="Calor en un cable normal"
+  nivel="básico"
+  vars="I=50:500:50; R=0.5:5:0.5"
+  enunciado="Por un cable normal (no superconductor) de resistencia [[R]] Ω circula una corriente de [[I]] A. ¿Cuánta potencia se disipa como calor? ¿Y si el cable fuera superconductor?"
+  respuesta="I**2*R"
+  unidad="\text{W}"
+  pistas="Usa $P = I^2 R$. || Eleva al cuadrado **sólo la corriente** y luego multiplica por $R$. Para el caso superconductor, ¿cuánto vale $R$?"
+  solucion="$P = I^2 R = ([[I]])^2\,([[R]])$. || $I^2 = [[= I**2|0]]$, así que $P \approx [[= I**2*R]]\un{W}$. || Si el cable fuera superconductor, $R=0$ y entonces $P = 0$ (sin contar el enfriamiento)."
+  errores="I*R :: Eso es el voltaje (ley de Ohm). La potencia disipada es $I^2R$. || I*R**2 :: Elevaste al cuadrado la resistencia en vez de la corriente. || (I*R)**2 :: Elevaste el producto completo; sólo la corriente va al cuadrado."
+/>
+
+<Ejercicio
+  titulo="Pérdidas en una línea de alta tensión"
+  nivel="intermedio"
+  vars="P=40:200:20; V=115:345:115; R=2:20:2"
+  enunciado="Una línea transporta [[P]] MW a [[V]] kV, y la resistencia total de sus cables es de [[R]] Ω. ¿Cuántos kW se pierden como calor?"
+  respuesta="(P*1000/V)**2*R/1000"
+  unidad="\text{kW}"
+  pistas="Primero la corriente: $I = \dfrac{P}{V}$, con $P$ en watts y $V$ en volts. || En unidades convenientes, $P$ en MW y $V$ en kV dan $I = \dfrac{P\times 10^6}{V\times 10^3} = \dfrac{1000\,P}{V}$ en amperes. || Luego $P_{\text{perd}} = I^2 R$ en watts. Divide entre 1000 para pasar a kW."
+  solucion="$I = \dfrac{[[P]]\times 10^{6}}{[[V]]\times 10^{3}} = [[= P*1000/V]]\un{A}$. || $P_{\text{perd}} = I^2 R = ([[= P*1000/V]])^2\,([[R]]) \approx [[= (P*1000/V)**2*R]]\un{W}$. || En kilowatts: $P_{\text{perd}} \approx [[= (P*1000/V)**2*R/1000]]\un{kW}$."
+  errores="(P*1000/V)*R/1000 :: No elevaste la corriente al cuadrado. || (P*1000/V)**2*R :: Ese resultado está en watts; el problema pide kW. || (P/V)**2*R :: No convertiste MW y kV; revisa los prefijos."
+/>
+
+<Ejercicio
+  titulo="¿Por qué se sube el voltaje?"
+  nivel="reto"
+  vars="P=40:200:20; V=115:345:115; R=2:20:2"
+  enunciado="La línea del ejercicio anterior ([[P]] MW, [[R]] Ω) se rediseña para operar al **doble** de voltaje, [[= 2*V | 0]] kV, con la misma potencia. ¿Cuántos kW se pierden ahora?"
+  respuesta="(P*1000/(2*V))**2*R/1000"
+  unidad="\text{kW}"
+  pistas="Si el voltaje se duplica y la potencia es la misma, la corriente $I = P/V$ se reduce a la **mitad**. || Si $I$ se reduce a la mitad, $I^2$ se reduce a la... ¿cuarta parte? Calcula con el nuevo $V$."
+  solucion="Nuevo voltaje: $2V = [[= 2*V | 0]]$ kV. || $I = \dfrac{1000\,P}{2V} = [[= P*1000/(2*V)]]\un{A}$ (la mitad de la anterior). || $P_{\text{perd}} = I^2 R \approx [[= (P*1000/(2*V))**2*R/1000]]\un{kW}$, que es **la cuarta parte** de la pérdida original. Por eso se usa alta tensión; un superconductor llevaría esta idea al extremo, con $R=0$."
+  errores="(P*1000/V)**2*R/1000 :: Usaste el voltaje original. || (P*1000/(2*V))**2*R/1000*2 :: Multiplicaste por 2 al final sin razón; una corriente a la mitad da una pérdida a la cuarta parte."
+/>
+
+## 8. ¿Ya lo dominas?
+
+- [ ] Explicar qué es la temperatura crítica y por qué la gráfica de $R$ contra $T$ cae de golpe.
+- [ ] Convertir °C ↔ K y decidir si un material es superconductor a una temperatura dada.
+- [ ] Deducir $P = I^2R$ a partir de $P = VI$ y $V = IR$, y decir qué pasa cuando $R = 0$.
+- [ ] Explicar el efecto Meissner (el campo es expulsado) y la levitación con tus palabras.
+- [ ] Decir por qué los superconductores aún **no** reemplazan a las líneas de transmisión comunes.
+- [ ] Nombrar una aplicación real (IRM) y una que todavía no es de uso cotidiano.
+
+**Siguiente:** en la **2.9 (Sustentabilidad)** cerramos el curso: cuánta energía consumes en casa, cuánto cuesta y qué significa realmente una energía «limpia».
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Demostración (si hay material y supervisión de un adulto):** levitación de un imán sobre un disco de YBCO enfriado con nitrógeno líquido. Material: disco de YBCO (venta educativa), imán de neodimio pequeño, pinzas **de plástico**, recipiente de unicel y nitrógeno líquido.
+
+1. El asesor (no los alumnos) vierte el nitrógeno en el recipiente; la ebullición se calma al enfriarse el disco.
+2. Con las pinzas, se acerca el imán al disco: se observa que levita. Se le da un empujón suave: se mueve sin tocar el disco.
+3. Se saca el disco y se observa cómo, al calentarse por encima de $T_c$, el imán cae.
+
+**Seguridad:** el nitrógeno líquido está a $-196$ °C; se usan lentes y guantes, nunca se toca con la piel ni se cierra en un recipiente hermético. Sin material, usa un video corto de la demostración.
+
+**Preguntas de cierre:** ¿Por qué el imán cae cuando el disco se calienta? ¿Es el nitrógeno líquido suficiente para el mercurio? ¿Por qué sigue sin haber cables superconductores en tu calle?
+
+**Para quien va adelantado:** que investigue cómo funciona un equipo de IRM y por qué el imán superconductor se deja encendido todo el tiempo. (Pista: con $R=0$ la corriente sigue circulando sin fuente.)
+
+</NotaAsesor>

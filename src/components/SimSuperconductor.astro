@@ -1,0 +1,225 @@
+---
+/** Demo visual: curva R contra T con caída abrupta en Tc, y un imán que levita al enfriar (efecto Meissner, versión ideal). */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-sc>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Enfría un material y mira qué le pasa a R y al imán</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <div class="sc-cv"><canvas data-cv="grafica" aria-label="Gráfica de la resistencia contra la temperatura, con caída a cero en la temperatura crítica"></canvas></div>
+      <div class="sc-cv sc-cv2"><canvas data-cv="iman" aria-label="Un imán sobre un disco: levita cuando el disco es superconductor y reposa sobre él cuando no lo es"></canvas></div>
+      <div class="sim-leyenda">
+        <span><i style="background:#1c7ed6"></i> <Fragment set:html={M(String.raw`$R(T)$ del material`)} /></span>
+        <span><i style="background:#e8590c"></i> <Fragment set:html={M(String.raw`temperatura crítica $T_c$`)} /></span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <label class="sim-slider">
+        <span><span>Material</span></span>
+        <select data-mat>
+          <option value="hg">Mercurio (T_c = 4.2 K)</option>
+          <option value="nb">Niobio (T_c = 9.2 K)</option>
+          <option value="ybco" selected>Cerámico YBCO (T_c ≈ 92 K)</option>
+        </select>
+      </label>
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Temperatura $T$`)} /></span> <output data-out="T"></output></span>
+        <input type="range" min="0" max="276" step="any" value="184" data-in="T" />
+      </label>
+      <div class="sim-botones">
+        <button type="button" class="btn btn-prim" data-btn="enfriar">❄ Enfriar</button>
+        <button type="button" class="btn" data-btn="calentar">🔥 Calentar</button>
+        <button type="button" class="btn" data-btn="parar">⏸ Parar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<style>
+  .sc-cv { min-width: 0; }
+  .sc-cv2 { margin-top: 0.6rem; }
+  [data-sim-sc] select {
+    width: 100%;
+    padding: 0.35rem 0.5rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font: inherit;
+  }
+</style>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto, ejes } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-sc]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const cvG = q<HTMLCanvasElement>('[data-cv="grafica"]');
+    const cvI = q<HTMLCanvasElement>('[data-cv="iman"]');
+    const selMat = q<HTMLSelectElement>('[data-mat]');
+    const slT = q<HTMLInputElement>('[data-in="T"]');
+
+    const MATERIALES: Record<string, { nombre: string; Tc: number }> = {
+      hg: { nombre: 'Mercurio', Tc: 4.2 },
+      nb: { nombre: 'Niobio', Tc: 9.2 },
+      ybco: { nombre: 'YBCO', Tc: 92 },
+    };
+    const RC = 0.5; // resistencia (didáctica) del cable de prueba justo en T_c, en ohm
+    const I = 100; // corriente de prueba, en A
+    const mat = () => MATERIALES[selMat.value];
+    // Resistencia en estado normal: crece con T (esquemática, no es un dato medido).
+    const Rn = (T: number, Tc: number) => RC * (0.3 + 0.7 * (T / Tc));
+    const Rde = (T: number, Tc: number) => (T < Tc ? 0 : Rn(T, Tc));
+
+    let T = 0;
+    let dir = 0; // -1 enfría, +1 calienta, 0 quieto
+    let yI = 0; // altura del imán (0 = apoyado, 1 = levitando)
+    let vI = 0;
+    let visible = true;
+    let ultimo = 0;
+    let estG: ReturnType<typeof lienzo> | null = null;
+    let estI: ReturnType<typeof lienzo> | null = null;
+
+    function aplicarMaterial() {
+      const { Tc } = mat();
+      slT.max = String(3 * Tc);
+      T = 2 * Tc;
+      slT.value = String(T);
+      dir = 0;
+      yI = 0; vI = 0;
+      calcular();
+      dibujarG(); dibujarI();
+    }
+
+    function dibujarG() {
+      if (!estG) return;
+      const { ctx, w, h } = estG;
+      const col = colores(raiz);
+      const { Tc } = mat();
+      ctx.clearRect(0, 0, w, h);
+      const f = ejes(ctx, w, h, { x0: 0, x1: 3 * Tc, y0: 0, y1: 1.4 }, col, { x: 'T (K)', y: 'R (Ω)' }, { x: 3, y: 4 });
+      // Curva: cero hasta T_c, salto abrupto, y luego crece con T.
+      ctx.strokeStyle = '#1c7ed6'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(f.X(0), f.Y(0));
+      ctx.lineTo(f.X(Tc), f.Y(0));
+      ctx.lineTo(f.X(Tc), f.Y(Rn(Tc, Tc)));
+      ctx.lineTo(f.X(3 * Tc), f.Y(Rn(3 * Tc, Tc)));
+      ctx.stroke();
+      // T_c
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = col.a; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(f.X(Tc), f.Y(0)); ctx.lineTo(f.X(Tc), f.Y(1.4)); ctx.stroke();
+      ctx.setLineDash([]);
+      texto(ctx, 'T_c = ' + Tc + ' K', f.X(Tc) + 6, f.Y(1.3), col.a, { tam: 12, peso: 700 });
+      // Nitrógeno líquido (sólo si cabe en la gráfica)
+      if (77 < 3 * Tc) {
+        ctx.setLineDash([2, 4]); ctx.strokeStyle = col.medio; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(f.X(77), f.Y(0)); ctx.lineTo(f.X(77), f.Y(1.4)); ctx.stroke();
+        ctx.setLineDash([]);
+        texto(ctx, 'N₂ líquido: 77 K', f.X(77) + 5, f.Y(0.3), col.medio, { tam: 11 });
+      }
+      // Punto actual
+      const R = Rde(T, Tc);
+      ctx.fillStyle = T < Tc ? col.ok : col.mal;
+      ctx.beginPath(); ctx.arc(f.X(T), f.Y(R), 7, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1; ctx.stroke();
+    }
+
+    function dibujarI() {
+      if (!estI) return;
+      const { ctx, w, h } = estI;
+      const col = colores(raiz);
+      const { Tc } = mat();
+      const sc = T < Tc;
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2;
+      const discoY = h - 44, discoW = Math.min(w - 24, 190), discoH = 22;
+      const mw = 72, mh = 30;
+      const mY = discoY - 4 - yI * 80 - mh; // borde superior del imán
+
+      // Disco
+      ctx.fillStyle = sc ? '#1c7ed6' : col.medio;
+      ctx.fillRect(cx - discoW / 2, discoY, discoW, discoH);
+      texto(ctx, sc ? 'Superconductor' : 'Estado normal', cx, discoY + 16, sc ? '#fff' : col.texto, { tam: 12, peso: 700, alinear: 'center' });
+
+      // Líneas de campo: en estado normal atraviesan el disco; en superconductor son expulsadas.
+      ctx.save();
+      if (sc) { ctx.beginPath(); ctx.rect(0, 0, w, discoY); ctx.clip(); }
+      ctx.strokeStyle = col.a; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.65;
+      for (let k = 1; k <= 3; k++) {
+        ctx.beginPath();
+        ctx.ellipse(cx, mY + mh / 2, mw / 2 + k * 22, mh / 2 + k * 16, 0, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Imán (rojo = N, azul = S)
+      ctx.fillStyle = '#e03131'; ctx.fillRect(cx - mw / 2, mY, mw / 2, mh);
+      ctx.fillStyle = '#1c7ed6'; ctx.fillRect(cx, mY, mw / 2, mh);
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1; ctx.strokeRect(cx - mw / 2, mY, mw, mh);
+      texto(ctx, 'N', cx - mw / 4, mY + 20, '#fff', { tam: 14, peso: 700, alinear: 'center' });
+      texto(ctx, 'S', cx + mw / 4, mY + 20, '#fff', { tam: 14, peso: 700, alinear: 'center' });
+
+      texto(ctx, sc ? 'B = 0 dentro: el campo es expulsado' : 'El campo atraviesa el material', 10, 18, col.texto, { tam: 12, peso: 600 });
+    }
+
+    function calcular() {
+      const { Tc, nombre } = mat();
+      const R = Rde(T, Tc);
+      q<HTMLOutputElement>('[data-out="T"]').textContent = `${T.toFixed(T < 10 ? 2 : 1)} K`;
+      const sc = T < Tc;
+      const filas: string[] = [
+        `T = ${numTex(T, 3)}\\un{K} \\;\\Rightarrow\\; ${sc ? `T < T_c = ${Tc}\\un{K}` : `T \\ge T_c = ${Tc}\\un{K}`}`,
+        `R = ${R === 0 ? '0' : numTex(R, 3)}\\un{\\Omega}`,
+        `P = I^2 R = (${I}\\un{A})^2\\,(${R === 0 ? '0' : numTex(R, 3)}\\un{\\Omega}) = ${R === 0 ? '0' : numTex(I * I * R, 3)}\\un{W}`,
+      ];
+      q('[data-calc]').innerHTML =
+        filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('') +
+        `<div class="calc-texto">${nombre}: ${sc ? 'estado superconductor, el imán levita (versión ideal).' : 'estado normal, el imán reposa sobre el disco.'} ` +
+        `${77 >= Tc && selMat.value !== 'ybco' ? 'A 77 K (nitrógeno líquido) este material seguiría en estado normal. ' : ''}` +
+        `Valores de R didácticos para un cable de prueba, no medidos.</div>`;
+    }
+
+    slT.addEventListener('input', () => { T = parseFloat(slT.value); dir = 0; calcular(); dibujarG(); dibujarI(); });
+    selMat.addEventListener('change', aplicarMaterial);
+    q<HTMLButtonElement>('[data-btn="enfriar"]').addEventListener('click', () => { dir = -1; });
+    q<HTMLButtonElement>('[data-btn="calentar"]').addEventListener('click', () => { dir = 1; });
+    q<HTMLButtonElement>('[data-btn="parar"]').addEventListener('click', () => { dir = 0; });
+
+    estG = lienzo(cvG, (w) => Math.max(220, Math.min(300, w * 0.55)), dibujarG);
+    estI = lienzo(cvI, () => 190, dibujarI);
+
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(raiz);
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - (ultimo || t)) / 1000);
+      ultimo = t;
+      if (visible) {
+        const { Tc } = mat();
+        if (dir !== 0) {
+          T = Math.min(3 * Tc, Math.max(0, T + dir * 0.35 * Tc * dt * 3));
+          if (T === 0 || T === 3 * Tc) dir = 0;
+          slT.value = String(T);
+          calcular();
+        }
+        // Imán: resorte amortiguado hacia y = 1 si hay Meissner; si no, cae por gravedad.
+        const sc = T < Tc;
+        const a = sc ? 60 * (1 - yI) - 8 * vI : -20;
+        vI += a * dt; yI += vI * dt;
+        if (yI <= 0) { yI = 0; vI = Math.max(0, vI); }
+        dibujarG(); dibujarI();
+      }
+      requestAnimationFrame(bucle);
+    };
+    aplicarMaterial();
+    requestAnimationFrame(bucle);
+  });
+</script>
