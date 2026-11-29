@@ -1,0 +1,138 @@
+---
+/** Panel solar: potencia = irradiancia efectiva × área × eficiencia; la irradiancia efectiva depende del ángulo de incidencia. */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-solar>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Un panel solar y el ángulo del Sol</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas aria-label="Vista lateral de un panel solar inclinado y rayos del Sol; se muestra el ángulo entre los rayos y la normal del panel"></canvas>
+      <div class="sim-leyenda">
+        <span><i style="background:#e8590c"></i> rayos del Sol</span>
+        <span><i style="background:var(--sl-color-accent)"></i> normal al panel</span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Irradiancia $G$ (rayos de frente)`)} /></span> <output data-out="G"></output></span>
+        <input type="range" min="100" max="1100" step="50" value="1000" data-in="G" />
+      </label>
+      <label class="sim-slider">
+        <span><span>Altura del Sol sobre el horizonte</span> <output data-out="h"></output></span>
+        <input type="range" min="5" max="90" step="1" value="60" data-in="h" />
+      </label>
+      <label class="sim-slider">
+        <span><span>Inclinación del panel (0° = horizontal)</span> <output data-out="b"></output></span>
+        <input type="range" min="0" max="90" step="1" value="0" data-in="b" />
+      </label>
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Eficiencia del panel $\eta$`)} /></span> <output data-out="eta"></output></span>
+        <input type="range" min="0.1" max="0.25" step="0.01" value="0.2" data-in="eta" />
+      </label>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+  <p class="solar-nota">
+    <Fragment set:html={M(String.raw`Modelo simplificado: panel de $1.7$ m² (tamaño típico), sólo rayos directos, el Sol en el plano de la figura y sin pérdidas por temperatura, sombras ni nubes. $G = 1000$ W/m² es un valor típico de referencia al mediodía despejado, no una constante.`)} />
+  </p>
+</section>
+
+<script>
+  import { tex } from '../lib/tex';
+  import { lienzo, colores, flecha, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-solar]').forEach((raiz) => {
+    const canvas = raiz.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const inp = (k: string) => raiz.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!;
+    const out = (k: string) => raiz.querySelector<HTMLOutputElement>(`[data-out="${k}"]`)!;
+    const AREA = 1.7;
+    let st: ReturnType<typeof lienzo> | null = null;
+
+    const valores = () => {
+      const G = parseFloat(inp('G').value), h = parseFloat(inp('h').value);
+      const b = parseFloat(inp('b').value), eta = parseFloat(inp('eta').value);
+      // normal del panel n = (-sin b, -cos b); hacia el Sol u = (-cos h, -sin h); cos θ = n·u = sin(h + b)
+      const cosT = Math.sin(((h + b) * Math.PI) / 180);
+      const cosEf = Math.max(0, cosT);
+      const theta = (Math.acos(Math.max(-1, Math.min(1, cosT))) * 180) / Math.PI;
+      const Gef = G * cosEf;
+      return { G, h, b, eta, cosEf, theta, Gef, P: Gef * AREA * eta };
+    };
+
+    const dibujar = () => {
+      if (!st) return;
+      const { ctx, w, h: H } = st;
+      const col = colores(raiz);
+      const { h, b, cosEf, theta, G } = valores();
+      ctx.clearRect(0, 0, w, H);
+      const sueloY = H - 16;
+      ctx.strokeStyle = col.medio; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, sueloY); ctx.lineTo(w, sueloY); ctx.stroke();
+
+      const cx = w * 0.62, cy = sueloY - 40;
+      const Lp = Math.min(w * 0.22, 90); // semilongitud del panel
+      const hr = (h * Math.PI) / 180, br = (b * Math.PI) / 180;
+      const tx = Math.cos(br), ty = -Math.sin(br); // a lo largo del panel
+      const nx = -Math.sin(br), ny = -Math.cos(br); // normal
+      const ux = -Math.cos(hr), uy = -Math.sin(hr); // hacia el Sol
+
+      // rayos: su densidad y grosor dependen de G
+      const nRayos = 7;
+      const alfa = 0.25 + 0.75 * (G / 1100);
+      ctx.globalAlpha = alfa;
+      for (let i = 0; i < nRayos; i++) {
+        const s = (i / (nRayos - 1) - 0.5) * 2 * Lp; // posición a lo largo del panel
+        const px = cx + tx * s, py = cy + ty * s;
+        flecha(ctx, px + ux * 140, py + uy * 140, -ux * 120, -uy * 120, '#e8590c', 2);
+      }
+      ctx.globalAlpha = 1;
+
+      // panel
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - tx * Lp, cy - ty * Lp); ctx.lineTo(cx + tx * Lp, cy + ty * Lp); ctx.stroke();
+      ctx.strokeStyle = '#1c7ed6'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(cx - tx * Lp, cy - ty * Lp); ctx.lineTo(cx + tx * Lp, cy + ty * Lp); ctx.stroke();
+      ctx.lineCap = 'butt';
+      ctx.strokeStyle = col.medio; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, sueloY); ctx.stroke();
+
+      // normal
+      flecha(ctx, cx, cy, nx * 60, ny * 60, col.acento, 2.5);
+      // sol
+      const sx = cx + ux * 190, sy = cy + uy * 190;
+      ctx.fillStyle = '#f59f00'; ctx.beginPath(); ctx.arc(Math.max(16, sx), Math.max(16, sy), 13, 0, 2 * Math.PI); ctx.fill();
+      texto(ctx, cosEf > 0 ? `ángulo de incidencia θ = ${theta.toFixed(0)}°` : 'el Sol queda detrás del panel', 10, 20, col.texto, { tam: 13, peso: 700 });
+      texto(ctx, `cos θ = ${cosEf.toFixed(2)}`, 10, 38, col.acento, { tam: 13, peso: 700 });
+    };
+
+    const calcular = () => {
+      const v = valores();
+      out('G').textContent = `${v.G.toFixed(0)} W/m²`;
+      out('h').textContent = `${v.h.toFixed(0)}°`;
+      out('b').textContent = `${v.b.toFixed(0)}°`;
+      out('eta').textContent = `${(v.eta * 100).toFixed(0)} %`;
+      const filas = [
+        `\\theta = ${v.theta.toFixed(0)}^\\circ \\quad\\Rightarrow\\quad \\cos\\theta = ${v.cosEf.toFixed(3)}`,
+        `G_{\\text{ef}} = G\\cos\\theta = (${v.G.toFixed(0)})(${v.cosEf.toFixed(3)}) = ${v.Gef.toFixed(0)}\\un{W/m^2}`,
+        `P = G_{\\text{ef}}\\,A\\,\\eta = (${v.Gef.toFixed(0)})(1.7)(${v.eta.toFixed(2)}) = \\cam{${v.P.toFixed(0)}\\un{W}}`,
+      ];
+      raiz.querySelector('[data-calc]')!.innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+    };
+
+    st = lienzo(canvas, (w) => Math.max(240, Math.min(340, w * 0.65)), () => dibujar());
+    raiz.querySelectorAll<HTMLInputElement>('[data-in]').forEach((el) => el.addEventListener('input', () => { calcular(); dibujar(); }));
+    calcular();
+    dibujar();
+  });
+</script>
+
+<style>
+  .solar-nota { font-size: 0.88rem; margin-top: 0.6rem !important; }
+</style>

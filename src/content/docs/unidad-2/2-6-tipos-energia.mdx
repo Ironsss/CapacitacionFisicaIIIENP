@@ -1,0 +1,469 @@
+---
+title: 2.6 Tipos de energía
+description: Potencia del viento, energía solar, E = mc² en la nuclear, geotermia y combustibles fósiles, con simulaciones, deducciones paso a paso y ejercicios autocalificables.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import Formula from '../../../components/Formula.astro';
+import SimAerogeneradorViento from '../../../components/SimAerogeneradorViento.astro';
+import SimPanelSolarAngulo from '../../../components/SimPanelSolarAngulo.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Deducir la potencia del viento $P = \tfrac12\rho A v^3$ y explicar por qué la rapidez pesa tanto (el cubo).
+- Calcular la potencia de un panel solar a partir de la irradiancia, el área, la eficiencia y el ángulo.
+- Usar $E = mc^2$ para decir cuánta masa se convierte en energía en una planta como Laguna Verde.
+- Describir cómo se obtiene energía de la geotermia (Cerro Prieto) y de los combustibles fósiles.
+- Comparar fuentes renovables y no renovables con datos y sin propaganda.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Conversión de unidades (0.2), despejes (0.3), fracciones (0.4), potencias y raíces (0.5), proporcionalidad (0.6) y trigonometría (0.7). En los pasos de las deducciones hay un enlace 🧰 a la herramienta que se usa.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** contenido conceptual 2.6 (fuentes y tipos de energía) y los procedimentales de control de variables, análisis de datos y problemas numéricos que trabajan las simulaciones y los ejercicios de esta lección.
+
+**Sesión 1:** pregunta detonadora y predicción del viento (10 min) → simulación del aerogenerador con tabla de datos (15 min) → deducción de $P = \tfrac12\rho A v^3$ (25 min).
+**Sesión 2:** panel solar y ángulo (15 min) → $E = mc^2$ y Laguna Verde (15 min) → comparación de fuentes en equipos (10 min) → ejercicios (10 min).
+
+**Preconcepciones frecuentes:**
+- "Si el viento sopla al doble, la potencia es el doble." Es un error de proporcionalidad: es ocho veces.
+- "La energía solar es gratis e inagotable, así que no tiene costos." Tiene costos de fabricación, de terreno y de almacenamiento; lo inagotable es el Sol, no el panel.
+- "En una planta nuclear se quema uranio." No hay combustión: hay fisión, y la masa que se convierte es una fracción muy pequeña.
+- "Renovable significa limpia en todo sentido." Significa que la fuente se repone en escalas humanas; fabricarla y operarla sí tiene impacto.
+
+**Pregunta para diagnosticar:** "¿Qué fuente de energía es la mejor?" Si responden con una sola palabra, pídeles que digan *para qué*, *dónde* y *a qué costo*.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+En el Istmo de Tehuantepec, en Oaxaca, sopla un viento tan constante que hay cientos de aerogeneradores (La Venta es de los parques pioneros del país). Si un día el viento sube de 5 a 10 m/s, ¿cuánta más energía llega a las aspas?
+
+<Predice
+  pregunta="El viento que llega a un aerogenerador pasa de 5 m/s a 10 m/s (el doble). ¿Cuánta más potencia lleva ese viento?"
+  opciones="El doble. || Cuatro veces más. || Ocho veces más."
+  correcta={2}
+>
+
+**Ocho veces.** La potencia del viento depende de $v^3$, y $2^3 = 8$. Parece exagerado, pero lo vas a **deducir** en la sección 3.1 y lo vas a ver con tus propios ojos en la simulación.
+
+La razón, en pocas palabras: al duplicar la rapidez pasa **el doble de aire** cada segundo, y además **cada kilogramo de ese aire lleva cuatro veces más energía cinética**. Doble por cuádruple, ocho.
+
+</Predice>
+
+## 2. Explora con las simulaciones
+
+### 2.1 El aerogenerador
+
+<SimAerogeneradorViento />
+
+**Retos de exploración** (haz uno a la vez y anota los resultados):
+
+1. Deja $D = 60$ m y mide $P_{\text{viento}}$ con $v = 5$, $10$ y $20$ m/s. ¿Por cuánto se multiplica la potencia cada vez que duplicas $v$?
+2. Deja $v = 8$ m/s y compara $D = 30$ m con $D = 60$ m. ¿Por cuánto se multiplica $P$ al duplicar el diámetro? ¿Por qué no es por 2?
+3. Con $D = 100$ m, encuentra la rapidez $v$ para la que la potencia útil es de 1 MW. ¿Cuál es el efecto de bajar $C_p$ de $0.40$ a $0.30$?
+4. Pon $v = 0$. ¿Qué potencia hay? Ahora sube $v$ poco a poco: ¿la gráfica de potencia contra $v$ es una recta?
+
+### 2.2 El panel solar
+
+<SimPanelSolarAngulo />
+
+**Retos de exploración:**
+
+1. Con el Sol a $60^\circ$ de altura y el panel horizontal ($0^\circ$), anota la potencia. Ahora inclina el panel hasta que los rayos le lleguen **de frente**. ¿Cuánto vale el ángulo de incidencia? ¿Y la potencia?
+2. Deja el panel horizontal y baja la altura del Sol a $15^\circ$ (cerca del amanecer). ¿Qué fracción de la potencia del mediodía queda?
+3. Con el panel a $90^\circ$ (vertical) y el Sol a $60^\circ$, ¿la potencia es mayor o menor que con el panel horizontal? Explica por qué con el ángulo de incidencia.
+4. Fija $\theta$ y duplica la eficiencia $\eta$ (de $10\,\%$ a $20\,\%$). ¿Qué pasa con $P$? ¿Y si duplicas la irradiancia $G$?
+
+## 3. Las ideas clave
+
+### 3.1 Energía del viento
+
+El viento es **aire en movimiento**, y el aire tiene masa; por eso tiene energía cinética, $E_c = \tfrac12 m v^2$. Un aerogenerador intercepta el aire que cruza el círculo que barren sus aspas, de área $A$. Lo que nos interesa es la **potencia**: cuánta energía llega **por cada segundo**.
+
+<PasoAPaso titulo="Deducción: potencia del viento P = ½ρAv³" meta="Contamos cuánto aire cruza el área A en un tiempo Δt y cuánta energía cinética lleva.">
+<Paso expr="E_c = \tfrac12\, m\, v^2" inicio>
+Punto de partida: la energía cinética de una masa $m$ que se mueve con rapidez $v$.
+</Paso>
+<Paso op="V = A\,(v\,\Delta t)" opTexto="volumen que cruza en Δt" expr="V = \cam{A\,v\,\Delta t}">
+En un tiempo $\Delta t$, el aire avanza una distancia $v\,\Delta t$. Todo el aire que cruza el área $A$ en ese tiempo cabe en un **cilindro** de base $A$ y largo $v\,\Delta t$. Volumen del cilindro: área de la base por largo.
+</Paso>
+<Paso op="m = \rho\, V" opTexto="masa = densidad × volumen" expr="m = \rho\,\cam{A\,v\,\Delta t}">
+La densidad del aire es $\rho \approx 1.225$ kg/m³ (al nivel del mar y a $15\,^\circ$C). Como $\rho = m/V$, la masa es $m = \rho V$.
+</Paso>
+<Paso op="\text{sustituir } m \text{ en } E_c" expr="\Delta E = \tfrac12\,\cam{(\rho A v\,\Delta t)}\,v^2">
+Metemos la masa de ese cilindro de aire en la energía cinética. Así tenemos la energía que cruza el área en $\Delta t$.
+</Paso>
+<Paso op="P = \dfrac{\Delta E}{\Delta t}" opTexto="potencia = energía / tiempo" expr="P = \dfrac{\tfrac12\rho A v\,\cam{\Delta t}\,v^2}{\cam{\Delta t}}" herramienta="0.4">
+La potencia es la energía entre el tiempo. El $\Delta t$ aparece arriba y abajo.
+</Paso>
+<Paso op="\dfrac{\Delta t}{\Delta t} = 1" opTexto="se cancela" expr="P = \tfrac12\,\rho\,A\,\cam{v\cdot v^2}" herramienta="0.5">
+Se cancela $\Delta t$: el resultado no depende del tiempo que escogimos, como debe ser.
+</Paso>
+<Paso op="v\cdot v^2 = v^3" opTexto="leyes de los exponentes" expr="\boxed{P = \tfrac12\,\rho\,A\,v^3}" herramienta="0.5">
+Un factor $v$ por $v^2$ es $v^{1+2} = v^3$. Aquí está el cubo: un $v$ viene del **volumen** que pasa por segundo y $v^2$ de la **energía cinética** de cada kilogramo.
+</Paso>
+</PasoAPaso>
+
+**El área y el diámetro.** El rotor es un círculo de diámetro $D$, así que $A = \pi\left(\tfrac{D}{2}\right)^2 = \tfrac{\pi D^2}{4}$. Entonces $P \propto D^2$: duplicar el diámetro **cuadruplica** la potencia.
+
+<PasoAPaso titulo="Efecto del cubo: ¿qué pasa si duplico v?" meta="Proporcionalidad: sólo cambia v; ρ y A se quedan igual.">
+<Paso expr="P_1 = \tfrac12\rho A\, v_1^3" inicio>
+Potencia con la rapidez original.
+</Paso>
+<Paso op="v_2 = 2\,v_1" opTexto="la rapidez se duplica" expr="P_2 = \tfrac12\rho A\,(\cam{2\,v_1})^3" herramienta="0.6">
+Escribimos $2v_1$ **entre paréntesis**, porque todo el producto se eleva al cubo.
+</Paso>
+<Paso op="(ab)^3 = a^3 b^3" expr="P_2 = \tfrac12\rho A\;\cam{2^3}\,v_1^3" herramienta="0.5">
+Cada factor se eleva al cubo: $(2v_1)^3 = 2^3 v_1^3$. Error clásico: escribir $2v_1^3$ y olvidar elevar el 2.
+</Paso>
+<Paso op="2^3 = 8" expr="P_2 = \cam{8}\cdot\left(\tfrac12\rho A\, v_1^3\right) = \boxed{8\,P_1}" herramienta="0.6">
+Lo que queda entre paréntesis es justo $P_1$. **Regla general:** si $v$ se multiplica por $k$, la potencia se multiplica por $k^3$.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="El límite de Betz (sin deducirlo)">
+Un aerogenerador **no puede** convertir toda la potencia del viento en electricidad: si frenara todo el aire, el aire se amontonaría detrás y ya no pasaría más. El físico alemán Albert Betz demostró en 1919 que lo máximo posible es $\tfrac{16}{27} \approx 0.593$, es decir, **59.3 %** de $\tfrac12\rho A v^3$. Los aerogeneradores reales aprovechan algo como 35 % a 45 %, y a eso se le llama coeficiente de potencia $C_p$. La deducción de Betz se ve en cursos más avanzados; aquí sólo usamos el resultado.
+</Aside>
+
+<Aside type="caution" title="Lo que el modelo simplifica">
+$P = \tfrac12\rho A v^3$ es la potencia **que lleva el viento**, no la que entrega el generador. Además, los aerogeneradores reales tienen un tope de potencia (potencia nominal) y se frenan con vientos muy fuertes para no dañarse. Por eso la ley del cubo describe el tramo de vientos moderados, no todo el intervalo. Y como el viento no sopla siempre igual, una planta eólica produce en promedio sólo una fracción de su potencia máxima (el llamado factor de planta, con valores típicos de 30 % a 40 %).
+</Aside>
+
+### 3.2 Energía solar
+
+El Sol manda energía en forma de luz. La cantidad de energía que llega **cada segundo a cada metro cuadrado** se llama **irradiancia**, $G$, y se mide en W/m². Fuera de la atmósfera es de unos $1361$ W/m²; en el suelo, **al mediodía con cielo despejado**, un valor típico de referencia es
+
+$$
+G \approx 1000\ \text{W/m}^2 \qquad (\text{valor típico, no constante})
+$$
+
+Depende de la hora, la época del año, la latitud, las nubes y la humedad.
+
+Un panel solar tiene un área $A$ y una **eficiencia** $\eta$ ("eta"): la fracción de esa luz que convierte en electricidad. Los paneles comerciales de silicio andan típicamente entre $15\,\%$ y $22\,\%$.
+
+<PasoAPaso titulo="Potencia de un panel solar" meta="Si los rayos llegan de frente, todo es multiplicar: potencia por área, y luego la fracción aprovechada.">
+<Paso expr="G = \dfrac{P_{\text{luz}}}{A}" inicio>
+La irradiancia es potencia de luz por unidad de área. Eso es lo que significa W/m².
+</Paso>
+<Paso op="\times A" opTexto="en ambos lados" expr="P_{\text{luz}} = G\cdot \cam{A}" herramienta="0.3">
+Queremos saber la potencia de luz que cae sobre **todo** el panel. $A$ está dividiendo; la operación inversa es multiplicar ambos lados por $A$.
+</Paso>
+<Paso op="\times \eta" opTexto="sólo se aprovecha una fracción" expr="\boxed{P_{\text{eléctrica}} = G\,A\,\cam{\eta}}">
+La eficiencia es el cociente entre lo que sale (electricidad) y lo que entra (luz): $\eta = \dfrac{P_{\text{eléctrica}}}{P_{\text{luz}}}$. Multiplicamos la luz recibida por $\eta$. Es un número entre 0 y 1 (por ejemplo, $20\,\% = 0.20$).
+</Paso>
+</PasoAPaso>
+
+**El ángulo.** Si el panel no está de frente al Sol, los mismos rayos se reparten en una superficie más grande y le toca menos luz a cada metro cuadrado. Si $\theta$ es el ángulo entre los rayos del Sol y la **normal** (la perpendicular) al panel, la irradiancia efectiva es
+
+$$
+G_{\text{ef}} = G\cos\theta
+$$
+
+Con $\theta = 0^\circ$ (de frente) vale $G$; con $\theta = 60^\circ$ vale $\tfrac12 G$ (porque $\cos 60^\circ = 0.5$); con $\theta = 90^\circ$ los rayos pasan rozando y vale $0$. Por eso los paneles se inclinan: en México se suelen orientar hacia el sur con una inclinación parecida a la latitud del lugar.
+
+<PasoAPaso titulo="Despejar el área necesaria para una potencia dada" meta="¿Cuántos metros cuadrados de panel necesito para P_e?">
+<Paso expr="P_e = G\,A\,\eta" inicio>
+La fórmula del panel con los rayos de frente.
+</Paso>
+<Paso op="\div G" opTexto="en ambos lados" expr="\dfrac{P_e}{\cam{G}} = A\,\eta" herramienta="0.3">
+$G$ está multiplicando a la derecha; la inversa es dividir ambos lados entre $G$.
+</Paso>
+<Paso op="\div \eta" opTexto="en ambos lados" expr="\boxed{A = \dfrac{P_e}{G\,\eta}}" herramienta="0.3">
+$\eta$ también multiplica; dividimos entre $\eta$ y queda sola $A$. Si el panel no está de frente, sustituye $G$ por $G\cos\theta$.
+</Paso>
+</PasoAPaso>
+
+### 3.3 Energía nuclear: $E = mc^2$
+
+En una planta nuclear como **Laguna Verde** (Veracruz, único complejo nucleoeléctrico de México) se rompen núcleos de uranio-235 (**fisión**). Los fragmentos y los neutrones resultantes, sumados, tienen **un poco menos de masa** que el núcleo original. Esa masa que "falta" se convierte en energía según la ecuación de Einstein:
+
+$$
+E = m c^2 \qquad c = 3.00\times 10^{8}\ \text{m/s}
+$$
+
+Como $c^2 = 9.00\times 10^{16}\ \text{m}^2/\text{s}^2$ es enorme, **muy poca masa** equivale a muchísima energía: $1$ kg convertido por completo daría $9\times 10^{16}$ J.
+
+<Aside type="note" title="Qué fracción de masa se convierte realmente">
+En la fisión del uranio-235 se libera aproximadamente $200$ MeV por núcleo, y la masa de ese núcleo equivale a unos $220\,000$ MeV. La fracción convertida es de unos $0.09\,\%$: casi toda la masa del combustible sigue siendo materia (otros núcleos), y sólo un poquito de ella se convierte en energía. La **combustión** de un combustible, en cambio, convierte una fracción miles de millones de veces menor.
+</Aside>
+
+<PasoAPaso titulo="¿Cuánta masa se convierte para producir una energía E?" meta="Despejamos m y la usamos con la potencia de una planta y el tiempo que funciona.">
+<Paso expr="E = m\,c^2" inicio>
+La equivalencia entre masa y energía.
+</Paso>
+<Paso op="\div c^2" opTexto="en ambos lados" expr="\boxed{m = \dfrac{E}{\cam{c^2}}}" herramienta="0.3">
+$c^2$ multiplica a $m$; lo contrario es dividir ambos lados entre $c^2$. Con $E$ en joules y $c$ en m/s, $m$ sale en kilogramos.
+</Paso>
+<Paso op="E = P\,t" opTexto="energía = potencia × tiempo" expr="m = \dfrac{\cam{P\,t}}{c^2}">
+Si una planta entrega una potencia $P$ durante un tiempo $t$, la energía es $E = Pt$ (un watt es un joule por segundo). Todo en SI: $P$ en W y $t$ en s.
+</Paso>
+</PasoAPaso>
+
+### 3.4 Energía geotérmica
+
+El interior de la Tierra está caliente. En lugares con **actividad volcánica o tectónica**, el agua subterránea se calienta a cientos de grados y sube como vapor. Ese vapor mueve una turbina conectada a un generador, igual que en cualquier termoeléctrica (lección <a href="../2-3-calor-trabajo/">2.3</a>), pero **sin quemar nada**.
+
+**Cerro Prieto**, cerca de Mexicali (Baja California), es uno de los campos geotérmicos más grandes del mundo, con una potencia instalada del orden de varios cientos de megawatts (la cifra exacta cambia con los pozos en operación). Está sobre la zona de fallas entre las placas del Pacífico y de Norteamérica, que lleva calor hacia arriba.
+
+Como la fuente de calor está abajo todo el tiempo, una planta geotérmica opera casi las 24 horas del día (factor de planta alto). Pero **sólo se puede construir donde está el calor** y, con el tiempo, los pozos pierden temperatura o presión si se extrae más calor del que se repone localmente.
+
+Su eficiencia está limitada por la diferencia de temperaturas. El **máximo teórico** (de Carnot, lección <a href="../2-5-maquinas-eficiencia/">2.5</a>) es $\eta_{\max} = 1 - \dfrac{T_f}{T_c}$ con temperaturas en kelvin. Para vapor a $300\,^\circ\text{C}$ ($573$ K) y ambiente a $30\,^\circ\text{C}$ ($303$ K), $\eta_{\max} = 1 - \tfrac{303}{573} \approx 0.47$. La eficiencia real es bastante menor. (Estos números son un **ejemplo ilustrativo**, no los datos de Cerro Prieto.)
+
+### 3.5 Combustibles fósiles
+
+Petróleo, gas natural y carbón son **energía solar almacenada**: restos de organismos que vivieron hace millones de años y que la Tierra transformó. Al quemarlos, la **energía química** de sus enlaces se libera como calor, que mueve turbinas o motores.
+
+Como valor típico, la gasolina libera unos $44$ MJ por kilogramo; como un litro tiene una masa de unos $0.74$ kg, resulta $44\ \text{MJ/kg}\times 0.74\ \text{kg} \approx 33\ \text{MJ}$ por litro, unos $9$ kWh. Es una energía muy **concentrada y fácil de transportar**, y por eso dominan el transporte.
+
+Son **no renovables** en escalas humanas (tardan millones de años en formarse) y al quemarlos se produce dióxido de carbono: la gasolina, unos $2.3$ kg de CO₂ por litro. Ese CO₂ extra en la atmósfera es la principal causa del calentamiento global.
+
+### 3.6 Comparación honesta
+
+| Fuente | Renovable | A favor | En contra |
+| --- | --- | --- | --- |
+| Viento | Sí | No quema nada; costo de operación bajo | Intermitente; $P \propto v^3$ hace muy variable la producción; ocupa terreno |
+| Solar fotovoltaica | Sí | Se puede instalar en techos; sin partes móviles | Sólo de día; depende del clima; fabricar paneles consume energía y materiales; hay que almacenar |
+| Nuclear | No (el uranio es finito) | Mucha energía con poco combustible; casi sin CO₂ al operar | Residuos radiactivos de larga vida; costo y tiempo de construcción; riesgo bajo pero de consecuencias grandes |
+| Geotérmica | Sí, si se maneja con cuidado | Opera casi continuo | Sólo donde hay calor; los pozos se agotan localmente |
+| Fósiles | No | Energía concentrada, almacenable, tecnología madura | Emiten CO₂ y contaminantes; finitos; precios variables |
+
+<Aside type="caution" title="No hay una fuente perfecta">
+Cada fuente tiene ventajas y costos, y ninguna resuelve todo. Que algo sea **renovable** no lo vuelve gratis ni inocuo, y que sea **no renovable** no significa que no se use. En la práctica, los sistemas eléctricos combinan fuentes. Comparar bien exige preguntar: ¿cuánta energía da?, ¿cuándo?, ¿a qué costo?, ¿con qué residuos? Lo revisaremos con más calma en la lección <a href="../2-9-sustentabilidad/">2.9</a>.
+</Aside>
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Potencia del viento" expr="P = \tfrac12\,\rho\,A\,v^3">W; $\rho = 1.225$ kg/m³; $A = \pi D^2/4$</Formula>
+<Formula titulo="Límite de Betz" expr="P_{\max} = \tfrac{16}{27}\cdot\tfrac12\rho A v^3 \approx 0.593\,\tfrac12\rho A v^3">Tope teórico; lo real es menor</Formula>
+<Formula titulo="Panel solar (de frente)" expr="P = G\,A\,\eta">W; $G \approx 1000$ W/m² es valor típico</Formula>
+<Formula titulo="Con ángulo de incidencia" expr="P = G\,A\,\eta\cos\theta">$\theta$ entre los rayos y la normal</Formula>
+<Formula titulo="Equivalencia masa-energía" expr="E = m\,c^2 \;\Rightarrow\; m = \dfrac{E}{c^2}">$c = 3.00\times 10^8$ m/s</Formula>
+<Formula titulo="Energía y potencia" expr="E = P\,t">J si $P$ en W y $t$ en s</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="36 km/h a m/s (un viento fuerte)"
+  inicio="36|km|h"
+  factores="1000|m|1|km :: 1|h|3600|s"
+  porques="Un kilómetro son 1000 m. || Una hora son 3600 s; como la hora estaba abajo, el factor lleva «h» arriba."
+  calculo="\dfrac{36\times 1000}{3600}\un{m/s}"
+  resultado="10\un{m/s}"
+/>
+
+<Conversor
+  titulo="1 kW·h a joules (lo que cobra la CFE)"
+  inicio="1|kW h"
+  factores="1000|W|1|kW :: 3600|s|1|h :: 1|J|1|W s"
+  porques="Un kilowatt son 1000 watts: se tacha el «kW». || Una hora son 3600 s: se tacha la «h». || Un joule es un watt por segundo: queda en J."
+  calculo="1\times 1000\times 3600\un{J}"
+  resultado="3.6\times 10^{6}\un{J}"
+/>
+
+<Conversor
+  titulo="1 año a segundos"
+  inicio="1|año"
+  factores="365|d|1|año :: 24|h|1|d :: 3600|s|1|h"
+  porques="Un año tiene 365 días (ignoramos el año bisiesto). || Un día tiene 24 horas. || Una hora tiene 3600 segundos."
+  calculo="365\times 24\times 3600\un{s}"
+  resultado="3.15\times 10^{7}\un{s}"
+/>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: Un aerogenerador del Istmo
+
+Un aerogenerador tiene un rotor de $D = 80$ m de diámetro y recibe un viento de $v = 10$ m/s. ¿Qué potencia lleva el viento? ¿Cuál es el tope de Betz? ¿Y la potencia útil si $C_p = 0.40$?
+
+<PasoAPaso titulo="Potencia del viento sobre un rotor de 80 m">
+<Paso expr="r = \dfrac{D}{2} = \dfrac{80}{2} = \cam{40}\un{m}" inicio herramienta="0.4">
+Primer cuidado: la fórmula del área usa el **radio**, no el diámetro.
+</Paso>
+<Paso op="A = \pi r^2" opTexto="área del círculo" expr="A = \pi\,(40\un{m})^2 = \pi\,(1600\un{m^2}) \approx \cam{5027}\un{m^2}" herramienta="0.5">
+$40^2 = 1600$ y $\pi \times 1600 \approx 5026.5$. Son casi media hectárea de aire que el rotor "ve" a cada instante.
+</Paso>
+<Paso op="P = \tfrac12\rho A v^3" opTexto="sustituimos" expr="P = \tfrac12\,(1.225)\,(5027)\,(10)^3" herramienta="0.5">
+Con $10^3 = 1000$: la potencia sale en watts porque todo está en SI.
+</Paso>
+<Paso op="0.5\times1.225\times5027" expr="P = (3.079\times 10^{3})(1000) \approx \boxed{3.08\times 10^{6}\un{W} = 3.08\un{MW}}" herramienta="0.1">
+$0.5\times 1.225 = 0.6125$ y $0.6125\times 5027 \approx 3079$; multiplicado por $1000$ da $3.08\times 10^6$ W, o **3.08 MW** de potencia en el viento.
+</Paso>
+<Paso op="\tfrac{16}{27}\approx 0.593" opTexto="tope de Betz" expr="P_{\text{Betz}} = 0.593\,(3.08\un{MW}) \approx \boxed{1.82\un{MW}}">
+Ni el aerogenerador perfecto aprovecharía más de 1.82 MW.
+</Paso>
+<Paso op="C_p = 0.40" opTexto="un valor típico supuesto" expr="P_{\text{útil}} = 0.40\,(3.08\un{MW}) \approx \boxed{1.23\un{MW}}">
+Con un $C_p$ realista de $0.40$ se obtienen unos **1.2 MW** en ese instante. Con viento de $20$ m/s, el viento llevaría $2^3 = 8$ veces más, unos $24.6$ MW, pero el aerogenerador real no puede entregarlos: tiene una potencia nominal y se frena.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: Un panel solar y su inclinación
+
+Un panel de $A = 1.7$ m² y eficiencia $\eta = 20\,\%$ recibe una irradiancia de $G = 1000$ W/m². ¿Qué potencia entrega con los rayos de frente? ¿Y si los rayos forman $60^\circ$ con la normal?
+
+<PasoAPaso titulo="Potencia del panel con y sin ángulo">
+<Paso expr="P = G\,A\,\eta" inicio>
+Rayos de frente, $\theta = 0^\circ$.
+</Paso>
+<Paso op="\text{sustituir}" expr="P = (1000)(1.7)(0.20) = \cam{340}\un{W}" herramienta="0.1">
+Convertimos $20\,\% = 0.20$. $1000\times 1.7 = 1700$ y $1700\times 0.20 = 340$. (Es el orden de magnitud de un panel comercial típico en sol pleno.)
+</Paso>
+<Paso op="\cos 60^\circ = 0.5" opTexto="ángulo de incidencia" expr="G_{\text{ef}} = (1000)(\cam{0.5}) = 500\un{W/m^2}" herramienta="0.7">
+Con $60^\circ$, los rayos se reparten sobre una superficie del doble de área: le toca la mitad de luz a cada metro cuadrado.
+</Paso>
+<Paso op="P = G_{\text{ef}} A \eta" expr="P = (500)(1.7)(0.20) = \boxed{170\un{W}}">
+Justo la mitad que con los rayos de frente. Y un panel de $340$ W durante una hora entrega $0.34$ kW·h.
+</Paso>
+<Paso op="N = \dfrac{1.23\times10^6}{340}" opTexto="comparación con el aerogenerador" expr="N \approx 3600\ \text{paneles}">
+Para igualar los $1.23$ MW del aerogenerador del ejemplo 1 en el mejor instante, se necesitarían unos $3\,600$ paneles en sol pleno, es decir, unos $6\,000$ m² de paneles. Es una comparación de potencia **instantánea**: no dice nada de cuántas horas al año produce cada una.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: Laguna Verde y $E = mc^2$
+
+Laguna Verde entrega del orden de $1\,600$ MW eléctricos (dos unidades; la cifra exacta depende de la época y de las mejoras de potencia). Supón que funciona a esa potencia durante un año completo. ¿Qué masa se convierte en la energía eléctrica generada?
+
+<PasoAPaso titulo="Masa convertida en un año de operación">
+<Paso expr="P = 1600\un{MW} = 1600\times 10^{6}\un{W} = \cam{1.6\times 10^{9}}\un{W}" inicio herramienta="0.1">
+Un megawatt son $10^6$ W. Todo en SI.
+</Paso>
+<Paso op="t = 365\times 24\times 3600" opTexto="de la sección 4" expr="t = \cam{3.15\times 10^{7}}\un{s}" herramienta="0.2">
+Un año en segundos, que ya convertimos.
+</Paso>
+<Paso op="E = P\,t" opTexto="energía = potencia × tiempo" expr="E = (1.6\times 10^{9})(3.15\times 10^{7}) \approx \cam{5.05\times 10^{16}}\un{J}">
+Multiplicamos mantisas, $1.6\times 3.1536 \approx 5.05$, y **sumamos exponentes**, $9 + 7 = 16$.
+</Paso>
+<Paso op="m = \dfrac{E}{c^2}" opTexto="despejada en la sección 3.3" expr="m = \dfrac{5.05\times 10^{16}}{(3.00\times 10^{8})^2} = \dfrac{5.05\times 10^{16}}{9.00\times 10^{16}}" herramienta="0.5">
+$(3.00\times 10^8)^2 = 9.00\times 10^{16}$: se eleva al cuadrado la mantisa y se **duplica el exponente**.
+</Paso>
+<Paso op="\div" opTexto="mantisas y potencias por separado" expr="\boxed{m \approx 0.56\un{kg}}" herramienta="0.1">
+$\dfrac{5.05}{9.00} = 0.561$ y $10^{16}/10^{16} = 1$. **Un año de electricidad de una planta enorme equivale a poco más de medio kilogramo de masa.**
+</Paso>
+<Paso op="\eta \approx \tfrac13" opTexto="la planta no es perfecta" expr="m_{\text{térmica}} \approx 3\,(0.56) \approx 1.7\un{kg}">
+Una planta térmica como ésta convierte en electricidad sólo un tercio, aproximadamente, de la energía que libera el reactor; el resto sale como calor (lección <a href="../2-5-maquinas-eficiencia/">2.5</a>). Entonces, la masa convertida en el reactor es unas **tres veces** mayor, cerca de $1.7$ kg al año. (Como sólo $0.09\,\%$ de la masa del combustible se convierte, fisionan unas $2$ toneladas de uranio al año, y eso es un orden de magnitud, no un dato de la CFE.)
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="Para dimensionar">
+Quemar gasolina para obtener los $9\times 10^{16}$ J que equivalen a **un solo kilogramo** convertido por completo exigiría unos $2\times 10^{9}$ kg de gasolina: dos millones de toneladas. Por eso la nuclear necesita tan poco combustible por unidad de energía.
+</Aside>
+
+## 6. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Usar el diámetro como radio** en $A = \pi r^2$. Si la rueda mide $80$ m de diámetro, $r = 40$ m.
+2. **Olvidar el cubo de $v$**, o elevar mal: $(2v)^3 = 8v^3$, no $2v^3$.
+3. **Pensar que duplicar el diámetro duplica la potencia.** Se cuadruplica ($A \propto D^2$).
+4. **Usar la eficiencia como $20$ en vez de $0.20$.** Convierte el porcentaje a decimal antes de multiplicar.
+5. **Confundir irradiancia con potencia.** $G$ está en W/m²; hay que multiplicarla por el área.
+6. **Usar grados con la calculadora en radianes** (o al revés) al calcular $\cos\theta$.
+7. **Dividir entre $c$ y no entre $c^2$**, o dejar $E$ en MJ en lugar de J al usar $m = E/c^2$.
+8. **Creer que en la fisión desaparece masa.** Se convierte en energía; la masa y la energía se conservan juntas.
+9. **Decir que una fuente es "mejor" sin decir para qué, dónde y a qué costo.**
+
+</Aside>
+
+## 7. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="Potencia del viento en un rotor"
+  nivel="básico"
+  vars="D=20:80:10; v=4:14:1"
+  enunciado="Un aerogenerador tiene un rotor de [[D]] m de diámetro y recibe un viento de [[v]] m/s. Con $\rho = 1.225$ kg/m³, ¿qué potencia lleva el viento? Da la respuesta en kW."
+  respuesta="0.5*1.225*pi*(D/2)**2*v**3/1000"
+  unidad="\text{kW}"
+  pistas="Primero obtén el área: $A = \pi\left(\dfrac{D}{2}\right)^2$. Ojo: es el radio, no el diámetro. || Luego usa $P = \tfrac12\rho A v^3$ y divide entre $1000$ para pasar de W a kW."
+  solucion="$r = \dfrac{[[D]]}{2} = [[= D/2 | 0]]\un{m}$ y $A = \pi r^2 \approx [[= pi*(D/2)**2 | 5]]\un{m^2}$. || $P = \tfrac12(1.225)\,A\,v^3 = \tfrac12(1.225)([[= pi*(D/2)**2 | 5]])([[v]])^3$. || $P \approx [[= 0.5*1.225*pi*(D/2)**2*v**3 | 4]]\un{W} \approx [[= 0.5*1.225*pi*(D/2)**2*v**3/1000]]\un{kW}$."
+  errores="0.5*1.225*pi*D**2*v**3/1000 :: Usaste el diámetro en lugar del radio en el área. || 0.5*1.225*pi*(D/2)**2*v**2/1000 :: Elevaste $v$ al cuadrado; la potencia lleva $v^3$. || 0.5*1.225*pi*(D/2)**2*v**3 :: Dejaste la respuesta en watts; pídela en kW (divide entre 1000)."
+/>
+
+<Ejercicio
+  titulo="Si el viento se intensifica"
+  nivel="básico"
+  vars="k=2:4:1"
+  sinDiagnostico
+  enunciado="La rapidez del viento sobre un aerogenerador se multiplica por [[k]] (con el mismo rotor y la misma densidad del aire). ¿Por cuánto se multiplica la potencia que lleva el viento?"
+  respuesta="k**3"
+  unidad="\text{veces}"
+  pistas="La potencia es proporcional a $v^3$. || Si $v \to k\,v$, entonces $P \to k^3 P$. Calcula $k^3$."
+  solucion="Como $P \propto v^3$, $P_2 = \tfrac12\rho A\,([[k]]\,v)^3 = [[k]]^3\,P_1$. || $[[k]]^3 = [[= k**3 | 0]]$, así que la potencia se multiplica por $[[= k**3 | 0]]$."
+  errores="k :: Eso sería una relación directa. La potencia depende de $v^3$. || k**2 :: Usaste $v^2$ (energía cinética de cada kilogramo), pero también pasa más aire por segundo: el exponente total es 3."
+/>
+
+<Ejercicio
+  titulo="Un panel solar en la azotea"
+  nivel="intermedio"
+  vars="G=600:1000:50; A=1.5:2.2:0.1; e=15:22:1"
+  enunciado="Un panel solar de [[A]] m² y eficiencia de [[e]] % recibe una irradiancia de [[G]] W/m² con los rayos de frente. ¿Qué potencia eléctrica entrega?"
+  respuesta="G*A*e/100"
+  unidad="\text{W}"
+  pistas="La luz que cae sobre todo el panel es $G\,A$. || Sólo se aprovecha la fracción $\eta = \dfrac{[[e]]}{100}$, así que $P = G\,A\,\eta$."
+  solucion="$\eta = \dfrac{[[e]]}{100} = [[= e/100 | 3]]$. || $P = G\,A\,\eta = ([[G]])([[A]])([[= e/100 | 3]])$. || $P \approx [[= G*A*e/100]]\un{W}$."
+  errores="G*A*e :: Usaste la eficiencia como un número entero; conviértela a decimal (divide entre 100). || G*e/100 :: Olvidaste multiplicar por el área."
+/>
+
+<Ejercicio
+  titulo="Masa convertida en una planta nuclear"
+  nivel="intermedio"
+  vars="P=300:1600:100"
+  enunciado="Una planta nuclear entrega [[P]] MW eléctricos durante un día completo. ¿Qué masa equivale a esa energía eléctrica? Usa $c = 3.00\times 10^{8}$ m/s y da la respuesta en gramos."
+  respuesta="P*1e6*86400/(3e8)**2*1000"
+  unidad="\text{g}"
+  pistas="Primero pasa la potencia a watts ($1\ \text{MW} = 10^6\ \text{W}$) y el día a segundos ($24\times 3600 = 86\,400$ s). || $E = Pt$ y luego $m = \dfrac{E}{c^2}$, en kg. Multiplica por $1000$ para pasar a gramos."
+  solucion="$E = Pt = ([[P]]\times 10^{6})(86\,400) = [[= P*1e6*86400]]\un{J}$. || $m = \dfrac{E}{c^2} = \dfrac{[[= P*1e6*86400]]}{9.00\times 10^{16}} = [[= P*1e6*86400/9e16 | 4]]\un{kg}$. || En gramos: $m \approx [[= P*1e6*86400/9e16*1000]]\un{g}$."
+  errores="P*1e6*86400/(3e8)*1000 :: Dividiste entre $c$ en vez de $c^2$. || P*1e6/(3e8)**2*1000 :: Olvidaste multiplicar por el tiempo en segundos (la energía es $Pt$). || P*1e6*86400/(3e8)**2 :: Dejaste el resultado en kilogramos; pedimos gramos."
+/>
+
+<Ejercicio
+  titulo="¿De qué tamaño debe ser el rotor?"
+  nivel="reto"
+  vars="P=1:3:0.5; v=8:12:1"
+  enunciado="Se quiere un aerogenerador que entregue [[P]] MW de potencia útil con un viento de [[v]] m/s. Suponiendo $C_p = 0.40$ y $\rho = 1.225$ kg/m³, ¿qué diámetro debe tener el rotor?"
+  respuesta="2*sqrt((P*1e6/(0.5*1.225*0.4*v**3))/pi)"
+  unidad="\text{m}"
+  pistas="La potencia útil es $P_u = C_p\cdot\tfrac12\rho A v^3$. Despeja el área $A$. || Luego $A = \dfrac{\pi D^2}{4}$: despeja $D$ con $D = 2\sqrt{\dfrac{A}{\pi}}$. Recuerda pasar $P$ a watts."
+  solucion="$P_u = C_p\,\tfrac12\rho A v^3 \;\Rightarrow\; A = \dfrac{P_u}{\tfrac12\,C_p\,\rho\,v^3} = \dfrac{[[= P*1e6 | 0]]}{\tfrac12(0.40)(1.225)([[v]])^3} \approx [[= P*1e6/(0.5*1.225*0.4*v**3) | 4]]\un{m^2}$. || $A = \pi r^2 \Rightarrow r = \sqrt{A/\pi} \approx [[= sqrt(P*1e6/(0.5*1.225*0.4*v**3)/pi) | 3]]\un{m}$. || El diámetro es el doble: $D = 2r \approx [[= 2*sqrt((P*1e6/(0.5*1.225*0.4*v**3))/pi)]]\un{m}$."
+  errores="sqrt((P*1e6/(0.5*1.225*0.4*v**3))/pi) :: Calculaste el radio; el diámetro es el doble. || 2*sqrt((P*1e6/(0.5*1.225*v**3))/pi) :: Olvidaste el coeficiente $C_p$ (sólo se aprovecha esa fracción del viento). || 2*sqrt((P/(0.5*1.225*0.4*v**3))/pi) :: Olvidaste convertir los MW a W."
+/>
+
+## 8. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Deducir $P = \tfrac12\rho A v^3$ a partir de la energía cinética del aire que cruza el área $A$.
+- [ ] Explicar por qué duplicar la rapidez del viento multiplica la potencia por 8, y duplicar el diámetro la multiplica por 4.
+- [ ] Calcular la potencia de un panel solar con $P = G A \eta$, y corregirla con $\cos\theta$ si no está de frente.
+- [ ] Usar $m = E/c^2$ con $E = Pt$ y unidades del SI.
+- [ ] Explicar por qué "renovable" no quiere decir "gratis ni sin impacto".
+- [ ] Mencionar una ventaja y un costo de cada fuente: viento, sol, fisión, geotermia y fósiles.
+
+**Siguiente:** en la **2.7 (Materiales piezoeléctricos)** verás otra forma de convertir energía mecánica en eléctrica, ahora en pequeño, y en la **2.9 (Sustentabilidad)** compararemos las fuentes con más cuidado.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: la inclinación del panel (ley del coseno).** Material: una celda solar pequeña (de las de calculadora o de jardín), un multímetro, un transportador y una lámpara (o el Sol).
+
+1. Conecta el multímetro a la celda y mide la tensión (o la corriente de corto circuito) con la celda de frente a la luz, a una distancia fija. Anótala como valor de referencia.
+2. Gira la celda en pasos de $15^\circ$ y mide en cada ángulo $\theta$ entre los rayos y la normal. Mantén todo lo demás igual (distancia, la misma lámpara, el cuarto oscuro).
+3. Grafica la lectura contra $\cos\theta$ (🧰 0.9). Con corriente de corto circuito debe salir casi una recta que pasa por el origen. Con la tensión sale una curva (la tensión no es proporcional a la luz), y eso da pie a discutir qué mide cada cosa.
+
+**Variables a controlar:** distancia a la fuente de luz, luz ambiente, y la misma temperatura de la celda (la lámpara la calienta).
+
+**Preguntas de cierre:** ¿Por qué en el ecuador conviene poner los paneles casi horizontales? ¿Por qué un aerogenerador tiene aspas tan largas? (Porque $P \propto D^2$.)
+
+**Para quien va adelantado:** estima cuántos paneles de $1.7$ m² de $20\,\%$ de eficiencia, con $G \approx 1000$ W/m² durante unas 5 horas de sol pico al día, harían falta para producir la energía de un día de un aerogenerador de $1.2$ MW con factor de planta de $35\,\%$. (Energía del aerogenerador: $1.2\times 0.35\times 24 \approx 10$ MW·h. Cada panel: $0.34\times 5 = 1.7$ kW·h. Resultan unos $5\,900$ paneles.)
+
+</NotaAsesor>
