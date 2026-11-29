@@ -193,7 +193,7 @@ import { texMixto as M } from '../lib/tex';
       const nota = `<strong>${nombre(o.T)}.</strong> ` +
         (Trel === null
           ? 'Gira exactamente al mismo ritmo que la Tierra: desde tu punto <strong>se queda quieto</strong>.'
-          : `Desde un punto del ecuador pasa por el mismo lugar del cielo cada ${n(Trel / 3600).replace(/\\,/g, ' ')} h aprox. ` +
+          : `Desde un punto del ecuador pasa por el mismo lugar del cielo cada ${(Trel / 3600).toFixed(1)} h aprox.` +
             (Math.abs(o.T - TE) / TE < 0.01 ? '(Casi geoestacionaria: acércate más para que se detenga.)' : ''));
       q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('')
         + `<div class="calc-texto">${nota}</div>`;
