@@ -1,0 +1,231 @@
+---
+/**
+ * Ejercicio numérico autocalificable con valores aleatorios.
+ *  vars       "r=10:40:1; T=60:300:10; G=6.674e-11"   (min:max:paso, o un valor fijo)
+ *  enunciado  texto con $LaTeX$ y marcadores [[r]] o [[= 2*pi*r/T | 3]]
+ *  respuesta  expresión JS con las variables (pi, sqrt, cbrt, sin, cos… disponibles)
+ *  unidad     unidad en LaTeX, p. ej. "\text{m/s}"
+ *  pistas     "pista 1 || pista 2"
+ *  solucion   "paso 1 || paso 2 || …" (mismo formato que el enunciado)
+ *  errores    "expresión :: mensaje || …"  (errores típicos que queremos detectar)
+ */
+interface Props {
+  titulo: string;
+  nivel?: 'básico' | 'intermedio' | 'reto';
+  vars: string;
+  enunciado: string;
+  respuesta: string;
+  unidad?: string;
+  cifras?: number;
+  tolerancia?: number;
+  pistas?: string;
+  solucion: string;
+  errores?: string;
+}
+const p = Astro.props;
+const datos = JSON.stringify({
+  vars: p.vars,
+  enunciado: p.enunciado,
+  respuesta: p.respuesta,
+  unidad: p.unidad ?? '',
+  cifras: p.cifras ?? 3,
+  tolerancia: p.tolerancia ?? 0.02,
+  pistas: p.pistas ? p.pistas.split('||').map((s) => s.trim()) : [],
+  solucion: p.solucion.split('||').map((s) => s.trim()),
+  errores: p.errores
+    ? p.errores.split('||').map((s) => {
+        const [expr, msg] = s.split('::');
+        return { expr: expr.trim(), msg: (msg ?? '').trim() };
+      })
+    : [],
+});
+const nivel = p.nivel ?? 'básico';
+---
+
+<section class="ej" data-ejercicio={datos}>
+  <header class="ej-cab">
+    <span class="ej-etq">Ejercicio</span>
+    <span class:list={['ej-nivel', `nivel-${nivel === 'básico' ? 'basico' : nivel}`]}>{nivel}</span>
+    <h4 class="ej-titulo">{p.titulo}</h4>
+  </header>
+  <div class="ej-enun" data-enun><p><em>Cargando ejercicio…</em></p></div>
+  <form class="ej-resp" data-form autocomplete="off">
+    <label>
+      <span class="ej-lbl">Tu respuesta</span>
+      <input type="text" inputmode="decimal" data-input placeholder="p. ej. 12.5 o 3.2e4" aria-describedby="ayuda-formato" />
+    </label>
+    <span class="ej-unidad" data-unidad></span>
+    <button type="submit" class="btn btn-prim">Comprobar</button>
+  </form>
+  <p class="ej-ayuda">Puedes escribir notación científica como <code>3.2e4</code> o <code>3.2x10^4</code>. Se acepta un margen de ±2 %.</p>
+  <div class="ej-fb" data-fb aria-live="polite"></div>
+  <div class="ej-acc">
+    <button type="button" class="btn" data-pista>💡 Pista</button>
+    <button type="button" class="btn" data-sol>📖 Ver solución completa</button>
+    <button type="button" class="btn" data-nuevo>🎲 Nuevos valores</button>
+  </div>
+  <ol class="ej-pistas" data-pistas></ol>
+  <div class="ej-sol" data-solbox hidden>
+    <h5>Solución paso a paso</h5>
+    <ol data-sollist></ol>
+  </div>
+</section>
+
+<script>
+  import { texMixto, numTex, tex } from '../lib/tex';
+
+  type Datos = {
+    vars: string; enunciado: string; respuesta: string; unidad: string; cifras: number;
+    tolerancia: number; pistas: string[]; solucion: string[]; errores: { expr: string; msg: string }[];
+  };
+
+  const MATES = {
+    pi: Math.PI, PI: Math.PI, sqrt: Math.sqrt, cbrt: Math.cbrt, sin: Math.sin, cos: Math.cos,
+    tan: Math.tan, abs: Math.abs, pow: Math.pow, log10: Math.log10, ln: Math.log, exp: Math.exp,
+  };
+
+  function decimalesDe(n: string) {
+    const s = n.toLowerCase();
+    if (s.includes('e')) return -1;
+    return s.includes('.') ? s.split('.')[1].length : 0;
+  }
+
+  function generar(spec: string) {
+    const valores: Record<string, number> = {};
+    const formato: Record<string, (v: number) => string> = {};
+    spec.split(';').map((s) => s.trim()).filter(Boolean).forEach((def) => {
+      const [nombre, rango] = def.split('=').map((s) => s.trim());
+      const partes = rango.split(':');
+      if (partes.length === 1) {
+        valores[nombre] = parseFloat(partes[0]);
+        const d = decimalesDe(partes[0]);
+        formato[nombre] = (v) => (d < 0 ? numTex(v, 4) : agrupar(v.toFixed(d)));
+      } else {
+        const [min, max, paso] = partes.map(parseFloat);
+        const n = Math.round((max - min) / paso);
+        const v = min + paso * Math.floor(Math.random() * (n + 1));
+        const d = decimalesDe(partes[2]);
+        valores[nombre] = parseFloat(v.toFixed(Math.max(0, d)));
+        formato[nombre] = (x) => agrupar(x.toFixed(Math.max(0, d)));
+      }
+    });
+    return { valores, formato };
+  }
+
+  function agrupar(s: string) {
+    const [ent, frac] = s.split('.');
+    const g = ent.replace('-', '').length > 4 ? ent.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,') : ent;
+    return g + (frac ? '.' + frac : '');
+  }
+
+  function evaluar(expr: string, valores: Record<string, number>): number {
+    const ctx = { ...MATES, ...valores };
+    const nombres = Object.keys(ctx);
+    // Contenido escrito por los autores de la guía (no por usuarios).
+    // eslint-disable-next-line no-new-func
+    return new Function(...nombres, `return (${expr});`)(...nombres.map((k) => (ctx as any)[k]));
+  }
+
+  function sustituir(texto: string, valores: Record<string, number>, formato: Record<string, (v: number) => string>, cifras: number) {
+    const reemplazo = (_m: string, cuerpo: string) => {
+      cuerpo = cuerpo.trim();
+      if (cuerpo.startsWith('=')) {
+        const [expr, c] = cuerpo.slice(1).split('|');
+        return numTex(evaluar(expr, valores), c ? parseInt(c) : cifras);
+      }
+      return formato[cuerpo] ? formato[cuerpo](valores[cuerpo]) : `\\text{¿${cuerpo}?}`;
+    };
+    // Dentro de $…$ se sustituye directo; fuera, se envuelve en $…$ para que KaTeX lo dibuje.
+    return texto
+      .split(/(\$\$[\s\S]+?\$\$|\$[^$]+?\$)/)
+      .map((seg, i) => (i % 2 ? seg.replace(/\[\[([^\]]+)\]\]/g, reemplazo) : seg.replace(/\[\[([^\]]+)\]\]/g, (m, c) => `$${reemplazo(m, c)}$`)))
+      .join('');
+  }
+
+  function leerNumero(s: string): number {
+    const limpio = s.trim().replace(/\s/g, '').replace(/,/g, '.')
+      .replace(/(?:[x×*·]|\\times)10\^?\(?([-+]?\d+)\)?/i, 'e$1');
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(limpio)) return NaN;
+    return parseFloat(limpio);
+  }
+
+  function cerca(a: number, b: number, tol: number) { return Math.abs(a - b) <= tol * Math.abs(b); }
+
+  function diagnostico(r: number, d: Datos, valores: Record<string, number>, correcta: number): string | null {
+    for (const e of d.errores) {
+      try { if (cerca(r, evaluar(e.expr, valores), d.tolerancia)) return e.msg; } catch { /* nada */ }
+    }
+    const q = r / correcta;
+    if (cerca(q, -1, 0.02)) return 'El número está bien pero el signo no. Revisa si restaste al revés.';
+    const k = Math.log10(Math.abs(q));
+    if (Math.abs(k - Math.round(k)) < 0.01 && Math.round(k) !== 0)
+      return `Tu resultado está desfasado por un factor de $10^{${Math.round(k)}}$. Casi siempre es una conversión de unidades (km→m, g→kg, min→s) o un error al teclear la notación científica.`;
+    const casos: [number, string][] = [
+      [2, 'Te salió el doble. ¿Usaste el diámetro en lugar del radio, o sobra un factor 2?'],
+      [0.5, 'Te salió la mitad. ¿Usaste el radio donde iba el diámetro, o falta un factor 2?'],
+      [2 * Math.PI, 'Difiere por $2\\pi$: revisa si mezclaste vueltas con radianes ($\\omega = 2\\pi f$).'],
+      [1 / (2 * Math.PI), 'Difiere por $2\\pi$: revisa si mezclaste vueltas con radianes ($\\omega = 2\\pi f$).'],
+      [60, 'Difiere por 60: revisa minutos ↔ segundos.'], [1 / 60, 'Difiere por 60: revisa minutos ↔ segundos.'],
+      [3600, 'Difiere por 3600: revisa horas ↔ segundos.'], [1 / 3600, 'Difiere por 3600: revisa horas ↔ segundos.'],
+      [3.6, 'Difiere por 3.6: es la conversión entre km/h y m/s.'], [1 / 3.6, 'Difiere por 3.6: es la conversión entre km/h y m/s.'],
+    ];
+    for (const [f, msg] of casos) if (cerca(q, f, 0.02)) return msg;
+    return null;
+  }
+
+  function iniciar(raiz: HTMLElement) {
+    const d: Datos = JSON.parse(raiz.dataset.ejercicio!);
+    const $ = <T extends HTMLElement>(s: string) => raiz.querySelector<T>(s)!;
+    const enun = $('[data-enun]'), fb = $('[data-fb]'), input = $<HTMLInputElement>('[data-input]');
+    const pistasOl = $('[data-pistas]'), solBox = $('[data-solbox]'), solList = $('[data-sollist]');
+    const btnPista = $<HTMLButtonElement>('[data-pista]');
+    $('[data-unidad]').innerHTML = d.unidad ? tex(d.unidad) : '';
+    let estado: { valores: Record<string, number>; formato: Record<string, (v: number) => string>; correcta: number };
+    let pistasVistas = 0;
+
+    const nuevo = () => {
+      const g = generar(d.vars);
+      estado = { ...g, correcta: evaluar(d.respuesta, g.valores) };
+      enun.innerHTML = `<p>${texMixto(sustituir(d.enunciado, g.valores, g.formato, d.cifras))}</p>`;
+      solList.innerHTML = d.solucion.map((s) => `<li>${texMixto(sustituir(s, g.valores, g.formato, d.cifras))}</li>`).join('');
+      pistasOl.innerHTML = ''; pistasVistas = 0; solBox.hidden = true; fb.innerHTML = ''; fb.className = 'ej-fb';
+      input.value = '';
+      btnPista.disabled = d.pistas.length === 0;
+      btnPista.textContent = d.pistas.length ? `💡 Pista (0/${d.pistas.length})` : '💡 Sin pistas';
+    };
+
+    $('[data-form]').addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const r = leerNumero(input.value);
+      if (isNaN(r)) {
+        fb.className = 'ej-fb fb-aviso';
+        fb.innerHTML = 'No entendí ese número. Usa punto decimal y, si hace falta, notación como <code>3.2e4</code>.';
+        return;
+      }
+      const res = `$${numTex(estado.correcta, d.cifras)}\\;${d.unidad}$`;
+      if (cerca(r, estado.correcta, d.tolerancia)) {
+        fb.className = 'ej-fb fb-ok';
+        fb.innerHTML = texMixto(`✅ ¡Correcto! El valor es ${res}. Revisa la solución para comparar tu procedimiento.`);
+      } else {
+        const diag = diagnostico(r, d, estado.valores, estado.correcta);
+        fb.className = 'ej-fb fb-mal';
+        fb.innerHTML = texMixto(`❌ Todavía no. ${diag ?? 'Revisa la fórmula, el despeje y las unidades. Si te atoras, pide una pista.'}`);
+      }
+    });
+
+    btnPista.addEventListener('click', () => {
+      if (pistasVistas >= d.pistas.length) return;
+      const li = document.createElement('li');
+      li.innerHTML = texMixto(sustituir(d.pistas[pistasVistas], estado.valores, estado.formato, d.cifras));
+      pistasOl.appendChild(li);
+      pistasVistas++;
+      btnPista.textContent = `💡 Pista (${pistasVistas}/${d.pistas.length})`;
+      btnPista.disabled = pistasVistas >= d.pistas.length;
+    });
+    $('[data-sol]').addEventListener('click', () => { solBox.hidden = !solBox.hidden; });
+    $('[data-nuevo]').addEventListener('click', nuevo);
+    nuevo();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-ejercicio]').forEach(iniciar);
+</script>

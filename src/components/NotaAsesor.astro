@@ -1,0 +1,17 @@
+---
+/** Bloque plegable sólo para quien da la asesoría. Se abre solo si el "modo asesor" está activo. */
+interface Props { titulo?: string }
+const { titulo = 'Notas para el asesor' } = Astro.props;
+---
+
+<details class="nota-asesor" data-nota-asesor>
+  <summary>🧑‍🏫 {titulo}</summary>
+  <div class="nota-cuerpo"><slot /></div>
+</details>
+
+<script>
+  try {
+    if (localStorage.getItem('modoAsesor') === '1')
+      document.querySelectorAll<HTMLDetailsElement>('[data-nota-asesor]').forEach((d) => (d.open = true));
+  } catch { /* sin almacenamiento: no pasa nada */ }
+</script>

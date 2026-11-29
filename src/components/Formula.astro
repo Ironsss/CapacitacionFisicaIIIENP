@@ -1,0 +1,10 @@
+---
+import { tex } from '../lib/tex';
+interface Props { titulo: string; expr: string }
+const { titulo, expr } = Astro.props;
+---
+<div class="formula-card">
+  <h5>{titulo}</h5>
+  <div set:html={tex(expr, true)} />
+  <p><slot /></p>
+</div>

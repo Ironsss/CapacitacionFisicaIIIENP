@@ -1,0 +1,479 @@
+---
+title: 1.2 Movimiento circular uniforme
+description: Velocidad angular y tangencial, aceleración y fuerza centrípeta, con simulación, deducciones paso a paso y ejercicios autocalificables.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimMCU from '../../../components/SimMCU.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Explicar por qué algo que gira con rapidez constante **sí está acelerando**.
+- Calcular periodo, frecuencia, velocidad angular, velocidad tangencial, aceleración y fuerza centrípeta.
+- Convertir rpm a rad/s y minutos u horas a segundos sin perderte.
+- Calcular qué tan rápido viaja la Estación Espacial Internacional.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Si alguna te cuesta trabajo, repásala primero en la Unidad 0: conversión de unidades (0.2), despejes (0.3), potencias y raíces (0.5) y radianes (0.7). En cada paso de las deducciones hay un enlace 🧰 a la herramienta que se usa.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** contenido conceptual 1.2 y procedimentales 1.12 (control de variables), 1.14 (datos), 1.16 (gráficas) y 1.20 (problemas numéricos).
+
+**Sesión 1:** pregunta detonadora y predicción (10 min) → simulación guiada con registro de datos (15 min) → modelo: $\omega$, $v$ y $a_c$ (25 min).
+**Sesión 2:** deducción de $a_c = v^2/r$ (10 min) → ejemplos de la ISS y la lavadora (15 min) → ejercicios en parejas (20 min) → cierre con el puente a la gravitación (5 min).
+
+**Preconcepciones frecuentes:**
+- "Si la rapidez es constante, no hay aceleración." Confunden rapidez (escalar) con velocidad (vector).
+- "Al cortar la cuerda, la piedra sale disparada hacia afuera." Es la idea de la fuerza centrífuga; se trabaja a fondo en 1.1.
+- "La fuerza centrípeta es una fuerza más" que hay que sumar en el diagrama de cuerpo libre. En realidad es el **papel** que cumple otra fuerza.
+
+**Pregunta para diagnosticar:** "¿El velocímetro de un auto que da vueltas en una glorieta a 40 km/h constantes marca aceleración?" Si responden que no hay aceleración, vale la pena detenerse en la diferencia entre rapidez y velocidad.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+La Estación Espacial Internacional (ISS) da una vuelta completa a la Tierra cada **92.7 minutos**, a unos **400 km** de altura. Desde México se puede ver a simple vista cruzar el cielo en unos cuantos minutos. ¿Qué tan rápido va? ¿Más rápido que un avión (unos 900 km/h)? ¿Que una bala (unos 3 000 km/h)?
+
+Lo vas a calcular tú mismo en la sección 5. Pero antes, una pregunta más sencilla:
+
+<Predice
+  pregunta="Giras una piedra atada a una cuerda sobre tu cabeza. Justo cuando la piedra pasa por el punto más alto del dibujo, la cuerda se rompe. ¿Hacia dónde sale la piedra?"
+  opciones="Hacia afuera, alejándose del centro en línea recta (radialmente). || En línea recta, en la dirección en que iba en ese instante (tangente al círculo). || Sigue curvándose un rato y después se va en línea recta."
+  correcta={1}
+>
+
+En cuanto se rompe la cuerda **ya no hay ninguna fuerza** que la jale hacia el centro. Por la **primera ley de Newton** (inercia), un objeto sin fuerza neta sigue en línea recta con la velocidad que tenía. Y la velocidad, en cada instante, apunta **tangente** al círculo.
+
+Compruébalo en la simulación de abajo con el botón ✂️ **Cortar cuerda**.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimMCU />
+
+**Retos de exploración** (haz uno a la vez y anota lo que observes):
+
+1. **Corta la cuerda** en distintos puntos del círculo. ¿La piedra sale siempre en la dirección de la flecha azul?
+2. Deja fijo el **periodo** y cambia el radio de $1.0$ a $2.0$ m, registrando cada caso. ¿Qué le pasa a $v$? ¿Y a $a_c$?
+3. Ahora deja fija la **rapidez** y vuelve a duplicar el radio. ¿Qué le pasa a $a_c$? ¿Contradice lo del reto 2? (Spoiler: no, y en la sección 3.6 verás por qué).
+4. Observa las flechas mientras gira. La azul **no cambia de tamaño**, pero ¿cambia de **dirección**?
+
+## 3. Las ideas clave
+
+### 3.1 ¿Qué significa "uniforme"?
+
+Un **movimiento circular uniforme** (MCU) es el de un objeto que recorre un círculo con **rapidez constante**: en tiempos iguales recorre distancias iguales.
+
+<Aside type="caution" title="Rapidez no es lo mismo que velocidad">
+La **rapidez** es sólo un número (por ejemplo, 5 m/s). La **velocidad** es un vector: tiene tamaño **y dirección**. En el MCU la rapidez es constante, pero la dirección cambia todo el tiempo. Por eso **la velocidad sí cambia**, y si la velocidad cambia, **hay aceleración**.
+</Aside>
+
+### 3.2 Medir ángulos en radianes
+
+Para describir qué tanto ha girado algo usamos el **ángulo** $\theta$. En física casi siempre lo medimos en **radianes** (rad), no en grados.
+
+**Un radián** es el ángulo para el cual el arco recorrido mide lo mismo que el radio. De ahí sale una relación muy útil entre el arco $s$, el radio $r$ y el ángulo:
+
+$$
+\theta = \frac{s}{r} \qquad\Longleftrightarrow\qquad s = \theta\, r \quad (\theta \text{ en radianes})
+$$
+
+En una vuelta completa el arco es toda la circunferencia, $s = 2\pi r$. Entonces:
+
+$$
+\theta_{\text{vuelta}} = \frac{2\pi r}{r} = 2\pi \text{ rad} \qquad\Rightarrow\qquad 360^\circ = 2\pi \text{ rad}
+$$
+
+Así, $180^\circ = \pi$ rad, $90^\circ = \tfrac{\pi}{2}$ rad y $1 \text{ rad} \approx 57.3^\circ$.
+
+### 3.3 Periodo y frecuencia
+
+- **Periodo** $T$: tiempo que tarda en dar **una vuelta**. Se mide en segundos (s).
+- **Frecuencia** $f$: **cuántas vueltas** da en un segundo. Se mide en hertz (Hz), y $1\text{ Hz} = 1\,\text{vuelta/s} = 1\,\text{s}^{-1}$.
+
+Son inversos uno del otro. Si tardas $T = 0.5$ s en dar una vuelta, das $2$ vueltas por segundo:
+
+$$
+f = \frac{1}{T} \qquad\qquad T = \frac{1}{f}
+$$
+
+Las máquinas suelen dar su frecuencia en **rpm** (revoluciones por minuto). Para pasar a hertz se divide entre 60.
+
+### 3.4 Velocidad angular $\omega$
+
+La **velocidad angular** $\omega$ ("omega") dice **qué tan rápido cambia el ángulo**:
+
+$$
+\omega = \frac{\Delta\theta}{\Delta t}
+$$
+
+En una vuelta completa, $\Delta\theta = 2\pi$ rad y $\Delta t = T$. Por lo tanto:
+
+$$
+\omega = \frac{2\pi}{T} = 2\pi f \qquad [\text{rad/s}]
+$$
+
+Algo importante: **todos los puntos de un objeto rígido que gira tienen la misma $\omega$**. El centro y la orilla de un disco dan una vuelta en el mismo tiempo.
+
+### 3.5 Velocidad tangencial $v$
+
+Aunque el centro y la orilla del disco tienen la misma $\omega$, la orilla **recorre más distancia** en cada vuelta, así que va **más rápido**. Esa rapidez a lo largo del círculo es la **velocidad tangencial** $v$.
+
+<PasoAPaso titulo="Deducción: de v = d/t a v = ωr" meta="Queremos una fórmula para la rapidez de algo que gira, usando sólo r y T (o ω).">
+<Paso expr="v = \dfrac{d}{t}" inicio>
+La definición de rapidez de toda la vida: distancia entre tiempo.
+</Paso>
+<Paso op="d = 2\pi r,\; t = T" opTexto="(una vuelta)" expr="v = \dfrac{\cam{2\pi r}}{\cam{T}}">
+Escogemos medir **una vuelta completa**. La distancia es la circunferencia, $2\pi r$, y el tiempo es el periodo, $T$. Ya tenemos una fórmula útil.
+</Paso>
+<Paso op="\text{reacomodar}" expr="v = \cam{\dfrac{2\pi}{T}}\cdot r" herramienta="0.4">
+Separamos la fracción: $\dfrac{2\pi r}{T}$ es lo mismo que $\dfrac{2\pi}{T}\cdot r$. Multiplicar por $r$ arriba o afuera de la fracción da igual.
+</Paso>
+<Paso op="\dfrac{2\pi}{T} = \omega" opTexto="sustituimos" expr="\boxed{v = \cam{\omega}\, r}">
+Reconocemos que $\dfrac{2\pi}{T}$ es justamente la velocidad angular $\omega$ de la sección 3.4. **Interpretación:** con la misma $\omega$, el que está más lejos del centro (mayor $r$) va más rápido.
+</Paso>
+</PasoAPaso>
+
+<Aside type="caution" title="¡Ojo con las unidades!">
+$v = \omega r$ sólo funciona si $\omega$ está en **rad/s**. Si la tienes en rpm o en grados por segundo, conviértela primero. El radián "no tiene unidades" (es metro entre metro), por eso $\text{rad/s}\times\text{m}$ da $\text{m/s}$.
+</Aside>
+
+### 3.6 Aceleración centrípeta
+
+En la simulación viste que la flecha azul ($\vec v$) gira junto con la piedra. Un cambio de dirección de la velocidad **es una aceleración**. Esa aceleración apunta **siempre hacia el centro** del círculo, por eso se llama **centrípeta** (del latín *centrum petere*, "que busca el centro").
+
+¿Qué tan grande es? Hay que deducirlo.
+
+<PasoAPaso titulo="Deducción: ¿por qué a = v²/r?" meta="Usaremos triángulos semejantes, sin cálculo diferencial.">
+<Paso expr="\text{En un tiempo pequeño } \Delta t, \text{ la piedra avanza un arco } \Delta s = v\,\Delta t" inicio>
+Imagina dos instantes muy cercanos. La piedra avanzó un pedacito $\Delta s$ del círculo y su velocidad giró un poquito: pasó de $\vec v_1$ a $\vec v_2$. Las dos tienen el mismo tamaño, $v$.
+</Paso>
+<Paso opTexto="dos triángulos semejantes" expr="\frac{\Delta v}{v} = \frac{\Delta s}{r}">
+**Triángulo 1:** el centro y las dos posiciones. Tiene dos lados iguales a $r$, y entre las posiciones hay casi exactamente $\Delta s$.
+**Triángulo 2:** las dos velocidades dibujadas desde un mismo punto. Tiene dos lados iguales a $v$, y entre sus puntas está el cambio $\Delta v$.
+Como la velocidad siempre es perpendicular al radio, **los dos triángulos tienen el mismo ángulo** $\Delta\theta$, así que son semejantes y sus lados son proporcionales.
+</Paso>
+<Paso op="\times v" opTexto="en ambos lados" expr="\Delta v = \frac{\cam{v}\,\Delta s}{r}" herramienta="0.3">
+Queremos dejar solo a $\Delta v$, que está dividido entre $v$. La operación inversa de dividir es multiplicar: multiplicamos **ambos lados** por $v$. A la izquierda, $\frac{\Delta v}{v}\cdot v = \Delta v$.
+</Paso>
+<Paso op="\div \Delta t" opTexto="en ambos lados" expr="\frac{\Delta v}{\cam{\Delta t}} = \frac{v}{r}\cdot\frac{\Delta s}{\cam{\Delta t}}">
+La aceleración es cambio de velocidad entre tiempo, $a = \frac{\Delta v}{\Delta t}$. Para que aparezca, dividimos ambos lados entre $\Delta t$.
+</Paso>
+<Paso op="\frac{\Delta v}{\Delta t} = a_c,\; \frac{\Delta s}{\Delta t} = v" opTexto="identificamos" expr="a_c = \frac{v}{r}\cdot \cam{v}">
+A la izquierda está la aceleración. A la derecha, $\frac{\Delta s}{\Delta t}$ es distancia entre tiempo: ¡la rapidez $v$ otra vez!
+</Paso>
+<Paso op="v\cdot v = v^2" expr="\boxed{a_c = \frac{v^2}{r}}" herramienta="0.5">
+Multiplicar $v$ por sí misma es elevarla al cuadrado. Unidades: $\dfrac{(\text{m/s})^2}{\text{m}} = \dfrac{\text{m}^2/\text{s}^2}{\text{m}} = \text{m/s}^2$ ✔️, que son unidades de aceleración.
+</Paso>
+</PasoAPaso>
+
+También podemos escribirla con $\omega$. Esto aclara el "misterio" del reto 3 de la simulación:
+
+<PasoAPaso titulo="De a = v²/r a a = ω²r">
+<Paso expr="a_c = \frac{v^2}{r}" inicio>
+La fórmula que acabamos de deducir.
+</Paso>
+<Paso op="v = \omega r" opTexto="sustituimos" expr="a_c = \frac{(\cam{\omega r})^2}{r}">
+Donde dice $v$, escribimos $\omega r$ **entre paréntesis**, porque todo el producto se eleva al cuadrado.
+</Paso>
+<Paso op="(ab)^2 = a^2 b^2" expr="a_c = \frac{\cam{\omega^2 r^2}}{r}" herramienta="0.5">
+Un producto elevado al cuadrado: cada factor se eleva al cuadrado. Error clásico: escribir $\omega r^2$, olvidando elevar la $\omega$.
+</Paso>
+<Paso op="\frac{r^2}{r} = r" opTexto="simplificamos" expr="\boxed{a_c = \omega^2 r}" herramienta="0.5">
+$\dfrac{r^2}{r} = \dfrac{r\cdot r}{r} = r$: se cancela una $r$ de arriba con la de abajo.
+</Paso>
+</PasoAPaso>
+
+<Predice
+  titulo="¿Contradicción?"
+  pregunta="Con $a_c = v^2/r$ parece que si el radio crece, la aceleración baja. Con $a_c = \omega^2 r$ parece que sube. ¿Cuál es correcta?"
+  opciones="Sólo $a_c = v^2/r$; la otra está mal deducida. || Sólo $a_c = \omega^2 r$. || Las dos: depende de qué se mantiene fijo al cambiar el radio."
+  correcta={2}
+>
+
+Las dos fórmulas son la misma, escrita de dos formas. La diferencia está en **qué dejas constante**:
+
+- Si mantienes fija la **rapidez** $v$ (un auto que va a 60 km/h y toma curvas más abiertas), un radio mayor da **menos** aceleración: $a_c \propto \dfrac{1}{r}$.
+- Si mantienes fijo el **periodo**, o sea $\omega$ (puntos de un mismo disco), un radio mayor da **más** aceleración: $a_c \propto r$.
+
+Es el tema de proporcionalidad (🧰 0.6): una fórmula sólo dice cómo cambia una variable cuando **las demás no cambian**.
+
+</Predice>
+
+### 3.7 Fuerza centrípeta
+
+Por la **segunda ley de Newton**, $F = ma$: si hay una aceleración hacia el centro, **tiene que haber una fuerza neta hacia el centro**:
+
+$$
+F_c = m\,a_c = \frac{m v^2}{r} = m\,\omega^2 r
+$$
+
+<Aside type="note" title="La fuerza centrípeta no es una fuerza nueva">
+"Centrípeta" es el **papel** que cumple alguna fuerza real que jala hacia el centro. No se agrega como una fuerza extra al diagrama de cuerpo libre.
+
+| Situación | ¿Qué fuerza hace de centrípeta? |
+| --- | --- |
+| Piedra con cuerda | La tensión de la cuerda |
+| Auto en una curva | La fricción entre llantas y piso |
+| Satélite alrededor de la Tierra | **La gravedad** (lección 1.5) |
+| Electrón alrededor del núcleo (modelo de Bohr) | La atracción eléctrica |
+</Aside>
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Frecuencia" expr="f = \dfrac{1}{T}">Hz = vueltas por segundo</Formula>
+<Formula titulo="Velocidad angular" expr="\omega = \dfrac{2\pi}{T} = 2\pi f">rad/s</Formula>
+<Formula titulo="Velocidad tangencial" expr="v = \dfrac{2\pi r}{T} = \omega r">m/s; con ω en rad/s</Formula>
+<Formula titulo="Aceleración centrípeta" expr="a_c = \dfrac{v^2}{r} = \omega^2 r">m/s², apunta al centro</Formula>
+<Formula titulo="Fuerza centrípeta" expr="F_c = m a_c = \dfrac{m v^2}{r}">N; es el papel de una fuerza real</Formula>
+<Formula titulo="Arco y ángulo" expr="s = \theta\, r">θ en radianes; 2π rad = 360°</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="1200 rpm a rad/s (centrifugado de una lavadora)"
+  inicio="1200|rev|min"
+  factores="2\pi|rad|1|rev :: 1|min|60|s"
+  porques="Cada revolución (vuelta) son $2\pi$ radianes. Ponemos «rev» abajo para que se tache con la de arriba. || Un minuto son 60 segundos. Ponemos «min» arriba porque en la cantidad original está abajo."
+  calculo="\dfrac{1200\times 2\pi}{60}\un{rad/s}"
+  resultado="125.7\un{rad/s}"
+/>
+
+<Conversor
+  titulo="92.7 minutos a segundos (periodo de la ISS)"
+  inicio="92.7|min"
+  factores="60|s|1|min"
+  porques="Un minuto son 60 segundos. Queremos que se tachen los minutos, así que «min» va abajo."
+  calculo="92.7\times 60\un{s}"
+  resultado="5562\un{s}"
+/>
+
+<Conversor
+  titulo="72 km/h a m/s"
+  inicio="72|km|h"
+  factores="1000|m|1|km :: 1|h|3600|s"
+  porques="Un kilómetro son 1000 metros. || Una hora son 3600 segundos (60 min × 60 s). Como la hora estaba abajo, el factor lleva «h» arriba."
+  calculo="\dfrac{72\times 1000}{3600}\un{m/s}"
+  resultado="20\un{m/s}"
+/>
+
+<Aside type="tip" title="Atajo km/h ↔ m/s">
+Como $\dfrac{1000}{3600} = \dfrac{1}{3.6}$: para pasar de **km/h a m/s divide entre 3.6**, y de **m/s a km/h multiplica por 3.6**. Pero entiende de dónde sale, para que no lo apliques al revés.
+</Aside>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: ¿Qué tan rápido va la ISS?
+
+**Datos:** altura $h = 400$ km, radio de la Tierra $R_T = 6371$ km, periodo $T = 92.7$ min.
+
+<PasoAPaso titulo="Rapidez y aceleración de la Estación Espacial">
+<Paso expr="r = R_T + h" inicio>
+**Primer cuidado:** el radio del círculo se mide **desde el centro de la Tierra**, no desde el suelo. Usar sólo $h = 400$ km es el error más común en problemas de satélites.
+</Paso>
+<Paso op="\text{sumar}" expr="r = 6371\un{km} + 400\un{km} = \cam{6771\un{km}}">
+Sumamos porque ambos están en km. Sólo se pueden sumar cantidades con **las mismas unidades**.
+</Paso>
+<Paso op="\times 1000" opTexto="km → m" expr="r = 6\,771\,000\un{m} = \cam{6.771\times 10^{6}}\un{m}" herramienta="0.1">
+Pasamos a metros: cada km son 1000 m. En notación científica, recorremos el punto decimal 6 lugares a la izquierda (6.771) y lo compensamos con $10^6$.
+</Paso>
+<Paso op="\times 60" opTexto="min → s" expr="T = 92.7 \times 60 = \cam{5562\un{s}}" herramienta="0.2">
+El periodo en segundos (lo convertimos en la sección 4).
+</Paso>
+<Paso op="v = \frac{2\pi r}{T}" opTexto="sustituimos" expr="v = \frac{2\pi\,(6.771\times 10^{6}\un{m})}{5562\un{s}}">
+Usamos la fórmula de la sección 3.5. Escribimos cada dato **con sus unidades**, así vemos que el resultado sale en m/s.
+</Paso>
+<Paso op="2\pi \times 6.771\times 10^6" expr="v = \frac{4.254\times 10^{7}\un{m}}{5562\un{s}}" herramienta="0.1">
+Primero el numerador: $2\pi \approx 6.2832$, y $6.2832 \times 6.771 = 42.54$. Entonces $42.54\times 10^6 = 4.254\times 10^7$ (recorremos el punto un lugar y el exponente sube en 1).
+</Paso>
+<Paso op="\div 5562" expr="\boxed{v \approx 7649\un{m/s} \approx 7.65\un{km/s}}">
+En la calculadora: `4.254E7 ÷ 5562`. Para compararlo con un avión, multiplicamos por 3.6: $7649\times 3.6 \approx 27\,500$ km/h. ¡Unas **30 veces** más rápido que un avión comercial! Le da la vuelta a México (unos 3 000 km de largo) en menos de 7 minutos.
+</Paso>
+<Paso op="a_c = \frac{v^2}{r}" opTexto="ahora la aceleración" expr="a_c = \frac{(7649\un{m/s})^2}{6.771\times 10^{6}\un{m}} = \frac{5.851\times 10^{7}\un{m^2/s^2}}{6.771\times 10^{6}\un{m}}" herramienta="0.5">
+Elevamos al cuadrado **el número y la unidad**: $7649^2 \approx 58\,510\,000 = 5.851\times 10^7$ y $(\text{m/s})^2 = \text{m}^2/\text{s}^2$.
+</Paso>
+<Paso op="\div" opTexto="mantisas y potencias por separado" expr="\boxed{a_c \approx 8.64\un{m/s^2}}" herramienta="0.1">
+Al dividir en notación científica se dividen los números y **se restan los exponentes**: $\frac{5.851}{6.771} = 0.864$ y $10^{7-6} = 10^1$, así que $0.864\times 10 = 8.64$.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="¿Una coincidencia?">
+$8.64$ m/s² es muy parecido a los $9.8$ m/s² de la gravedad en la superficie. A 400 km de altura la gravedad es algo menor, unos $8.7$ m/s². **No es coincidencia:** la aceleración centrípeta de la ISS es exactamente la aceleración de la gravedad a esa altura. La gravedad es la fuerza centrípeta del satélite. Eso es lo que vas a demostrar en la lección 1.5.
+</Aside>
+
+### Ejemplo 2: La lavadora que centrifuga
+
+El tambor de una lavadora mide $r = 0.25$ m de radio y centrifuga a $1200$ rpm. ¿Qué aceleración sienten la ropa y el agua?
+
+<PasoAPaso titulo="Aceleración en el centrifugado">
+<Paso expr="\omega = 1200\un{rpm} = 125.7\un{rad/s}" inicio>
+Ya hicimos esta conversión en la sección 4.
+</Paso>
+<Paso op="a_c = \omega^2 r" opTexto="la conveniente" expr="a_c = (125.7\un{rad/s})^2\,(0.25\un{m})">
+Como tenemos $\omega$ y $r$, conviene $a_c = \omega^2 r$ y no hace falta calcular $v$. Escoger la versión adecuada de la fórmula ahorra pasos.
+</Paso>
+<Paso op="125.7^2" expr="a_c = (15\,800\un{1/s^2})(0.25\un{m}) \approx \boxed{3950\un{m/s^2}}">
+$125.7^2 \approx 15\,800$. Los radianes no se escriben en el resultado.
+</Paso>
+<Paso op="\div 9.8" opTexto="comparar con g" expr="\frac{3950}{9.8} \approx 400 \;\Rightarrow\; a_c \approx 400\,g">
+¡Unas **400 veces la gravedad**! La ropa se queda en el tambor porque la pared la empuja hacia el centro (esa es su fuerza centrípeta). El agua, al llegar a un agujero, ya no tiene pared que la empuje: **sigue en línea recta (tangente)** y sale. Es el mismo fenómeno que viste al cortar la cuerda.
+</Paso>
+</PasoAPaso>
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar r de a_c = v²/r">
+<Paso expr="a_c = \frac{v^2}{r}" inicio>
+La incógnita $r$ está **dividiendo** (en el denominador).
+</Paso>
+<Paso op="\times r" opTexto="en ambos lados" expr="a_c\,\cam{r} = v^2" herramienta="0.3">
+Lo contrario de dividir entre $r$ es multiplicar por $r$. Del lado derecho, $\frac{v^2}{r}\cdot r = v^2$. Ahora $r$ está arriba, multiplicando.
+</Paso>
+<Paso op="\div a_c" opTexto="en ambos lados" expr="\boxed{r = \frac{v^2}{\cam{a_c}}}" herramienta="0.3">
+$r$ está multiplicada por $a_c$; lo contrario es dividir entre $a_c$.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar v de a_c = v²/r">
+<Paso expr="a_c = \frac{v^2}{r}" inicio>
+Ahora la incógnita está elevada al cuadrado.
+</Paso>
+<Paso op="\times r" opTexto="en ambos lados" expr="a_c\, r = v^2" herramienta="0.3">
+Igual que antes: quitamos la división entre $r$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{v = \sqrt{a_c\, r}}" herramienta="0.5">
+Lo contrario de elevar al cuadrado es sacar **raíz cuadrada**. Matemáticamente hay dos raíces (positiva y negativa), pero una rapidez no puede ser negativa, así que nos quedamos con la positiva.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar T de v = 2πr/T">
+<Paso expr="v = \frac{2\pi r}{T}" inicio>
+$T$ está en el denominador.
+</Paso>
+<Paso op="\times T" opTexto="en ambos lados" expr="v\,\cam{T} = 2\pi r" herramienta="0.3">
+Subimos $T$ multiplicando ambos lados por $T$.
+</Paso>
+<Paso op="\div v" opTexto="en ambos lados" expr="\boxed{T = \frac{2\pi r}{\cam{v}}}" herramienta="0.3">
+Dejamos sola a $T$ dividiendo entre $v$. Truco para comprobar: en $v = \frac{2\pi r}{T}$, $v$ y $T$ "intercambiaron lugares".
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Usar el diámetro en vez del radio.** Si te dan "una rueda de 60 cm", pregúntate si son 60 cm de diámetro (entonces $r = 30$ cm).
+2. **Usar la altura en vez del radio de la órbita.** Para satélites, $r = R_T + h$.
+3. **Usar rpm o grados en $v = \omega r$.** $\omega$ siempre en rad/s.
+4. **No convertir a unidades del SI** (km → m, min → s, g → kg) **antes** de sustituir.
+5. **Elevar mal al cuadrado:** $(\omega r)^2 = \omega^2 r^2$, no $\omega r^2$.
+6. **Creer que la fuerza centrípeta "empuja hacia afuera".** Apunta hacia el centro. Lo que se siente hacia afuera es tu inercia (lección 1.1).
+7. **Decir que no hay aceleración porque la rapidez es constante.** La dirección cambia, así que sí hay.
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="La rueda de la fortuna"
+  nivel="básico"
+  vars="r=10:40:1; T=60:300:10"
+  enunciado="Una rueda de la fortuna tiene un radio de [[r]] m y tarda [[T]] s en dar una vuelta completa. ¿Cuál es la rapidez (velocidad tangencial) de un pasajero?"
+  respuesta="2*pi*r/T"
+  unidad="\text{m/s}"
+  pistas="En una vuelta, el pasajero recorre la circunferencia completa: $d = 2\pi r$. || La rapidez es distancia entre tiempo, y el tiempo de una vuelta es el periodo: $v = \dfrac{2\pi r}{T}$."
+  solucion="Datos: $r = [[r]]\un{m}$ y $T = [[T]]\un{s}$. || Fórmula: $v = \dfrac{2\pi r}{T}$. || Sustituimos: $v = \dfrac{2\pi\,([[r]])}{[[T]]} = \dfrac{[[= 2*pi*r|4]]}{[[T]]}$. || Resultado: $v \approx [[= 2*pi*r/T]]\un{m/s}$."
+  errores="r/T :: Dividiste el radio entre el periodo, pero en una vuelta se recorre $2\pi r$, no $r$. || pi*r/T :: Usaste $\pi r$, que es media vuelta. La circunferencia completa es $2\pi r$."
+/>
+
+<Ejercicio
+  titulo="Ventilador: de rpm a rad/s"
+  nivel="básico"
+  vars="n=600:1800:50"
+  enunciado="Un ventilador gira a [[n]] rpm (revoluciones por minuto). ¿Cuál es su velocidad angular en rad/s?"
+  respuesta="n*2*pi/60"
+  unidad="\text{rad/s}"
+  pistas="Cada revolución equivale a $2\pi$ radianes. || Un minuto tiene 60 s: $\omega = [[n]]\,\dfrac{\text{rev}}{\text{min}}\times\dfrac{2\pi\,\text{rad}}{1\,\text{rev}}\times\dfrac{1\,\text{min}}{60\,\text{s}}$."
+  solucion="Escribimos la cantidad como fracción: $[[n]]\,\dfrac{\text{rev}}{\text{min}}$. || Multiplicamos por $\dfrac{2\pi\,\text{rad}}{1\,\text{rev}}$ (se tachan las rev) y por $\dfrac{1\,\text{min}}{60\,\text{s}}$ (se tachan los min). || $\omega = \dfrac{[[n]]\times 2\pi}{60} \approx [[= n*2*pi/60]]\un{rad/s}$."
+  errores="n/60 :: Convertiste los minutos pero olvidaste que cada vuelta son $2\pi$ rad. || n*2*pi :: Te faltó dividir entre 60: las rpm son por minuto y queremos por segundo."
+/>
+
+<Ejercicio
+  titulo="Auto en una curva"
+  nivel="intermedio"
+  vars="m=800:1600:50; vk=30:80:5; r=20:100:5"
+  enunciado="Un auto de [[m]] kg toma una curva de [[r]] m de radio a [[vk]] km/h. ¿Qué fuerza centrípeta necesita? (La proporciona la fricción de las llantas)."
+  respuesta="m*(vk/3.6)**2/r"
+  unidad="\text{N}"
+  pistas="Primero convierte la rapidez a m/s dividiendo entre 3.6, porque $1\,\text{km/h} = \dfrac{1000\,\text{m}}{3600\,\text{s}}$. || Luego usa $F_c = \dfrac{m v^2}{r}$. ¡Eleva al cuadrado sólo la rapidez!"
+  solucion="Convertimos: $v = \dfrac{[[vk]]}{3.6} \approx [[= vk/3.6|4]]\un{m/s}$. || $F_c = \dfrac{m v^2}{r} = \dfrac{([[m]])([[= vk/3.6|4]])^2}{[[r]]}$. || $v^2 \approx [[= (vk/3.6)**2|4]]\un{m^2/s^2}$, así que $F_c \approx \dfrac{[[= m*(vk/3.6)**2|4]]}{[[r]]} \approx [[= m*(vk/3.6)**2/r]]\un{N}$."
+  errores="m*vk**2/r :: Usaste la rapidez en km/h. Conviértela primero a m/s (÷ 3.6). || m*(vk/3.6)/r :: Olvidaste elevar la rapidez al cuadrado. || (vk/3.6)**2/r :: Eso es la aceleración centrípeta; falta multiplicar por la masa."
+/>
+
+<Ejercicio
+  titulo="¿Qué tan grande es el juego mecánico?"
+  nivel="intermedio"
+  vars="a=2:12:0.5; v=3:15:1"
+  enunciado="Un juego mecánico produce una aceleración centrípeta de [[a]] m/s² en un pasajero que va a [[v]] m/s. ¿Cuál es el radio del círculo?"
+  respuesta="v**2/a"
+  unidad="\text{m}"
+  pistas="Parte de $a_c = \dfrac{v^2}{r}$ y despeja $r$. || $r$ está dividiendo: multiplica ambos lados por $r$ y luego divide entre $a_c$, y te queda $r = \dfrac{v^2}{a_c}$."
+  solucion="$a_c = \dfrac{v^2}{r} \;\Rightarrow\; a_c\,r = v^2 \;\Rightarrow\; r = \dfrac{v^2}{a_c}$. || $r = \dfrac{([[v]])^2}{[[a]]} = \dfrac{[[= v**2|4]]}{[[a]]} \approx [[= v**2/a]]\un{m}$."
+  errores="v/a :: Olvidaste elevar $v$ al cuadrado. || a/v**2 :: Invertiste el despeje: $r = \dfrac{v^2}{a_c}$, no $\dfrac{a_c}{v^2}$."
+/>
+
+<Ejercicio
+  titulo="Satélites GPS"
+  nivel="reto"
+  vars="h=20200; T=11.97; R=6371"
+  enunciado="Los satélites GPS orbitan a [[h]] km de altura sobre la superficie y dan una vuelta cada [[T]] h. Si el radio de la Tierra es [[R]] km, ¿cuál es su rapidez en m/s?"
+  respuesta="2*pi*(R+h)*1000/(T*3600)"
+  unidad="\text{m/s}"
+  pistas="El radio de la órbita se mide desde el centro de la Tierra: $r = R_T + h$. || Convierte $r$ a metros (× 1000) y $T$ a segundos (× 3600) antes de usar $v = \dfrac{2\pi r}{T}$."
+  solucion="$r = [[R]] + [[h]] = [[= R+h|5]]\un{km} = [[= (R+h)*1000|5]]\un{m}$. || $T = [[T]]\un{h}\times 3600\,\dfrac{\text{s}}{\text{h}} = [[= T*3600|4]]\un{s}$. || $v = \dfrac{2\pi r}{T} = \dfrac{2\pi\,([[= (R+h)*1000|5]])}{[[= T*3600|4]]} \approx [[= 2*pi*(R+h)*1000/(T*3600)]]\un{m/s}$, unos 14 000 km/h."
+  errores="2*pi*h*1000/(T*3600) :: Usaste sólo la altura. El radio de la órbita se mide desde el centro de la Tierra: $r = R_T + h$."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Explicar con tus palabras por qué en el MCU hay aceleración aunque la rapidez no cambie.
+- [ ] Decir hacia dónde sale un objeto cuando deja de actuar la fuerza centrípeta, y por qué.
+- [ ] Convertir rpm → rad/s y km/h → m/s escribiendo los factores de conversión.
+- [ ] Deducir $v = \omega r$ a partir de $v = d/t$.
+- [ ] Decidir cuándo usar $a_c = v^2/r$ y cuándo $a_c = \omega^2 r$.
+- [ ] Despejar cualquier variable de $a_c = \dfrac{v^2}{r}$ y de $v = \dfrac{2\pi r}{T}$.
+
+**Siguiente:** en la **1.3 (Leyes de Kepler)** verás que las órbitas reales no son círculos perfectos, y en la **1.5 (Gravitación)** usaremos todo lo de esta lección para demostrar por qué la ISS no se cae.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: el tapón que gira (fuerza centrípeta).** Material: un tubo (el cuerpo de una pluma), hilo de 1.5 m, un tapón de hule y rondanas o clips como contrapeso.
+
+1. Pasa el hilo por el tubo. Ata el tapón en un extremo y cuelga $n$ rondanas en el otro. El peso de las rondanas es la fuerza centrípeta: $F_c = n\,m_{\text{rondana}}\,g$.
+2. Haz girar el tapón en un círculo horizontal manteniendo un radio fijo (marca el hilo con un clip). Cronometra 10 vueltas y divide para obtener $T$.
+3. Repite con distintos $n$. Grafica $F_c$ contra $\dfrac{4\pi^2 r}{T^2}$: debe salir una recta cuya pendiente es la masa del tapón (procedimental 1.16 y linealización 🧰 0.9).
+
+**Variables a controlar (1.12):** radio constante, el plano de giro lo más horizontal posible, y la misma persona cronometrando.
+
+**Preguntas de cierre:** ¿Por qué el agua no se cae de una cubeta que gira en un círculo vertical? ¿Qué pasa con la fuerza en la cuerda si duplicas la velocidad? (Se cuadruplica).
+
+**Para quien va adelantado:** que estime la aceleración centrípeta de un punto del ecuador por la rotación de la Tierra. ($a_c \approx 0.034$ m/s². ¿Por qué no salimos volando?)
+
+</NotaAsesor>

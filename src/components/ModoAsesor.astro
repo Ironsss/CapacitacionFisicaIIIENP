@@ -1,0 +1,26 @@
+---
+/** Interruptor del "modo asesor": abre automáticamente las notas 🧑‍🏫 en todas las lecciones. */
+---
+<div class="pred" data-modo-asesor>
+  <p style="margin:0 0 .6rem"><strong>Modo asesor:</strong> <span data-estado>desactivado</span></p>
+  <button type="button" class="btn btn-prim" data-toggle>Activar modo asesor</button>
+  <p style="font-size:.85rem;margin-top:.5rem">Se guarda sólo en este navegador. Con el modo activo, las notas 🧑‍🏫 aparecen abiertas en todas las lecciones.</p>
+</div>
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-modo-asesor]');
+  if (raiz) {
+    const est = raiz.querySelector<HTMLElement>('[data-estado]')!;
+    const btn = raiz.querySelector<HTMLButtonElement>('[data-toggle]')!;
+    const leer = () => { try { return localStorage.getItem('modoAsesor') === '1'; } catch { return false; } };
+    const pintar = () => {
+      const on = leer();
+      est.textContent = on ? 'activado ✅' : 'desactivado';
+      btn.textContent = on ? 'Desactivar modo asesor' : 'Activar modo asesor';
+    };
+    btn.addEventListener('click', () => {
+      try { localStorage.setItem('modoAsesor', leer() ? '0' : '1'); } catch { /* sin almacenamiento */ }
+      pintar();
+    });
+    pintar();
+  }
+</script>

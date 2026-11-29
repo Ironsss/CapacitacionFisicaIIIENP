@@ -1,0 +1,59 @@
+---
+/**
+ * Pregunta de predicción (Predecir → Observar → Explicar).
+ * <Predice pregunta="…" opciones="A || B || C" correcta={1}> explicación en Markdown </Predice>
+ */
+import { texMixto } from '../lib/tex';
+interface Props {
+  pregunta: string;
+  opciones: string;
+  correcta: number;
+  titulo?: string;
+}
+const { pregunta, opciones, correcta, titulo = 'Antes de seguir, predice' } = Astro.props;
+const ops = opciones.split('||').map((s) => texMixto(s.trim()));
+const id = 'pred-' + Math.random().toString(36).slice(2, 8);
+---
+
+<section class="pred" data-predice data-correcta={correcta}>
+  <header class="pred-cab"><span class="pred-etq">🔮 {titulo}</span></header>
+  <p class="pred-preg" set:html={texMixto(pregunta)} />
+  <fieldset class="pred-ops">
+    <legend class="sr-only">Opciones</legend>
+    {ops.map((o, i) => (
+      <label class="pred-op" data-op={i}>
+        <input type="radio" name={id} value={i} />
+        <span class="pred-letra">{String.fromCharCode(65 + i)}</span>
+        <span set:html={o} />
+      </label>
+    ))}
+  </fieldset>
+  <button type="button" class="btn btn-prim" data-ver disabled>Ver respuesta</button>
+  <div class="pred-exp" data-exp hidden>
+    <p class="pred-veredicto" data-ver-txt></p>
+    <slot />
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-predice]').forEach((raiz) => {
+    const correcta = Number(raiz.dataset.correcta);
+    const btn = raiz.querySelector<HTMLButtonElement>('[data-ver]')!;
+    const exp = raiz.querySelector<HTMLElement>('[data-exp]')!;
+    const txt = raiz.querySelector<HTMLElement>('[data-ver-txt]')!;
+    const radios = Array.from(raiz.querySelectorAll<HTMLInputElement>('input[type=radio]'));
+    radios.forEach((r) => r.addEventListener('change', () => (btn.disabled = false)));
+    btn.addEventListener('click', () => {
+      const elegida = radios.findIndex((r) => r.checked);
+      raiz.querySelectorAll<HTMLElement>('[data-op]').forEach((el) => {
+        const i = Number(el.dataset.op);
+        el.classList.toggle('es-correcta', i === correcta);
+        el.classList.toggle('es-incorrecta', i === elegida && i !== correcta);
+      });
+      txt.textContent = elegida === correcta
+        ? '¡Bien predicho! Ahora, ¿puedes explicar por qué?'
+        : `La respuesta es la ${String.fromCharCode(65 + correcta)}. Equivocarse al predecir es justo lo que hace que se aprenda: veamos por qué.`;
+      exp.hidden = false;
+    });
+  });
+</script>

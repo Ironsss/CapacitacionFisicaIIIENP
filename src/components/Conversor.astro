@@ -1,0 +1,106 @@
+---
+/**
+ * Conversión de unidades con factores unitarios; las unidades se tachan solas.
+ * <Conversor
+ *   titulo="72 km/h a m/s"
+ *   inicio="72|km|h"                       valor | unidad arriba | unidad abajo (opcional)
+ *   factores="1000|m|1|km :: 1|h|3600|s"   arriba-num | arriba-u | abajo-num | abajo-u
+ *   porques="Un km son 1000 m. || Una hora son 3600 s."
+ *   calculo="\dfrac{72\times 1000}{3600}"
+ *   resultado="20\un{m/s}"
+ * />
+ */
+import { tex, texMixto } from '../lib/tex';
+
+interface Props {
+  titulo: string;
+  inicio: string;
+  factores: string;
+  porques?: string;
+  calculo?: string;
+  resultado: string;
+}
+const { titulo, inicio, factores, porques = '', calculo, resultado } = Astro.props;
+
+type Unidad = { u: string; id: number };
+const [v0, uArr0, uAb0] = inicio.split('|').map((s) => s.trim());
+const facts = factores.split('::').map((f) => {
+  const [an, au, bn, bu] = f.split('|').map((s) => s.trim());
+  return { an, au, bn, bu };
+});
+const razones = porques ? porques.split('||').map((s) => s.trim()) : [];
+
+// Calcula qué unidades se cancelan usando los primeros k factores.
+function cancelaciones(k: number): Set<number> {
+  const arriba: Unidad[] = [{ u: uArr0, id: 0 }];
+  const abajo: Unidad[] = uAb0 ? [{ u: uAb0, id: 1 }] : [];
+  facts.slice(0, k).forEach((f, i) => {
+    if (f.au) arriba.push({ u: f.au, id: 10 + i * 2 });
+    if (f.bu) abajo.push({ u: f.bu, id: 11 + i * 2 });
+  });
+  const tachadas = new Set<number>();
+  for (const b of abajo) {
+    const a = arriba.find((x) => x.u === b.u && !tachadas.has(x.id));
+    if (a) { tachadas.add(a.id); tachadas.add(b.id); }
+  }
+  return tachadas;
+}
+
+const U = (u: string, id: number, tach: Set<number>) =>
+  !u ? '' : tach.has(id) ? `\\,\\textcolor{e03131}{\\cancel{\\mathrm{${u}}}}` : `\\un{${u}}`;
+
+function cadena(k: number): string {
+  const t = cancelaciones(k);
+  const primero = uAb0
+    ? `\\dfrac{${v0}${U(uArr0, 0, t)}}{1${U(uAb0, 1, t)}}`
+    : `${v0}${U(uArr0, 0, t)}`;
+  const resto = facts.slice(0, k).map((f, i) => {
+    const frac = `\\dfrac{${f.an}${U(f.au, 10 + i * 2, t)}}{${f.bn}${U(f.bu, 11 + i * 2, t)}}`;
+    return i === k - 1 ? `\\cam{\\times} ${frac}` : `\\times ${frac}`;
+  });
+  return [primero, ...resto].join(' ');
+}
+
+const pasos: { expr: string; razon: string; etq: string }[] = [
+  { expr: tex(cadena(0), true), razon: uAb0 ? `Escribimos la cantidad como fracción: «${uArr0} por ${uAb0}» significa ${uArr0} arriba y ${uAb0} abajo.` : 'Escribimos la cantidad con sus unidades.', etq: 'Partimos de' },
+];
+facts.forEach((_, i) => {
+  pasos.push({
+    expr: tex(cadena(i + 1), true),
+    razon: texMixto(razones[i] ?? 'Multiplicamos por un factor que vale 1 (arriba y abajo es la misma cantidad).'),
+    etq: `Factor ${i + 1}`,
+  });
+});
+pasos.push({
+  expr: tex(`${cadena(facts.length)} ${calculo ? `= ${calculo}` : ''} = \\boxed{${resultado}}`, true),
+  razon: 'Sólo quedan las unidades que queremos. Ahora hacemos la cuenta con los números: lo de arriba se multiplica y se divide entre lo de abajo.',
+  etq: 'Resultado',
+});
+---
+
+<section class="pap conv" data-revelar>
+  <header class="pap-cab">
+    <span class="pap-etq">Conversión de unidades</span>
+    <h4 class="pap-titulo">{titulo}</h4>
+    <p class="pap-meta">Truco: cada factor vale <strong>1</strong> (por ejemplo, 1000 m y 1 km son lo mismo), así que multiplicar por él no cambia la cantidad, sólo sus unidades.</p>
+  </header>
+  <ol class="pap-lista">
+    {pasos.map((p, i) => (
+      <li class:list={['paso', { 'paso-inicio': i === 0 }]} data-paso>
+        <div class="paso-op"><span class:list={['op-chip', { 'op-inicio': i === 0 }]}>{p.etq}</span></div>
+        <div class="paso-expr conv-expr" set:html={p.expr} />
+        <div class="paso-porque"><p set:html={p.razon} /></div>
+      </li>
+    ))}
+  </ol>
+  <footer class="pap-ctrl">
+    <button type="button" data-acc="sig" class="btn btn-prim">Siguiente paso →</button>
+    <button type="button" data-acc="todo" class="btn">Mostrar todo</button>
+    <button type="button" data-acc="reset" class="btn">↺ Reiniciar</button>
+    <span class="pap-cont" data-contador aria-live="polite"></span>
+  </footer>
+</section>
+
+<script>
+  import '../scripts/revelar';
+</script>

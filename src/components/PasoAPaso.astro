@@ -1,0 +1,36 @@
+---
+/**
+ * Contenedor de una deducción o despeje. Cada hijo <Paso> se revela con "Siguiente paso".
+ * Uso:
+ * <PasoAPaso titulo="Despejar r">
+ *   <Paso expr="v = \dfrac{2\pi r}{T}" inicio>Partimos de…</Paso>
+ *   <Paso op="\times T" opTexto="en ambos lados" expr="vT = 2\pi r" herramienta="0.3">…</Paso>
+ * </PasoAPaso>
+ */
+interface Props {
+  titulo: string;
+  meta?: string; // qué queremos lograr, en una línea
+}
+const { titulo, meta } = Astro.props;
+---
+
+<section class="pap" data-revelar>
+  <header class="pap-cab">
+    <span class="pap-etq">Paso a paso</span>
+    <h4 class="pap-titulo">{titulo}</h4>
+    {meta && <p class="pap-meta">{meta}</p>}
+  </header>
+  <ol class="pap-lista">
+    <slot />
+  </ol>
+  <footer class="pap-ctrl">
+    <button type="button" data-acc="sig" class="btn btn-prim">Siguiente paso →</button>
+    <button type="button" data-acc="todo" class="btn">Mostrar todo</button>
+    <button type="button" data-acc="reset" class="btn">↺ Reiniciar</button>
+    <span class="pap-cont" data-contador aria-live="polite"></span>
+  </footer>
+</section>
+
+<script>
+  import '../scripts/revelar';
+</script>

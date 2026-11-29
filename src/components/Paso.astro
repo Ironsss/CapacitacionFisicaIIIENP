@@ -1,0 +1,33 @@
+---
+import { tex } from '../lib/tex';
+import { enlaceHerramienta } from '../lib/herramientas';
+
+interface Props {
+  expr: string; // resultado de este paso (LaTeX)
+  op?: string; // operación aplicada (LaTeX), p. ej. "\div 2\pi"
+  opTexto?: string; // complemento en texto, p. ej. "en ambos lados"
+  herramienta?: string; // id de la Unidad 0, p. ej. "0.5"
+  inicio?: boolean; // primer renglón: punto de partida
+}
+const { expr, op, opTexto, herramienta, inicio } = Astro.props;
+const exprHtml = tex(expr, true);
+const opHtml = op ? tex(op) : '';
+const h = herramienta ? enlaceHerramienta(herramienta) : null;
+---
+
+<li class:list={['paso', { 'paso-inicio': inicio }]} data-paso>
+  <div class="paso-op">
+    {inicio ? <span class="op-chip op-inicio">Partimos de</span> : op ? (
+      <span class="op-chip"><Fragment set:html={opHtml} />{opTexto && <span class="op-txt"> {opTexto}</span>}</span>
+    ) : opTexto ? <span class="op-chip"><span class="op-txt">{opTexto}</span></span> : null}
+  </div>
+  <div class="paso-expr" set:html={exprHtml} />
+  <div class="paso-porque">
+    <slot />
+    {h && (
+      <a class="herr-chip" href={h.href} title={`Repasar: ${h.titulo}`}>
+        🧰 {herramienta} · {h.titulo}
+      </a>
+    )}
+  </div>
+</li>

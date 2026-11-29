@@ -1,0 +1,44 @@
+---
+title: Física III · Guía interactiva
+description: Curso interactivo de Física III (ENP-UNAM). Movimiento de satélites y generación de energía eléctrica, con simulaciones, deducciones paso a paso y ejercicios autocalificables.
+template: splash
+hero:
+  tagline: Física III de la Escuela Nacional Preparatoria (clave 1401), explicada como curso en línea. Cada fórmula se deduce, cada despeje se justifica y cada conversión de unidades se hace a la vista.
+  actions:
+    - text: Empezar con la lección piloto
+      link: unidad-1/1-2-mcu/
+      icon: right-arrow
+    - text: Cómo usar esta guía
+      link: como-usar/
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## El curso
+
+<CardGrid>
+  <Card title="Unidad 0 · Caja de herramientas" icon="puzzle">
+    Lo que los libros dan por hecho: notación científica, conversiones, despejes, potencias, radianes, proporcionalidad y gráficas. Cada paso de las lecciones enlaza aquí.
+  </Card>
+  <Card title="Unidad 1 · Movimiento de satélites" icon="rocket">
+    Sistemas de referencia, movimiento circular, leyes de Kepler y de Newton, gravitación, energía de enlace, satélites naturales y artificiales, y el Sistema Solar. (60 h)
+  </Card>
+  <Card title="Unidad 2 · Generación de energía eléctrica" icon="setting">
+    Plantas generadoras, ley de Faraday, calor y trabajo, eficiencia, tipos de energía, piezoeléctricos, superconductores y sustentabilidad. (60 h)
+  </Card>
+  <Card title="Para el asesor" icon="open-book">
+    Planes de sesión, preconcepciones de los alumnos, prácticas de laboratorio y preguntas para diagnosticar. Busca los bloques verdes 🧑‍🏫 en cada lección.
+  </Card>
+</CardGrid>
+
+## Cómo es cada lección
+
+1. **Pregunta detonadora**: un problema real y una predicción antes de ver fórmulas.
+2. **Simulación**: explora, cambia una variable a la vez y registra datos.
+3. **El modelo**: qué significa cada símbolo y en qué unidades va.
+4. **Deducciones paso a paso**: cada renglón dice qué operación se hizo y por qué.
+5. **Ejemplos resueltos** con todas las conversiones de unidades.
+6. **Errores típicos y ejercicios** con valores aleatorios que te dicen qué te equivocaste.
+
+<LinkCard title="Lección piloto: 1.2 Movimiento circular uniforme" description="¿Qué tan rápido va la Estación Espacial? Simulación, deducción de a = v²/r y 5 ejercicios." href="unidad-1/1-2-mcu/" />
