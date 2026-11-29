@@ -31,6 +31,8 @@ export default defineConfig({
       sidebar: [
         { label: 'Inicio', link: '/' },
         { label: 'Cómo usar esta guía', link: '/como-usar/' },
+        { label: 'Diagnóstico inicial', link: '/diagnostico/' },
+        { label: 'Formulario imprimible', link: '/formulario/' },
         {
           label: 'Unidad 0 · Caja de herramientas',
           items: [
@@ -76,6 +78,14 @@ export default defineConfig({
             { label: '2.7 Materiales piezoeléctricos', link: '/unidad-2/2-7-piezoelectricos/' },
             { label: '2.8 Superconductores', link: '/unidad-2/2-8-superconductores/' },
             { label: '2.9 Sustentabilidad', link: '/unidad-2/2-9-sustentabilidad/' },
+          ],
+        },
+        {
+          label: 'Banco de problemas',
+          items: [
+            { label: 'Índice del banco', link: '/banco-problemas/' },
+            { label: 'Problemas · Unidad 1', link: '/banco-problemas/unidad-1/' },
+            { label: 'Problemas · Unidad 2', link: '/banco-problemas/unidad-2/' },
           ],
         },
         {
