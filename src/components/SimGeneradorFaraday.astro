@@ -1,0 +1,193 @@
+---
+/** Generador de corriente alterna: espira que gira en un campo magnético y fem en vivo. */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-gen>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Un generador: espira giratoria en un campo magnético</h4>
+  </header>
+
+  <div class="sim-lienzo" style="margin-top:.7rem">
+    <canvas data-canvas aria-label="Vista superior de una espira que gira en un campo magnético y gráfica de la fem generada contra el tiempo"></canvas>
+    <div class="sim-leyenda">
+      <span><i style="background:#e8590c"></i> <Fragment set:html={M(String.raw`fem $\varepsilon$`)} /></span>
+      <span><i style="background:#1c7ed6"></i> <Fragment set:html={M(String.raw`flujo $\Phi$ (escala relativa)`)} /></span>
+      <span><i style="background:#2f9e44"></i> <Fragment set:html={M(String.raw`normal $\hat n$ de la espira`)} /></span>
+    </div>
+  </div>
+
+  <div class="sim-panel" style="margin-top:.7rem">
+    <label class="sim-slider">
+      <span><span><Fragment set:html={M(String.raw`Vueltas $N$`)} /></span> <output data-out="N"></output></span>
+      <input type="range" min="1" max="200" step="1" value="100" data-in="N" />
+    </label>
+    <label class="sim-slider">
+      <span><span><Fragment set:html={M(String.raw`Campo $B$`)} /></span> <output data-out="B"></output></span>
+      <input type="range" min="0.1" max="1" step="0.05" value="0.5" data-in="B" />
+    </label>
+    <label class="sim-slider">
+      <span><span><Fragment set:html={M(String.raw`Área $A$`)} /></span> <output data-out="A"></output></span>
+      <input type="range" min="0.01" max="0.1" step="0.01" value="0.04" data-in="A" />
+    </label>
+    <label class="sim-slider">
+      <span><span><Fragment set:html={M(String.raw`Frecuencia $f$`)} /></span> <output data-out="f"></output></span>
+      <input type="range" min="1" max="60" step="1" value="60" data-in="f" />
+    </label>
+    <div class="sim-toggles">
+      <label><input type="checkbox" checked data-ver="flujo" /> <Fragment set:html={M(String.raw`Mostrar $\Phi$`)} /></label>
+      <label><input type="checkbox" data-ver="lento" /> Cámara lenta</label>
+    </div>
+    <div class="sim-botones">
+      <button type="button" class="btn" data-btn="pausa">⏸ Pausa</button>
+      <button type="button" class="btn" data-ir="0"><Fragment set:html={M(String.raw`$\theta = 0^\circ$`)} /></button>
+      <button type="button" class="btn" data-ir="0.25"><Fragment set:html={M(String.raw`$\theta = 90^\circ$`)} /></button>
+      <button type="button" class="btn" data-ir="0.5"><Fragment set:html={M(String.raw`$\theta = 180^\circ$`)} /></button>
+    </div>
+  </div>
+
+  <p class="calc-texto" style="margin:.5rem 0 0;font-size:.85rem">
+    La espira gira en «cámara lenta» para que puedas verla; la gráfica sí usa la frecuencia que eliges (a 60 Hz real, la espira da 60 vueltas cada segundo).
+  </p>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, flecha, texto, ejes } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-gen]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const inp = (k: string) => q<HTMLInputElement>(`[data-in="${k}"]`);
+    const out = (k: string) => q<HTMLOutputElement>(`[data-out="${k}"]`);
+    const ver = (k: string) => q<HTMLInputElement>(`[data-ver="${k}"]`).checked;
+
+    let st: ReturnType<typeof lienzo> | null = null;
+    let fase = 0; // en periodos (vueltas)
+    let pausa = false;
+
+    const par = () => {
+      const N = parseFloat(inp('N').value), B = parseFloat(inp('B').value);
+      const A = parseFloat(inp('A').value), f = parseFloat(inp('f').value);
+      const w = 2 * Math.PI * f;
+      return { N, B, A, f, w, emax: N * B * A * w };
+    };
+
+    function dibujar() {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      const p = par();
+      ctx.clearRect(0, 0, w, h);
+      const ancho = w < 560;
+      const pw = ancho ? w : 280, ph = ancho ? 240 : h;
+      const th = 2 * Math.PI * fase;
+      const thm = ((th % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+
+      // --- Panel A: vista superior ---
+      const cx = pw / 2, cy = ph / 2 + 6, R = Math.min(pw, ph) * 0.3;
+      for (let k = -2; k <= 2; k++) {
+        const y = cy + k * R * 0.6;
+        ctx.globalAlpha = 0.45;
+        flecha(ctx, 14, y, pw - 30, 0, col.v, 1.5);
+        ctx.globalAlpha = 1;
+      }
+      texto(ctx, 'B', pw - 14, cy - R * 1.35, col.v, { tam: 14, peso: 700, alinear: 'right' });
+      const sx = Math.sin(thm), sy = Math.cos(thm);
+      ctx.strokeStyle = col.acento; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - R * sx, cy - R * sy); ctx.lineTo(cx + R * sx, cy + R * sy); ctx.stroke();
+      ctx.lineCap = 'butt';
+      ctx.fillStyle = col.acento;
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(cx + s * R * sx, cy + s * R * sy, 6, 0, 2 * Math.PI); ctx.fill(); }
+      flecha(ctx, cx, cy, Math.cos(thm) * R * 0.85, -Math.sin(thm) * R * 0.85, col.ok, 3);
+      ctx.fillStyle = col.texto; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, 2 * Math.PI); ctx.fill();
+      // arco del ángulo θ entre B y la normal
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 28, -thm, 0); ctx.stroke();
+      texto(ctx, `θ = ${Math.round((thm * 180) / Math.PI)}°`, cx, cy + R + 30, col.texto, { tam: 13, peso: 700, alinear: 'center' });
+      texto(ctx, 'vista desde arriba (el eje es vertical)', cx, 16, col.medio, { tam: 11, alinear: 'center' });
+
+      // --- Panel B: gráfica ---
+      ctx.save();
+      const gx = ancho ? 0 : pw, gy = ancho ? ph : 0;
+      const gw = w - gx, gh = h - gy;
+      ctx.translate(gx, gy);
+      const Tms = 1000 / p.f;
+      const Y = p.emax * 1.15;
+      const { X, Y: Yy } = ejes(ctx, gw, gh, { x0: 0, x1: 2 * Tms, y0: -Y, y1: Y }, col, { x: 't (ms)', y: 'fem ε (V)' }, { x: 4, y: 4 });
+      const curva = (fn: (a: number) => number, c: string, g: number) => {
+        ctx.strokeStyle = c; ctx.lineWidth = g; ctx.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const t = (i / 240) * 2 * Tms;
+          const a = 2 * Math.PI * p.f * (t / 1000);
+          const px = X(t), py = Yy(p.emax * fn(a));
+          if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+      };
+      if (ver('flujo')) { ctx.globalAlpha = 0.8; curva(Math.cos, col.v, 2); ctx.globalAlpha = 1; }
+      curva(Math.sin, col.a, 3);
+      // cursor
+      const tc = (fase % 2) * Tms;
+      const e = p.emax * Math.sin(th);
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = col.medio; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(X(tc), Yy(-Y)); ctx.lineTo(X(tc), Yy(Y)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = col.a; ctx.beginPath(); ctx.arc(X(tc), Yy(e), 6, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1; ctx.stroke();
+      texto(ctx, `T = ${(Tms).toFixed(1)} ms`, gw - 18, 28, col.texto, { tam: 12, peso: 700, alinear: 'right' });
+      ctx.restore();
+    }
+
+    function calcular() {
+      const p = par();
+      out('N').textContent = `${p.N}`;
+      out('B').textContent = `${p.B.toFixed(2)} T`;
+      out('A').textContent = `${(p.A * 10000).toFixed(0)} cm² (${p.A.toFixed(2)} m²)`;
+      out('f').textContent = `${p.f} Hz`;
+      const thm = (((2 * Math.PI * fase) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+      const deg = Math.round((thm * 180) / Math.PI);
+      const n = (x: number) => numTex(x, 3);
+      const fi = p.B * p.A * Math.cos(thm);
+      const e = p.emax * Math.sin(thm);
+      const filas = [
+        `\\omega = 2\\pi f = 2\\pi(${n(p.f)}) = ${n(p.w)}\\un{rad/s}`,
+        `\\Phi_{\\max} = BA = (${n(p.B)})(${n(p.A)}) = ${n(p.B * p.A)}\\un{Wb}`,
+        `\\varepsilon_{\\max} = NBA\\omega = (${n(p.N)})(${n(p.B)})(${n(p.A)})(${n(p.w)}) = ${n(p.emax)}\\un{V}`,
+        `\\varepsilon_{\\text{ef}} = \\dfrac{\\varepsilon_{\\max}}{\\sqrt{2}} = ${n(p.emax / Math.SQRT2)}\\un{V}\\quad(\\text{lo que marca un voltímetro})`,
+        `\\text{Ahora: }\\theta = ${deg}^\\circ\\;\\Rightarrow\\;\\Phi = ${n(fi)}\\un{Wb},\\quad \\varepsilon = ${n(e)}\\un{V}`,
+      ];
+      q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+    }
+
+    raiz.querySelectorAll<HTMLInputElement>('[data-in]').forEach((el) => el.addEventListener('input', () => { calcular(); dibujar(); }));
+    raiz.querySelectorAll<HTMLInputElement>('[data-ver]').forEach((el) => el.addEventListener('change', () => dibujar()));
+    const bPausa = q<HTMLButtonElement>('[data-btn="pausa"]');
+    const ponPausa = (v: boolean) => { pausa = v; bPausa.textContent = pausa ? '▶ Reanudar' : '⏸ Pausa'; };
+    bPausa.addEventListener('click', () => ponPausa(!pausa));
+    raiz.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach((b) => b.addEventListener('click', () => {
+      ponPausa(true); fase = parseFloat(b.dataset.ir!); calcular(); dibujar();
+    }));
+
+    // Animación (sólo cuando la simulación está en pantalla)
+    let visible = true, ultimo = 0, cuenta = 0;
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - (ultimo || t)) / 1000) * (ver('lento') ? 0.25 : 1);
+      ultimo = t;
+      if (visible && !pausa) {
+        const vis = 0.2 + (0.8 * par().f) / 60; // vueltas por segundo en pantalla
+        fase += vis * dt;
+        if (fase > 1000) fase -= 1000;
+        dibujar();
+        if (++cuenta % 6 === 0) calcular();
+      }
+      requestAnimationFrame(bucle);
+    };
+    st = lienzo(canvas, (ancho) => (ancho < 560 ? 540 : 300), dibujar);
+    calcular();
+    requestAnimationFrame(bucle);
+  });
+</script>

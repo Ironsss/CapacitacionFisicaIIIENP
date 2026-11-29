@@ -1,0 +1,465 @@
+---
+title: 2.3 Calor, trabajo y conservación de la energía
+description: Trabajo, calor, la equivalencia caloría-joule y la primera ley de la termodinámica, con una simulación del experimento de Joule y ejercicios autocalificables.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimJouleCalor from '../../../components/SimJouleCalor.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Calcular el trabajo de una fuerza, $W = Fd\cos\theta$, y el calor que absorbe una sustancia, $Q = mc\,\Delta T$.
+- Convertir entre calorías y joules con factores unitarios (1 cal $= 4.186$ J).
+- Aplicar la primera ley de la termodinámica, $\Delta U = Q - W$, con una convención de signos clara.
+- Explicar con el experimento de Joule por qué calor y trabajo son dos formas de transferir la misma energía.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Conversión de unidades (0.2), despejes (0.3), notación científica (0.1) y trigonometría básica (0.7) para el coseno del ángulo. En cada paso de las deducciones hay un enlace 🧰 a la herramienta que se usa.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** es la base de la conservación de la energía de toda la unidad. Prepara la 2.4 (transformaciones de energía) y la 2.5 (máquinas y eficiencia).
+
+**Sesión 1:** pregunta detonadora y predicción (10 min) → trabajo $W = Fd\cos\theta$ con ejemplos de la vida diaria (15 min) → calor $Q = mc\Delta T$ y caloría ↔ joule (25 min).
+**Sesión 2:** simulación del experimento de Joule (15 min) → primera ley y convención de signos (15 min) → ejercicios en parejas (15 min) → cierre (5 min).
+
+**Preconcepciones frecuentes:**
+- "El calor es algo que los cuerpos **tienen**." El calor es energía **en tránsito** por una diferencia de temperatura; lo que un cuerpo tiene es energía interna.
+- "Calor y temperatura son lo mismo." La temperatura mide el estado térmico; el calor depende además de la masa y de la sustancia.
+- "Si empujo una pared con mucha fuerza, hago mucho trabajo." Sin desplazamiento, $W = 0$.
+- "Una cosa que pesa sostenida en el aire cansa, luego trabaja." Cansa por la fisiología del músculo, pero la física del trabajo requiere desplazamiento.
+- "Si algo se frena, su energía desaparece." Se convierte en energía interna (calor).
+
+**Pregunta para diagnosticar:** "Frotas las manos y se calientan. ¿De dónde salió ese calor?" Quienes dicen "del frote" ya intuyen la equivalencia entre trabajo y calor que demostró Joule.
+
+**Convención de signos de esta guía:** $\Delta U = Q - W$, donde $Q > 0$ es calor que **entra** al sistema y $W > 0$ es trabajo que el sistema **realiza** sobre el exterior. Algunos libros usan $\Delta U = Q + W$ con $W$ el trabajo hecho **sobre** el sistema; es la misma física con otro signo para $W$. Pida a los alumnos que identifiquen la convención de su libro antes de comparar resultados.
+
+**Simplificación explícita del temario:** el calor específico $c$ se toma constante entre 0 y 100 °C para el agua (en realidad varía menos de 1 %), y en la simulación se ignora la capacidad térmica del recipiente y las paletas.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+Frotas tus manos una contra otra en un día frío y se calientan. Un taladro que perfora metal sale caliente. Los frenos de un camión que baja por la autopista México-Cuernavaca pueden ponerse al rojo vivo. En los tres casos hay **movimiento** y también hay **calor**. ¿Qué relación tienen?
+
+Hasta el siglo XIX muchos científicos creían que el calor era un fluido invisible, el "calórico", que pasaba de un cuerpo a otro. James Prescott Joule, un cervecero inglés que hacía experimentos por afición, demostró en 1840-1850 que **trabajo mecánico y calor son equivalentes**: que se puede calentar agua simplemente agitándola.
+
+<Predice
+  pregunta="En un experimento, unas pesas caen y hacen girar unas paletas dentro de un recipiente aislado con agua. Cuando las pesas llegan al piso, ¿qué le pasó a la energía que tenían?"
+  opciones="Desapareció: cuando algo deja de moverse ya no tiene energía. || Se convirtió en energía interna del agua: el agua se calentó un poquito. || Se guardó en las paletas, que quedaron más giradas."
+  correcta={1}
+>
+
+La energía no desaparece: las pesas pierden energía potencial y el agua gana **energía interna**, lo que se nota como un aumento de temperatura. Ese es justamente el experimento de Joule, que vas a recrear en la simulación.
+
+El aumento es **muy pequeño** (de una décima de grado, o menos, por cada bajada). Medirlo con los termómetros de 1845 fue la hazaña del experimento.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimJouleCalor />
+
+**Retos de exploración** (cambia una sola variable a la vez y reinicia entre un reto y otro):
+
+1. Con los valores iniciales, suelta las pesas y observa el termómetro. ¿Cuánto sube el agua después de **una sola** bajada? ¿Y después de las 20?
+2. Duplica la **masa de agua**. ¿Qué le pasa a $\Delta T$? ¿Por qué?
+3. Obtén el mismo $\Delta T$ final con **otra** combinación de masa, altura y número de bajadas (por ejemplo, el doble de altura y la mitad de las bajadas). ¿Qué cantidad se está conservando?
+4. Sube la fricción a 30 %. ¿Cuánto baja $\Delta T$? ¿A dónde se fue esa energía "perdida"? (La barra roja ayuda).
+5. Pon la configuración más pequeña posible: 1 kg, 0.5 m, 1 bajada, 2 kg de agua y 0 % de fricción. ¿Cuánto vale $\Delta T$? ¿Un termómetro de laboratorio de escuela podría medirlo?
+
+## 3. Las ideas clave
+
+### 3.1 Trabajo mecánico
+
+En física, **hay trabajo cuando una fuerza mueve algo**. Si la fuerza $F$ es constante, apunta en la misma dirección que el desplazamiento $d$:
+
+$$
+W = F\,d
+$$
+
+La unidad es el **joule** (J): $1\text{ J} = 1\text{ N}\cdot\text{m}$. Un joule es, más o menos, lo que cuesta levantar una manzana (unos 100 g) un metro.
+
+Si la fuerza forma un ángulo $\theta$ con el desplazamiento (por ejemplo, jalas una caja con una cuerda inclinada), sólo la componente de la fuerza **en la dirección del movimiento** trabaja:
+
+$$
+W = F\,d\cos\theta
+$$
+
+- $\theta = 0^\circ$: la fuerza empuja en la dirección del movimiento, $\cos\theta = 1$ y $W = Fd$ (máximo).
+- $\theta = 90^\circ$: la fuerza es perpendicular al movimiento, $\cos\theta = 0$ y $W = 0$. Cargar una maleta caminando en horizontal: tus brazos sostienen contra el peso (hacia arriba) pero el desplazamiento es horizontal, así que ese esfuerzo no hace trabajo sobre la maleta.
+- $\theta = 180^\circ$: la fuerza se opone al movimiento, $\cos\theta = -1$ y $W = -Fd$. Es el caso de la fricción.
+
+**Caso importante: levantar un objeto.** Para subir una masa $m$ una altura $h$ con velocidad constante, la fuerza necesaria es su peso, $F = mg$, y el desplazamiento es $h$, así que $W = mgh$. Esa misma cantidad es la energía que **gana** el objeto (energía potencial), y que **pierde** al caer. Es lo que llevan las pesas de Joule.
+
+### 3.2 Calor y temperatura
+
+La **temperatura** mide qué tan caliente está algo (en el SI, en kelvin; en la vida diaria, en °C). El **calor** $Q$ es la energía que pasa de un cuerpo a otro **por una diferencia de temperatura**. Fluye del más caliente al más frío.
+
+Para calentar una sustancia sin que cambie de estado, el calor necesario es:
+
+$$
+Q = m\,c\,\Delta T
+$$
+
+donde $m$ es la masa, $\Delta T = T_{\text{final}} - T_{\text{inicial}}$ y $c$ es el **calor específico**: cuánta energía hace falta para subir 1 °C a 1 kg de esa sustancia. Para el agua:
+
+$$
+c_{\text{agua}} = 4186\ \frac{\text{J}}{\text{kg}\cdot{}^\circ\text{C}} = 1\ \frac{\text{cal}}{\text{g}\cdot{}^\circ\text{C}}
+$$
+
+Agua es una sustancia muy "resistente" a cambiar de temperatura. Por eso las costas son más templadas que el interior (el mar tarda en calentarse y en enfriarse) y por eso se usa para enfriar motores.
+
+| Sustancia | $c$ (J/(kg·°C)), valores aproximados |
+| --- | --- |
+| Agua | 4186 |
+| Aluminio | 900 |
+| Hierro o acero | 450 |
+| Cobre | 390 |
+
+<Aside type="note" title="Un cambio de 1 °C es un cambio de 1 K">
+$\Delta T$ vale lo mismo en °C que en kelvin, porque las dos escalas tienen divisiones del mismo tamaño. Por eso en $Q = mc\Delta T$ no hace falta pasar a kelvin: sólo restas.
+</Aside>
+
+### 3.3 Caloría y joule: dos unidades para lo mismo
+
+Antes de que se supiera que el calor es energía, se inventó una unidad para medirlo: la **caloría**, el calor que hace falta para subir 1 °C la temperatura de 1 g de agua. Joule midió cuántos joules de trabajo equivalen a una caloría. El valor actual es:
+
+$$
+1\text{ cal} = 4.186\text{ J}
+$$
+
+Cuando las etiquetas de los alimentos hablan de "Calorías" (con mayúscula), son **kilocalorías**: $1\text{ Cal} = 1\text{ kcal} = 1000\text{ cal} = 4186\text{ J}$.
+
+### 3.4 El experimento de Joule
+
+Joule dejó caer pesas que movían unas paletas dentro de un recipiente con agua, **aislado térmicamente**. No le daba calor al agua: sólo hacía **trabajo** sobre ella. Y aun así el agua se calentaba. Midiendo la energía mecánica que perdían las pesas ($mgh$) y el $\Delta T$ del agua, calculó cuántos joules hacen falta para calentar 1 cal (el equivalente mecánico del calor), con un resultado cercano a los $4.2$ J/cal de hoy.
+
+Por cada bajada de las pesas, el agua recibe (idealmente) $mgh$ joules, y su temperatura sube:
+
+$$
+\Delta T = \frac{mgh}{m_{\text{agua}}\,c}
+$$
+
+<PasoAPaso titulo="Deducción: el ΔT del experimento de Joule" meta="Igualamos la energía mecánica que pierden las pesas con el calor equivalente que gana el agua.">
+<Paso expr="E_{\text{pesas}} = m g h" inicio>
+Cada vez que las pesas, de masa total $m$, bajan una altura $h$, pierden energía potencial $mgh$ (sección 3.1).
+</Paso>
+<Paso op="Q = m_a\,c\,\Delta T" opTexto="(calor que gana el agua)" expr="E_{\text{agua}} = m_a\,c\,\cam{\Delta T}">
+La energía que recibe el agua, medida como calor equivalente, es $m_a c\Delta T$, con $m_a$ la masa del **agua** (no la de las pesas).
+</Paso>
+<Paso op="E_{\text{agua}} = E_{\text{pesas}}" opTexto="(conservación de la energía, sin pérdidas)" expr="m_a\,c\,\Delta T = m g h">
+Si no hay pérdidas por fricción, toda la energía que pierden las pesas la gana el agua.
+</Paso>
+<Paso op="\div (m_a c)" opTexto="en ambos lados" expr="\boxed{\Delta T = \dfrac{m g h}{m_a\,c}}" herramienta="0.3">
+$\Delta T$ está multiplicada por $m_a$ y por $c$; para dejarla sola dividimos ambos lados entre $m_a c$. Si las pesas bajan $N$ veces, la energía total es $N\,mgh$ y el resultado se multiplica por $N$.
+</Paso>
+</PasoAPaso>
+
+**Un detalle importante:** este $\Delta T$ es **minúsculo**. Con 20 kg de pesas cayendo 2 m sobre 1 kg de agua, una bajada sube el agua apenas $0.09$ °C. Joule tuvo que repetir las bajadas muchas veces y usar termómetros capaces de leer centésimas de grado, algo extraordinario en 1845. Se ve en la simulación: aunque el agua "se calienta", a simple vista no cambia de color.
+
+### 3.5 La primera ley de la termodinámica
+
+El experimento de Joule muestra que se puede aumentar la energía de un sistema (el agua) de dos maneras: dándole **calor** o haciendo **trabajo** sobre él. La primera ley dice que la energía total se conserva: lo que entra se acumula como **energía interna** $U$ (la energía de las moléculas, por su movimiento y por sus interacciones):
+
+$$
+\Delta U = Q - W
+$$
+
+**Convención de signos que usamos en toda la guía:**
+
+| Cantidad | Positiva (+) cuando... | Negativa (−) cuando... |
+| --- | --- | --- |
+| $Q$ | el sistema **recibe** calor | el sistema **cede** calor |
+| $W$ | el sistema **realiza** trabajo sobre el exterior (se expande, empuja) | el exterior realiza trabajo **sobre** el sistema (lo comprimen, lo agitan) |
+| $\Delta U$ | su energía interna **aumenta** (se calienta) | su energía interna **disminuye** (se enfría) |
+
+Aplicado al experimento de Joule (agua aislada):
+
+- Aislada $\Rightarrow$ $Q = 0$.
+- Las paletas hacen trabajo **sobre** el agua $\Rightarrow$ $W$ es negativo, $W = -mgh$ por bajada.
+- Entonces $\Delta U = 0 - (-mgh) = +mgh$: la energía interna del agua crece justo lo que perdieron las pesas.
+
+<Aside type="caution" title="¿W positivo o negativo? Pregúntate quién trabaja">
+La primera ley con $\Delta U = Q - W$ cuenta $W$ como el trabajo que hace **el sistema**. Si algo **lo agita o lo comprime desde afuera**, $W < 0$. Es el error de signo más común. Algunos libros usan $\Delta U = Q + W$ con otro convenio para $W$; si el tuyo lo hace, la física es la misma, pero el signo de $W$ en cada problema se invierte.
+</Aside>
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Trabajo" expr="W = Fd\cos\theta">J = N·m; θ entre la fuerza y el desplazamiento</Formula>
+<Formula titulo="Trabajo al levantar" expr="W = mgh">J; es la energía potencial que gana el objeto</Formula>
+<Formula titulo="Calor" expr="Q = mc\,\Delta T">J; c en J/(kg·°C)</Formula>
+<Formula titulo="Calor específico del agua" expr="c = 4186\ \dfrac{\text{J}}{\text{kg}\cdot{}^\circ\text{C}}">= 1 cal/(g·°C)</Formula>
+<Formula titulo="Caloría y joule" expr="1\text{ cal} = 4.186\text{ J}">1 Cal = 1 kcal = 4186 J</Formula>
+<Formula titulo="Primera ley" expr="\Delta U = Q - W">Q entra (+); W lo hace el sistema (+)</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="300 kcal a joules (una concha, aproximadamente)"
+  inicio="300|kcal"
+  factores="1000|cal|1|kcal :: 4.186|J|1|cal"
+  porques="Una kilocaloría son 1000 calorías; «kcal» va abajo para tacharse. || Una caloría son 4.186 joules; «cal» va abajo para tacharse con la de arriba."
+  calculo="300\times 1000\times 4.186\un{J}"
+  resultado="1.26\times 10^{6}\un{J}"
+/>
+
+<Conversor
+  titulo="5000 J a calorías"
+  inicio="5000|J"
+  factores="1|cal|4.186|J"
+  porques="Una caloría son 4.186 J. Como queremos que se tachen los joules, «J» va abajo."
+  calculo="\dfrac{5000}{4.186}\un{cal}"
+  resultado="1194\un{cal}"
+/>
+
+<Conversor
+  titulo="El calor específico del agua de cal/(g·°C) a J/(kg·°C)"
+  inicio="1|cal|g"
+  factores="4.186|J|1|cal :: 1000|g|1|kg"
+  porques="Una caloría son 4.186 J, así que los J van arriba y «cal» abajo. || Un kilogramo son 1000 g. Los gramos estaban abajo, así que el factor lleva «g» arriba para tacharlos y «kg» abajo."
+  calculo="1\times 4.186\times 1000\un{J/kg}"
+  resultado="4186\un{J/kg}"
+/>
+
+<Aside type="tip" title="Los °C van de pasajeros">
+En el tercer ejemplo se dejó fuera el «°C» para simplificar: es una unidad de $\Delta T$ que se queda igual en ambos lados. El resultado completo es $4186\ \text{J}/(\text{kg}\cdot{}^\circ\text{C})$.
+</Aside>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: Jalar una caja con una cuerda
+
+Jalas una caja por el piso con una cuerda que forma $30^\circ$ con el suelo, con una fuerza de $150$ N, a lo largo de $4.0$ m. ¿Cuánto trabajo haces sobre la caja?
+
+<PasoAPaso titulo="Trabajo con fuerza inclinada">
+<Paso expr="W = F\,d\cos\theta" inicio>
+La fuerza no apunta en la dirección del movimiento: sólo su componente horizontal ayuda a mover la caja, por eso aparece $\cos\theta$.
+</Paso>
+<Paso op="\text{sustituir}" expr="W = (150\un{N})(4.0\un{m})\cos 30^\circ">
+Los datos ya están en unidades del SI. El ángulo es el que hay entre la cuerda y el desplazamiento (horizontal).
+</Paso>
+<Paso op="\cos 30^\circ = 0.866" expr="W = (150)(4.0)(\cam{0.866})" herramienta="0.7">
+Calculamos el coseno con la calculadora en grados.
+</Paso>
+<Paso op="150\times 4.0 = 600" expr="W = 600\times 0.866 = \boxed{520\un{J}}">
+Haces unos 520 J. Si jalaras horizontalmente ($\theta = 0^\circ$) serían 600 J: el ángulo "desperdicia" parte de tu fuerza hacia arriba.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: Calentar el agua del café
+
+¿Cuánta energía se necesita para calentar un vaso de agua ($0.25$ kg, o sea $250$ mL) de $20$ °C a $90$ °C? Si una cafetera eléctrica da $1500$ W, ¿cuánto tarda, suponiendo que todo va al agua?
+
+<PasoAPaso titulo="Calor para el café">
+<Paso expr="\Delta T = T_f - T_i = 90 - 20 = \cam{70\,^\circ\text{C}}" inicio>
+El cambio de temperatura es final menos inicial.
+</Paso>
+<Paso op="Q = m c\,\Delta T" expr="Q = (0.25\un{kg})\left(4186\ \dfrac{\text{J}}{\text{kg}\cdot{}^\circ\text{C}}\right)(70\,^\circ\text{C})">
+Sustituimos con las unidades: kg y °C se tachan, y queda J.
+</Paso>
+<Paso op="0.25\times 4186 = 1046.5" expr="Q = (1046.5)(70) = \boxed{7.33\times 10^{4}\un{J}}" herramienta="0.1">
+$1046.5\times 70 = 73\,255$ J, es decir, unos $73$ kJ.
+</Paso>
+<Paso op="1\text{ W} = 1\text{ J/s}" expr="P = \dfrac{Q}{t}" herramienta="0.3">
+Un watt es un joule por segundo, así que potencia es energía entre tiempo.
+</Paso>
+<Paso op="\text{intercambiar } P \text{ y } t" opTexto="despejar t" expr="t = \dfrac{Q}{P} = \dfrac{73\,255\un{J}}{1500\un{W}} = \boxed{49\un{s}}" herramienta="0.3">
+Tardaría unos 49 s, en el caso ideal. En la práctica se pierde calor a los alrededores y tarda un poco más (la eficiencia llega en la lección 2.5). En kilocalorías: $73\,255/4186 = 17.5$ kcal.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: El experimento de Joule
+
+Dos pesas con una masa total de $20$ kg caen $2.0$ m sobre una pequeña turbina de paletas, dentro de $1.0$ kg de agua aislada. Calcula la energía por bajada, el $\Delta T$ tras una bajada y tras $20$ bajadas, suponiendo $100\%$ de eficiencia.
+
+<PasoAPaso titulo="Cuánto sube la temperatura">
+<Paso expr="E_1 = m g h = (20\un{kg})(9.8\un{m/s^2})(2.0\un{m})" inicio>
+La energía potencial que pierden las pesas en una bajada (sección 3.1).
+</Paso>
+<Paso op="20\times 9.8\times 2.0" expr="E_1 = \boxed{392\un{J}}">
+Es poca energía: lo que gasta un foco de 40 W en unos 10 segundos.
+</Paso>
+<Paso op="\Delta T = \dfrac{E}{m_a c}" opTexto="(una bajada)" expr="\Delta T_1 = \dfrac{392\un{J}}{(1.0\un{kg})(4186\un{J/(kg\cdot{}^\circ C)})}" herramienta="0.3">
+Usamos el resultado de la sección 3.4, con la masa de agua $m_a = 1.0$ kg.
+</Paso>
+<Paso op="392 \div 4186" expr="\Delta T_1 = \boxed{0.094\,^\circ\text{C}}">
+Menos de una décima de grado por cada bajada.
+</Paso>
+<Paso op="20\ \text{bajadas}" expr="\Delta T_{20} = 20\times 0.0936 = \boxed{1.9\,^\circ\text{C}}">
+Con 20 bajadas la energía es $20\times 392 = 7840$ J y el aumento es $7840/4186 = 1.87$ °C. Con una fricción del 10 % sólo llegaría al agua el 90 %: $0.9\times 1.87 \approx 1.69$ °C. Por eso Joule cuidó tanto la fricción de las poleas.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="¿Y en el experimento real?">
+Esta versión usa pesas y agua que dan un aumento más fácil de ver que el del experimento original. El efecto real que midió Joule fue de una fracción de grado en total, y por eso necesitó termómetros capaces de leer centésimas de grado, mucho más finos que los de su época. Hoy el experimento se reproduce con un agitador motorizado.
+</Aside>
+
+### Ejemplo 4: Primera ley en un gas
+
+Un gas dentro de un cilindro recibe $500$ J de calor y se expande, empujando un émbolo, de modo que hace $200$ J de trabajo. ¿Cuánto cambia su energía interna? Después se comprime (le hacen $250$ J de trabajo) y cede $100$ J de calor al ambiente. ¿Y ahora?
+
+<PasoAPaso titulo="Primera ley con signos">
+<Paso expr="\Delta U = Q - W" inicio>
+Con nuestra convención: $Q > 0$ si **entra** calor y $W > 0$ si el sistema **hace** trabajo.
+</Paso>
+<Paso op="Q = +500,\ W = +200" opTexto="(expansión)" expr="\Delta U = 500 - 200 = \boxed{+300\un{J}}">
+Entra calor ($Q = +500$ J) y el gas trabaja sobre el émbolo ($W = +200$ J). Lo que sobra se queda como energía interna: el gas se calienta.
+</Paso>
+<Paso op="Q = -100,\ W = -250" opTexto="(compresión)" expr="\Delta U = (-100) - (-250)">
+Ahora el gas **cede** calor ($Q = -100$ J) y el exterior trabaja **sobre** él ($W = -250$ J, negativo porque el trabajo no lo hace el gas).
+</Paso>
+<Paso op="-100 + 250" opTexto="menos por menos" expr="\Delta U = \boxed{+150\un{J}}">
+Restar un número negativo equivale a sumarlo. La compresión metió $250$ J, se escaparon $100$ J como calor y quedan $150$ J en la energía interna. Es lo que ocurre al inflar una llanta con una bomba: se calienta.
+</Paso>
+</PasoAPaso>
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar ΔT de Q = m c ΔT">
+<Paso expr="Q = m\,c\,\Delta T" inicio>
+La incógnita $\Delta T$ está multiplicada por $m$ y por $c$.
+</Paso>
+<Paso op="\div (m c)" opTexto="en ambos lados" expr="\boxed{\Delta T = \dfrac{Q}{\cam{m\,c}}}" herramienta="0.3">
+Lo contrario de multiplicar es dividir. A la derecha, $\dfrac{m c\Delta T}{m c} = \Delta T$.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar m de Q = m c ΔT">
+<Paso expr="Q = m\,c\,\Delta T" inicio>
+Ahora la incógnita es la masa.
+</Paso>
+<Paso op="\div (c\,\Delta T)" opTexto="en ambos lados" expr="\boxed{m = \dfrac{Q}{\cam{c\,\Delta T}}}" herramienta="0.3">
+Dividimos entre todo lo que multiplica a $m$: el calor específico y el cambio de temperatura.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar Q de ΔU = Q − W">
+<Paso expr="\Delta U = Q - W" inicio>
+La incógnita $Q$ está restando a $W$ (aparece con signo positivo y $W$ con negativo).
+</Paso>
+<Paso op="+ W" opTexto="en ambos lados" expr="\boxed{Q = \Delta U + \cam{W}}" herramienta="0.3">
+Lo contrario de restar $W$ es sumar $W$. Verifica con el ejemplo 4: $300 + 200 = 500$ J. ✓
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Olvidar el $\cos\theta$** en $W = Fd\cos\theta$ cuando la fuerza está inclinada, o usar el seno.
+2. **Creer que sostener algo sin moverlo hace trabajo.** Sin desplazamiento, $W = 0$.
+3. **Usar la masa de las pesas** donde va la masa del agua en $Q = mc\Delta T$ (o al revés).
+4. **No pasar a kilogramos y joules.** Con $c = 4186$ J/(kg·°C) la masa va en **kg**; si te dan gramos, divide entre 1000.
+5. **Confundir Cal y cal.** $1\text{ Cal} = 1000\text{ cal} = 4186\text{ J}$.
+6. **Equivocarse con los signos en $\Delta U = Q - W$.** Si el sistema es agitado o comprimido, $W < 0$. Y si cede calor, $Q < 0$.
+7. **Creer que el calor "se gasta"**. La energía mecánica que desaparece al frenar se convierte en energía interna; la energía total se conserva.
+8. **Pensar que $\Delta T$ en °C y en K son distintas.** Una diferencia de 1 °C es una diferencia de 1 K.
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="Trabajo al jalar una carretilla"
+  nivel="básico"
+  vars="F=20:200:10; d=1:10:1; th=0:60:15"
+  enunciado="Jalas una carretilla con una fuerza de [[F]] N que forma [[th]]° con la horizontal, a lo largo de [[d]] m. ¿Cuánto trabajo haces?"
+  respuesta="F*d*cos(th*pi/180)"
+  unidad="\text{J}"
+  pistas="Sólo cuenta la componente de la fuerza en la dirección del movimiento: $W = Fd\cos\theta$. || Sustituye con la calculadora en grados."
+  solucion="$W = Fd\cos\theta = ([[F]])([[d]])\cos([[th]]^\circ)$. || $W = [[= F*d|4]]\times [[= cos(th*pi/180)|4]] \approx [[= F*d*cos(th*pi/180)]]\un{J}$."
+  errores="F*d :: Olvidaste el $\cos\theta$: la fuerza está inclinada. || F*d*sin(th*pi/180) :: Usaste el seno. Con la fuerza inclinada un ángulo $\theta$ respecto al movimiento, la componente útil es $F\cos\theta$."
+/>
+
+<Ejercicio
+  titulo="Calentar agua"
+  nivel="básico"
+  vars="m=0.5:3:0.5; dT=5:60:5"
+  enunciado="¿Cuánto calor hay que darle a [[m]] kg de agua para subir su temperatura [[dT]] °C? Usa $c = 4186$ J/(kg·°C)."
+  respuesta="m*4186*dT"
+  unidad="\text{J}"
+  pistas="Usa $Q = mc\Delta T$. || La masa ya está en kg, así que sólo multiplica los tres números."
+  solucion="$Q = mc\Delta T = ([[m]])(4186)([[dT]])$. || $Q \approx [[= m*4186*dT]]\un{J}$."
+  errores="m*4186 :: Olvidaste multiplicar por $\Delta T$. || m*dT :: Olvidaste el calor específico del agua."
+/>
+
+<Ejercicio
+  titulo="De Calorías de alimento a joules"
+  nivel="intermedio"
+  vars="k=100:600:50"
+  enunciado="Un alimento dice que aporta [[k]] Calorías (con mayúscula, o sea, kilocalorías). ¿Cuántos joules son? (1 cal = 4.186 J)."
+  respuesta="k*1000*4.186"
+  unidad="\text{J}"
+  pistas="Una Caloría de etiqueta es una kilocaloría: 1000 cal. || Multiplica por 1000 para pasar a calorías y por 4.186 para pasar a joules."
+  solucion="$[[k]]\un{kcal}\times\dfrac{1000\un{cal}}{1\un{kcal}}\times\dfrac{4.186\un{J}}{1\un{cal}}$. || $E = ([[k]])(1000)(4.186) \approx [[= k*1000*4.186]]\un{J}$."
+  errores="k*4.186 :: Olvidaste que una Caloría de etiqueta son 1000 cal. || k*1000/4.186 :: Dividiste entre 4.186; los joules son **más** que las calorías, así que se multiplica."
+/>
+
+<Ejercicio
+  titulo="Primera ley"
+  nivel="intermedio"
+  vars="Q=100:800:50; W=50:400:50"
+  enunciado="Un sistema recibe [[Q]] J de calor y realiza [[W]] J de trabajo sobre su entorno. ¿Cuánto cambia su energía interna? (Con signo)."
+  respuesta="Q-W"
+  unidad="\text{J}"
+  sinDiagnostico
+  pistas="Con nuestra convención, $Q > 0$ cuando entra calor y $W > 0$ cuando el sistema hace trabajo. || $\Delta U = Q - W$."
+  solucion="Entra calor ($Q = +[[Q]]$ J) y el sistema hace trabajo ($W = +[[W]]$ J). || $\Delta U = Q - W = [[Q]] - [[W]] = [[= Q-W|0]]\un{J}$."
+  errores="Q+W :: Sumaste el trabajo, pero el trabajo que **hace el sistema** sale de su energía interna, así que se resta."
+/>
+
+<Ejercicio
+  titulo="Experimento de Joule"
+  nivel="reto"
+  vars="mp=5:25:5; h=1:3:0.5; n=10:30:5; ma=0.5:2:0.5"
+  enunciado="Unas pesas de [[mp]] kg en total caen [[h]] m, [[n]] veces seguidas, haciendo girar unas paletas dentro de [[ma]] kg de agua aislada (sin pérdidas). ¿Cuánto sube la temperatura del agua? (Usa $g = 9.8$ m/s² y $c = 4186$ J/(kg·°C))."
+  respuesta="mp*9.8*h*n/(ma*4186)"
+  unidad="{}^\circ\text{C}"
+  pistas="La energía de una bajada es $mgh$, y con $n$ bajadas es $n\,mgh$. || Esa energía es el calor que gana el agua: $n\,mgh = m_a c\,\Delta T$. Despeja $\Delta T$."
+  solucion="$E = n\,m g h = ([[n]])([[mp]])(9.8)([[h]]) = [[= n*mp*9.8*h|4]]\un{J}$. || $\Delta T = \dfrac{E}{m_a c} = \dfrac{[[= n*mp*9.8*h|4]]}{([[ma]])(4186)}$. || $\Delta T \approx [[= mp*9.8*h*n/(ma*4186)]]\un{^\circ C}$."
+  errores="mp*9.8*h/(ma*4186) :: Calculaste una sola bajada; son $n$ bajadas seguidas. || mp*9.8*h*n/4186 :: Olvidaste dividir entre la masa del agua. || mp*h*n/(ma*4186) :: Olvidaste la gravedad: la energía potencial es $mgh$."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Explicar cuándo una fuerza hace trabajo y cuándo no (por ejemplo, al cargar una maleta caminando).
+- [ ] Calcular $W = Fd\cos\theta$ con la calculadora en el modo angular correcto.
+- [ ] Calcular $Q = mc\Delta T$ y despejar cualquiera de sus variables.
+- [ ] Convertir calorías, kilocalorías y joules escribiendo los factores de conversión.
+- [ ] Aplicar $\Delta U = Q - W$ con los signos correctos y decir qué convención usas.
+- [ ] Explicar por qué en el experimento de Joule $Q = 0$ y aun así el agua se calienta.
+- [ ] Decir por qué el $\Delta T$ del experimento de Joule es tan pequeño.
+
+**Siguiente:** en la [**2.4 (Transformaciones de la energía)**](../2-4-transformaciones-energia/) verás cómo esa misma energía cambia de forma, y en la [**2.5 (Máquinas y eficiencia)**](../2-5-maquinas-eficiencia/) por qué nunca se aprovecha toda. Del lado eléctrico, la [lección 2.2 (Ley de Faraday)](../2-2-ley-faraday/) muestra cómo el trabajo mecánico de una turbina se vuelve electricidad.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: calor específico por mezclas.** Material: un vaso de unicel con tapa, un termómetro de laboratorio, agua tibia, una pieza de metal (tuercas o balines de acero, de masa conocida), una balanza y agua a temperatura ambiente.
+
+1. Mide la masa del agua del vaso ($m_a$, $\sim 100$ g) y su temperatura inicial $T_a$.
+2. Calienta el metal en agua hirviendo (100 °C) y pásalo rápido al vaso. Agita y registra la temperatura de equilibrio $T_e$.
+3. Con $Q_{\text{cedido}} = Q_{\text{ganado}}$: $m_m c_m (100 - T_e) = m_a c_a (T_e - T_a)$. Despeja $c_m$ y compárala con el valor de la tabla (acero $\approx 450$ J/(kg·°C)).
+4. Calcula el error porcentual y discute las fuentes de error (pérdida de calor al pasar el metal, calor que absorbe el vaso).
+
+**Variables a controlar (1.12):** la misma masa de agua, el metal bien seco, y pasarlo con rapidez. Repite 3 veces y promedia (1.14).
+
+**Preguntas de cierre:** Si las pérdidas de calor fueran importantes, ¿el $c_m$ que calculas sale mayor o menor que el real? (Menor: parte del calor que cedió el metal no se contó en el agua). ¿Qué pasaría con el $\Delta T$ del experimento de Joule si el recipiente no estuviera aislado?
+
+**Para quien va adelantado:** que compare la energía cinética de un auto de 1000 kg a 20 m/s ($\tfrac{1}{2}mv^2 = 200\,000$ J) con la que se necesita para calentar $8$ kg de acero de freno: $\Delta T = 200\,000/(8)(450) \approx 56$ °C si todo se convirtiera en calor del freno. (La energía cinética se estudia a fondo en la 2.4).
+
+</NotaAsesor>

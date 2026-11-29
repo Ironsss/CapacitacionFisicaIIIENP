@@ -1,0 +1,471 @@
+---
+title: 2.2 Ley de Faraday e inducción electromagnética
+description: Flujo magnético, ley de Faraday, ley de Lenz y el generador de espira giratoria; de dónde salen los 60 Hz de la red, con simulación y ejercicios autocalificables.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimGeneradorFaraday from '../../../components/SimGeneradorFaraday.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Calcular el flujo magnético que atraviesa una espira, $\Phi = BA\cos\theta$.
+- Aplicar la ley de Faraday, $\varepsilon = -N\,\Delta\Phi/\Delta t$, y explicar con la ley de Lenz qué significa el signo menos.
+- Deducir paso a paso que una espira que gira produce $\varepsilon = NBA\omega\sin\omega t$.
+- Relacionar $\omega = 2\pi f$ con los 60 Hz de la red eléctrica mexicana.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Despejes (0.3), notación científica (0.1), conversión de unidades (0.2) y, sobre todo, ángulos, radianes y trigonometría (0.7). Del movimiento circular necesitas $\omega = 2\pi f$ y $\theta = \omega t$ de la [lección 1.2](../../unidad-1/1-2-mcu/).
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** es el corazón de la Unidad 2: explica cómo se genera la electricidad que llega a casa. Conecta con la 2.1 (plantas y transmisión) y prepara la 2.5 (máquinas y eficiencia).
+
+**Sesión 1:** pregunta detonadora y predicción (10 min) → demostración con imán y bobina, o la simulación con $\theta$ fijo (15 min) → flujo $\Phi = BA\cos\theta$ y ley de Faraday con ejemplos (25 min).
+**Sesión 2:** ley de Lenz (10 min) → deducción de $\varepsilon = NBA\omega\sin\omega t$ (15 min) → 60 Hz y ejercicios en parejas (20 min) → cierre (5 min).
+
+**Preconcepciones frecuentes:**
+- "Hay fem cuando hay campo magnético." No: hace falta que el flujo **cambie**. Un imán quieto junto a una bobina no genera nada.
+- "La fem es máxima cuando el flujo es máximo." Es al revés: la fem depende de **qué tan rápido cambia** el flujo, y éste cambia más rápido justo cuando su valor pasa por cero.
+- "El signo menos significa que la fem es negativa." Es una regla de dirección (Lenz), no que la cantidad sea menor que cero.
+- "Un generador crea energía." Convierte energía mecánica en eléctrica; la energía no se crea (se verá a fondo en 2.3 y 2.4).
+
+**Pregunta para diagnosticar:** "Si pego un imán a una bobina conectada a un foco, ¿se prende?" Quienes dicen que sí no han separado campo de variación de campo.
+
+**Simplificación explícita del temario:** tratamos la fem como si la espira girara y el campo estuviera fijo. En las plantas reales casi siempre es al revés (el rotor es un electroimán que gira y las bobinas están fijas en el estator) y hay tres fases; la física del flujo cambiante es la misma.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+En México, el enchufe de tu casa entrega unos **127 V** que cambian de signo **60 veces por segundo**. Esa electricidad nace en lugares como Laguna Verde (nuclear), Cerro Prieto (geotérmica) o las presas del Grijalva, y en todos ocurre lo mismo: **algo gira**. Una turbina, movida por vapor, agua o viento, hace girar un generador.
+
+Pero un generador no tiene pilas ni reacciones químicas. Sólo tiene alambre de cobre e imanes. ¿Cómo puede un imán, que parece inerte, empujar a los electrones por un alambre?
+
+<Predice
+  pregunta="Una espira (un aro de alambre) gira con rapidez constante dentro de un campo magnético uniforme. ¿En qué posición de la espira es mayor la fem que aparece en ella?"
+  opciones="Cuando el plano de la espira es perpendicular al campo (el campo la atraviesa de frente, flujo máximo). || Cuando el plano de la espira es paralelo al campo (el campo la roza, flujo cero). || Es igual en todas las posiciones, porque el campo y la rapidez son constantes."
+  correcta={1}
+>
+
+Parece raro, pero la fem es máxima cuando el campo **roza** la espira, es decir, cuando el flujo vale cero. La fem no depende de cuánto flujo hay, sino de **qué tan rápido está cambiando**. Y el flujo $\Phi = BA\cos\theta$ cambia más rápido justo al pasar por cero (la gráfica del coseno es más empinada ahí).
+
+Compruébalo en la simulación: pausa con los botones $\theta = 0^\circ$ y $\theta = 90^\circ$ y compara la fem en cada caso.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimGeneradorFaraday />
+
+**Retos de exploración** (cambia una sola variable a la vez y anota lo que pasa):
+
+1. Deja la espira girando y mira las dos curvas. ¿Cuándo vale cero la fem (curva naranja)? ¿Qué ángulo $\theta$ tiene la espira en ese momento? ¿Y el flujo (curva azul)?
+2. Duplica $N$ (por ejemplo de 50 a 100). ¿Cuántas veces crece $\varepsilon_{\max}$? Haz lo mismo con $B$ y con $A$.
+3. Baja la frecuencia de 60 Hz a 30 Hz. ¿Qué le pasa a la **altura** de la onda? ¿Y a su **periodo** $T$ (mira el eje del tiempo)? La altura depende de $f$ porque $\omega = 2\pi f$ aparece en $\varepsilon_{\max}$.
+4. Pon $N = 100$, $B = 0.5$ T, $A = 0.04$ m² y $f = 60$ Hz. ¿Cuánto vale $\varepsilon_{\max}$? Guarda ese dato: lo vas a calcular a mano en la sección 5.
+5. Busca los valores que den $\varepsilon_{\text{ef}} \approx 127$ V sin dejar de usar 60 Hz. ¿Hay una sola combinación posible?
+
+## 3. Las ideas clave
+
+### 3.1 El campo magnético y su flujo
+
+El **campo magnético** $B$ se mide en **teslas** (T). Un imán de refrigerador produce unos $0.005$ T cerca de su superficie, y los electroimanes de un generador grande, del orden de $1$ T.
+
+Lo que importa para inducir una fem no es el campo solo, sino cuánto campo **atraviesa** la espira. Eso se llama **flujo magnético**:
+
+$$
+\Phi = B\,A\cos\theta
+$$
+
+donde $A$ es el área de la espira y $\theta$ es el ángulo entre el campo $\vec B$ y la **normal** de la espira, una flecha perpendicular a su plano (la flecha verde de la simulación).
+
+- Si el campo atraviesa la espira de frente, $\theta = 0^\circ$, $\cos\theta = 1$ y el flujo es máximo: $\Phi = BA$.
+- Si el campo roza la espira, $\theta = 90^\circ$, $\cos\theta = 0$ y el flujo es cero.
+- Si $\theta = 180^\circ$, $\cos\theta = -1$: el campo la atraviesa en sentido contrario y el flujo es negativo.
+
+La unidad del flujo es el **weber** (Wb): $1\text{ Wb} = 1\text{ T}\cdot\text{m}^2$.
+
+<Aside type="caution" title="El ángulo es con la normal, no con el plano">
+Un error muy común es medir $\theta$ entre el campo y el plano de la espira. Si lo haces así, intercambias seno y coseno. Revisa siempre: cuando el campo atraviesa de frente, el flujo debe ser **máximo**.
+</Aside>
+
+### 3.2 Tres formas de cambiar el flujo
+
+Como $\Phi = BA\cos\theta$, el flujo sólo puede cambiar si cambia alguno de sus tres factores:
+
+1. **$B$**: acercar o alejar un imán, o variar la corriente de un electroimán (así funciona un transformador, tema de la 2.1).
+2. **$A$**: estirar o encoger la espira dentro del campo.
+3. **$\theta$**: **girar** la espira. Esto es lo que hace un generador.
+
+### 3.3 La ley de Faraday
+
+Michael Faraday descubrió en 1831 que una fem aparece **sólo mientras el flujo cambia**, y que es tanto mayor cuanto más rápido cambia y cuantas más vueltas tiene la bobina:
+
+$$
+\varepsilon = -N\,\frac{\Delta\Phi}{\Delta t}
+$$
+
+donde $N$ es el número de vueltas, $\Delta\Phi = \Phi_{\text{final}} - \Phi_{\text{inicial}}$ y $\Delta t$ el tiempo que tardó el cambio. Con $\Delta t$ grande obtienes la fem **media** en ese intervalo; con $\Delta t$ muy pequeño, la fem en un instante.
+
+Las unidades cuadran: $\dfrac{\text{Wb}}{\text{s}} = \dfrac{\text{T}\cdot\text{m}^2}{\text{s}} = \text{V}$. Es decir, $1\text{ V} = 1\text{ Wb/s}$.
+
+Fíjate en el papel de $N$: cada vuelta de la bobina siente el mismo flujo, y sus fem **se suman en serie**. Por eso los generadores y los transformadores usan cientos o miles de vueltas.
+
+### 3.4 El signo menos: la ley de Lenz
+
+El signo menos de la ley de Faraday dice **hacia dónde** circula la corriente inducida. La **ley de Lenz** lo enuncia así:
+
+> La corriente inducida circula en el sentido que **se opone al cambio de flujo** que la produce.
+
+Piénsalo como una especie de "inercia magnética": la espira se resiste a que le cambien el flujo.
+
+| Qué le pasa al flujo | El campo que crea la corriente inducida... |
+| --- | --- |
+| Aumenta | va en sentido **contrario** al campo original (intenta frenar el aumento) |
+| Disminuye | va en el **mismo** sentido que el campo original (intenta compensar la pérdida) |
+
+<Predice
+  titulo="Imán y bobina"
+  pregunta="Acercas el polo norte de un imán a una bobina. La bobina conectada a un foco se enciende un instante. ¿Qué cara de la bobina (la más cercana al imán) se comporta como polo norte o sur?"
+  opciones="Polo sur: atrae al imán y lo ayuda a entrar. || Polo norte: repele al imán y se opone a que se acerque. || Ninguno; la bobina no es un imán."
+  correcta={1}
+>
+
+Al acercar el imán, el flujo que atraviesa la bobina **aumenta**. Por Lenz, la corriente inducida crea un campo que se **opone** a ese aumento: la cara cercana se vuelve polo norte y **repele** el imán. Por eso cuesta trabajo empujarlo.
+
+Y ahí está la conservación de la energía: ese trabajo que tú haces contra la repulsión es justamente la energía que sale como corriente. Si el signo fuera el contrario, el imán sería atraído, aceleraría y generaría aún más corriente, **energía gratis**, lo cual es imposible. El signo menos es la conservación de la energía vista desde el electromagnetismo.
+
+</Predice>
+
+### 3.5 El generador de espira giratoria
+
+Ahora juntamos todo. Una espira de área $A$ con $N$ vueltas gira con velocidad angular constante $\omega$ dentro de un campo uniforme $B$. Empezamos a contar el tiempo cuando la espira está de frente al campo ($\theta = 0$).
+
+<PasoAPaso titulo="Deducción: de la ley de Faraday a ε = NBAω sen ωt" meta="Sin cálculo diferencial: usamos un intervalo Δt muy pequeño y la aproximación del seno para ángulos chicos.">
+<Paso expr="\Phi = B\,A\cos\theta" inicio>
+El flujo a través de la espira en cualquier posición (sección 3.1).
+</Paso>
+<Paso op="\theta = \omega t" opTexto="(movimiento circular uniforme)" expr="\Phi(t) = BA\cos(\cam{\omega t})" herramienta="0.7">
+Como la espira gira con $\omega$ constante, el ángulo crece con el tiempo igual que en el MCU (lección 1.2): $\omega = \Delta\theta/\Delta t$, y si $\theta = 0$ cuando $t = 0$, entonces $\theta = \omega t$.
+</Paso>
+<Paso op="t \to t + \Delta t" opTexto="un instante después" expr="\Delta\Phi = BA\left[\cos(\omega t + \cam{\omega\,\Delta t}) - \cos(\omega t)\right]">
+La ley de Faraday pide el **cambio** de flujo $\Delta\Phi = \Phi_{\text{final}} - \Phi_{\text{inicial}}$. El flujo final es el de un instante $\Delta t$ después. Llamemos $\delta = \omega\,\Delta t$ al ángulo extra que giró la espira en ese instante.
+</Paso>
+<Paso op="\cos(a+\delta) = \cos a\cos\delta - \sin a\sin\delta" opTexto="identidad trigonométrica" expr="\Delta\Phi = BA\left[\cos\omega t\,\cos\delta - \sin\omega t\,\sin\delta - \cos\omega t\right]" herramienta="0.7">
+Desarrollamos el coseno de una suma con la identidad de arriba, tomando $a = \omega t$.
+</Paso>
+<Paso op="\cos\delta \approx 1,\;\; \sin\delta \approx \delta" opTexto="(δ muy pequeño, en radianes)" expr="\Delta\Phi \approx BA\left[\cos\omega t - \sin\omega t\cdot\cam{\delta} - \cos\omega t\right]" herramienta="0.7">
+Si $\Delta t$ es diminuto, $\delta$ es un ángulo muy pequeño. En **radianes**, para ángulos pequeños $\sin\delta \approx \delta$ y $\cos\delta \approx 1$ (por ejemplo, $\sin 0.01 = 0.0099998$). Esto sólo funciona en radianes, por eso $\omega$ debe estar en rad/s.
+</Paso>
+<Paso op="\cos\omega t - \cos\omega t = 0" opTexto="se cancelan" expr="\Delta\Phi \approx -BA\,\sin\omega t\cdot\cam{\omega\,\Delta t}">
+Los dos términos con $\cos\omega t$ son iguales y de signo contrario: se cancelan. Sustituimos $\delta = \omega\,\Delta t$.
+</Paso>
+<Paso op="\div \Delta t" opTexto="en ambos lados" expr="\frac{\Delta\Phi}{\Delta t} = -BA\omega\sin\omega t" herramienta="0.3">
+La ley de Faraday usa $\Delta\Phi/\Delta t$, así que dividimos entre $\Delta t$. A la derecha se cancela el $\Delta t$ que habíamos dejado: $\dfrac{\omega\,\Delta t}{\Delta t} = \omega$.
+</Paso>
+<Paso op="\varepsilon = -N\,\dfrac{\Delta\Phi}{\Delta t}" opTexto="Faraday" expr="\varepsilon = -N\left(-BA\omega\sin\omega t\right)">
+Sustituimos en la ley de Faraday. Fíjate que aparece un signo menos multiplicando a otro.
+</Paso>
+<Paso op="(-)(-) = +" expr="\boxed{\varepsilon = \cam{N B A\,\omega}\,\sin\omega t}">
+Menos por menos da más. El factor $NBA\omega$ es la **amplitud** (fem máxima): $\varepsilon_{\max} = NBA\omega$. Observa que el $\omega$ de la derivada viene "de regalo" del coseno, y por eso un generador más rápido da más voltaje.
+</Paso>
+</PasoAPaso>
+
+Interpretación: la fem es una **onda seno** que oscila entre $+\varepsilon_{\max}$ y $-\varepsilon_{\max}$. Cambia de signo dos veces por vuelta, y eso es **corriente alterna**. Y como el flujo es $\cos\omega t$ y la fem es $\sin\omega t$, están **desfasadas un cuarto de vuelta** (lo que viste en el reto 1).
+
+### 3.6 Los 60 Hz de la red mexicana
+
+El factor $\omega$ de la fem es la velocidad angular de la espira. Una vuelta completa de la espira produce un ciclo completo de la fem, así que la frecuencia de la corriente es la frecuencia de giro:
+
+$$
+\omega = 2\pi f \qquad\Rightarrow\qquad \varepsilon = NBA\,(2\pi f)\sin(2\pi f\,t)
+$$
+
+En México y en casi toda América la red funciona a $f = 60$ Hz. Entonces:
+
+$$
+\omega = 2\pi(60) \approx 377\text{ rad/s} \qquad\qquad T = \frac{1}{f} = \frac{1}{60} \approx 0.0167\text{ s} = 16.7\text{ ms}
+$$
+
+La onda del contacto de tu casa se repite cada 16.7 ms. Por eso un foco incandescente parpadea 120 veces por segundo (dos picos por ciclo), demasiado rápido para verlo.
+
+<Aside type="note" title="127 V no es el valor máximo">
+Los 127 V del contacto son el **valor eficaz** (o rms): el voltaje de corriente directa que daría la misma potencia en un foco. El valor máximo (pico) es
+
+$$
+\varepsilon_{\max} = \sqrt{2}\,\varepsilon_{\text{ef}} = 1.414\,(127) \approx 179.6\text{ V}
+$$
+
+Así que la onda de tu casa llega hasta casi $\pm 180$ V. Un voltímetro de CA marca el valor eficaz, no el pico.
+</Aside>
+
+**¿Cuántas vueltas por minuto debe dar un generador?** En el generador sencillo de esta lección (un par de polos magnéticos), una vuelta da un ciclo, así que para $60$ Hz hay que girar a $60$ vueltas por segundo, es decir, **3600 rpm**. Las turbinas de vapor de muchas plantas térmicas giran a 3600 rpm o a 1800 rpm. En este último caso el generador tiene dos pares de polos, de modo que una vuelta da dos ciclos. Las turbinas hidráulicas giran mucho más lento y compensan con muchos pares de polos.
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Flujo magnético" expr="\Phi = BA\cos\theta">Wb = T·m²; θ es el ángulo entre B y la normal de la espira</Formula>
+<Formula titulo="Ley de Faraday" expr="\varepsilon = -N\,\dfrac{\Delta\Phi}{\Delta t}">V; el signo menos es la ley de Lenz</Formula>
+<Formula titulo="Generador de espira" expr="\varepsilon = NBA\omega\sin\omega t">V; ω en rad/s</Formula>
+<Formula titulo="Fem máxima" expr="\varepsilon_{\max} = NBA\omega = 2\pi f\,NBA">V</Formula>
+<Formula titulo="Frecuencia angular" expr="\omega = 2\pi f = \dfrac{2\pi}{T}">60 Hz → 377 rad/s</Formula>
+<Formula titulo="Valor eficaz" expr="\varepsilon_{\text{ef}} = \dfrac{\varepsilon_{\max}}{\sqrt{2}}">127 V ↔ pico de 179.6 V</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="20 cm a m (lado de una espira cuadrada)"
+  inicio="20|cm"
+  factores="1|m|100|cm"
+  porques="Un metro son 100 centímetros. Ponemos «cm» abajo para que se tache con los centímetros de la cantidad original."
+  calculo="\dfrac{20}{100}\un{m}"
+  resultado="0.20\un{m}"
+/>
+
+<Aside type="caution" title="Área en m², no en cm²">
+Una espira cuadrada de 20 cm de lado tiene $A = (0.20\text{ m})^2 = 0.04\text{ m}^2$. **No** son $0.20$ m². Pasa primero el lado a metros y luego elévalo al cuadrado. Si conviertes después, recuerda que $1\text{ m}^2 = 10\,000\text{ cm}^2$, no $100$.
+</Aside>
+
+<Conversor
+  titulo="3600 rpm a hertz (un generador de un par de polos)"
+  inicio="3600|rev|min"
+  factores="1|min|60|s"
+  porques="Un minuto son 60 segundos. Ponemos «min» arriba porque en la cantidad original está abajo."
+  calculo="\dfrac{3600}{60}\un{rev/s}"
+  resultado="60\un{rev/s} = 60\un{Hz}"
+/>
+
+<Conversor
+  titulo="60 vueltas por segundo a rad/s"
+  inicio="60|rev|s"
+  factores="2\pi|rad|1|rev"
+  porques="Cada revolución son $2\pi$ radianes. Ponemos «rev» abajo para que se tache."
+  calculo="60\times 2\pi\un{rad/s}"
+  resultado="377\un{rad/s}"
+/>
+
+<Conversor
+  titulo="4 ms a s"
+  inicio="4|ms"
+  factores="1|s|1000|ms"
+  porques="Un segundo son 1000 milisegundos. Los «ms» van abajo para tacharse."
+  calculo="\dfrac{4}{1000}\un{s}"
+  resultado="0.004\un{s}"
+/>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: Flujo a través de una espira
+
+Una espira rectangular de $10$ cm por $20$ cm está en un campo uniforme de $B = 0.50$ T. Calcula el flujo cuando el campo es perpendicular al plano ($\theta = 0^\circ$) y cuando la normal forma $60^\circ$ con el campo.
+
+<PasoAPaso titulo="Flujo en dos posiciones">
+<Paso expr="A = (0.10\un{m})(0.20\un{m})" inicio>
+El área de un rectángulo es base por altura, **en metros**: $10$ cm $= 0.10$ m y $20$ cm $= 0.20$ m.
+</Paso>
+<Paso op="0.10\times 0.20" expr="A = \cam{0.020\un{m^2}}" herramienta="0.2">
+Metros por metros dan metros cuadrados.
+</Paso>
+<Paso op="\theta = 0^\circ,\;\cos 0^\circ = 1" expr="\Phi = BA\cos 0^\circ = (0.50)(0.020)(1) = \boxed{0.010\un{Wb}}">
+Con el campo atravesando de frente el flujo es máximo y vale $BA$. Unidades: $\text{T}\cdot\text{m}^2 = \text{Wb}$.
+</Paso>
+<Paso op="\theta = 60^\circ,\;\cos 60^\circ = 0.5" expr="\Phi = (0.50)(0.020)(\cam{0.5}) = \boxed{0.0050\un{Wb}}" herramienta="0.7">
+Al inclinarla $60^\circ$, entra la mitad del flujo, porque $\cos 60^\circ = 0.5$.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: Un electroimán que se enciende
+
+Una bobina de $N = 200$ vueltas y área $A = 0.010$ m² está de frente a un campo (con $\theta = 0^\circ$) que sube de $0$ a $0.40$ T en $0.50$ s. ¿Cuál es la fem media inducida?
+
+<PasoAPaso titulo="Fem media en una bobina">
+<Paso expr="\Phi_i = B_i A = (0)(0.010) = 0\un{Wb}" inicio>
+Al inicio no hay campo, así que el flujo es cero.
+</Paso>
+<Paso op="\Phi_f = B_f A" expr="\Phi_f = (0.40)(0.010) = \cam{0.0040\un{Wb}}">
+Al final, con $B = 0.40$ T. El ángulo no cambia, así que $\cos 0^\circ = 1$.
+</Paso>
+<Paso op="\Delta\Phi = \Phi_f - \Phi_i" expr="\Delta\Phi = 0.0040 - 0 = 0.0040\un{Wb}">
+El cambio de flujo es lo que "final menos inicial" da.
+</Paso>
+<Paso op="\varepsilon = -N\dfrac{\Delta\Phi}{\Delta t}" opTexto="Faraday" expr="\varepsilon = -(200)\,\dfrac{0.0040\un{Wb}}{0.50\un{s}}">
+Sustituimos todos los datos con sus unidades.
+</Paso>
+<Paso op="\dfrac{0.0040}{0.50} = 0.0080" expr="\varepsilon = -(200)(0.0080) = \boxed{-1.6\un{V}}" herramienta="0.4">
+El resultado es $1.6$ V de magnitud. El signo menos indica, por Lenz, que la corriente inducida crea un campo **contrario** al que está subiendo (se opone al aumento). Si el campo **bajara** de $0.40$ T a $0$ en el mismo tiempo, saldría $+1.6$ V (campo inducido en el mismo sentido).
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: Un generador a 60 Hz
+
+Un generador didáctico tiene una bobina de $N = 100$ vueltas, cada una de $20$ cm $\times$ $20$ cm, en un campo de $B = 0.50$ T, y gira a $3600$ rpm. Calcula la fem máxima, su periodo y la fem a los $4$ ms.
+
+<PasoAPaso titulo="Generador de 100 vueltas">
+<Paso expr="A = (0.20\un{m})^2 = \cam{0.040\un{m^2}}" inicio herramienta="0.2">
+Primero el área en m², con el lado ya en metros (sección 4).
+</Paso>
+<Paso op="3600\un{rpm} = 60\un{Hz}" expr="f = 60\un{Hz}" herramienta="0.2">
+Convertimos como en la sección 4: $3600/60 = 60$ vueltas por segundo.
+</Paso>
+<Paso op="\omega = 2\pi f" expr="\omega = 2\pi(60) = \cam{377\un{rad/s}}">
+La velocidad angular en rad/s, necesaria para que la fórmula funcione.
+</Paso>
+<Paso op="\varepsilon_{\max} = NBA\omega" expr="\varepsilon_{\max} = (100)(0.50)(0.040)(377) = \boxed{754\un{V}}">
+Multiplicamos las cuatro cantidades: $100\times 0.50 = 50$; $50\times 0.040 = 2.0$; $2.0\times 377 = 754$. Es el **pico**; el valor eficaz sería $754/\sqrt{2} \approx 533$ V.
+</Paso>
+<Paso op="T = \dfrac{1}{f}" expr="T = \dfrac{1}{60} = \boxed{0.0167\un{s} = 16.7\un{ms}}" herramienta="0.4">
+El periodo es el inverso de la frecuencia.
+</Paso>
+<Paso op="\omega t = (377)(0.004)" opTexto="a los 4 ms" expr="\omega t = \cam{1.508\un{rad}}" herramienta="0.7">
+El ángulo (en radianes) que ha girado la espira a los $4$ ms: $377\times 0.004 = 1.508$ rad, que son $86.4^\circ$, casi un cuarto de vuelta.
+</Paso>
+<Paso op="\sin(1.508) = 0.998" expr="\varepsilon = 754\,(0.998) \approx \boxed{752\un{V}}" herramienta="0.7">
+Casi en el pico, como era de esperarse (un cuarto de periodo son $4.17$ ms). **Cuidado:** la calculadora debe estar en **radianes** al calcular $\sin(1.508)$; en grados daría $0.026$.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="¿Por qué la red no es de 754 V?">
+Este generador de laboratorio da un pico de 754 V; la red doméstica tiene un pico de unos 180 V. En el sistema real, las plantas generan a miles de volts y los **transformadores** de las subestaciones suben y bajan la tensión (lección 2.1). Aquí sólo te interesa que el voltaje depende de $N$, $B$, $A$ y $f$, que son las cuatro perillas de la simulación.
+</Aside>
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar la frecuencia f de ε_máx = 2π f N B A">
+<Paso expr="\varepsilon_{\max} = 2\pi f\,N B A" inicio>
+La incógnita $f$ está multiplicando junto con $2\pi$, $N$, $B$ y $A$.
+</Paso>
+<Paso op="\div (2\pi N B A)" opTexto="en ambos lados" expr="\boxed{f = \frac{\varepsilon_{\max}}{2\pi\,\cam{N B A}}}" herramienta="0.3">
+Todo lo que multiplica a $f$ pasa dividiendo al otro lado. A la izquierda queda $\dfrac{2\pi f NBA}{2\pi NBA} = f$.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar N de la fem eficaz de un generador de 127 V">
+<Paso expr="\varepsilon_{\text{ef}} = \dfrac{NBA\omega}{\sqrt{2}}" inicio>
+Si queremos que el voltaje eficaz sea el de la red, usamos $\varepsilon_{\text{ef}} = \varepsilon_{\max}/\sqrt{2}$.
+</Paso>
+<Paso op="\times \sqrt{2}" opTexto="en ambos lados" expr="\sqrt{2}\,\varepsilon_{\text{ef}} = NBA\omega" herramienta="0.3">
+Quitamos la división entre $\sqrt{2}$ multiplicando ambos lados por $\sqrt{2}$.
+</Paso>
+<Paso op="\div (BA\omega)" opTexto="en ambos lados" expr="\boxed{N = \frac{\sqrt{2}\,\varepsilon_{\text{ef}}}{B A\,\cam{\omega}}}" herramienta="0.3">
+$N$ está multiplicada por $B$, $A$ y $\omega$; dividimos entre los tres.
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Usar la ley de Faraday con un campo constante.** Si el flujo no cambia, $\Delta\Phi = 0$ y no hay fem, aunque el campo sea enorme.
+2. **Medir $\theta$ contra el plano de la espira** en vez de contra su normal. Intercambia seno y coseno.
+3. **Calculadora en grados al evaluar $\sin\omega t$.** El producto $\omega t$ está en radianes. Verifica con un caso conocido: $\sin(\pi/2)$ debe dar 1.
+4. **Olvidar $N$.** La fem de $N$ vueltas es $N$ veces la de una.
+5. **Dejar el área en cm² (o la masa en g, o el tiempo en ms).** Todo al SI antes de sustituir.
+6. **Usar rpm directamente como $\omega$.** Primero $\omega = 2\pi f$, con $f$ en hertz: $f = \text{rpm}/60$.
+7. **Confundir 127 V con el valor máximo.** Es el valor eficaz; el pico es $127\sqrt{2} \approx 180$ V.
+8. **Pensar que el signo menos hace negativa a la fem.** Es la regla de Lenz: da la dirección de la corriente inducida.
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="Flujo a través de una espira"
+  nivel="básico"
+  vars="B=0.1:0.9:0.1; l=10:40:5; th=0:80:10"
+  enunciado="Una espira cuadrada de [[l]] cm de lado está en un campo magnético uniforme de [[B]] T. El ángulo entre el campo y la normal de la espira es de [[th]]°. ¿Cuál es el flujo magnético a través de ella?"
+  respuesta="B*(l/100)**2*cos(th*pi/180)"
+  unidad="\text{Wb}"
+  pistas="Primero convierte el lado a metros y calcula el área: $A = l^2$ (en m²). || Usa $\Phi = BA\cos\theta$. Tu calculadora debe estar en grados si escribes $\theta$ en grados."
+  solucion="Datos: $l = [[l]]\un{cm} = [[= l/100|3]]\un{m}$, así que $A = ([[= l/100|3]])^2 = [[= (l/100)**2|3]]\un{m^2}$. || Fórmula: $\Phi = BA\cos\theta$. || $\Phi = ([[B]])([[= (l/100)**2|3]])\cos([[th]]^\circ) \approx [[= B*(l/100)**2*cos(th*pi/180)]]\un{Wb}$."
+  errores="B*(l/100)**2 :: Olvidaste el $\cos\theta$: falta la inclinación de la espira. || B*(l/100)**2*sin(th*pi/180) :: Usaste el seno. El ángulo se mide contra la normal, y entonces va el coseno. || B*(l/100)*cos(th*pi/180) :: Usaste el lado en vez del área: $A = l^2$."
+/>
+
+<Ejercicio
+  titulo="Fem media en una bobina"
+  nivel="básico"
+  vars="N=50:500:50; dP=2:20:2; dt=0.1:1:0.1"
+  enunciado="El flujo magnético a través de una bobina de [[N]] vueltas aumenta [[dP]] mWb en [[dt]] s. ¿Cuál es la magnitud de la fem media inducida? (Da el valor sin signo)."
+  respuesta="N*dP/1000/dt"
+  unidad="\text{V}"
+  pistas="Convierte los miliwebers a webers: $1\text{ mWb} = 0.001\text{ Wb}$. || Usa $\varepsilon = N\,\dfrac{\Delta\Phi}{\Delta t}$ (en magnitud)."
+  solucion="$\Delta\Phi = [[dP]]\un{mWb} = [[= dP/1000|4]]\un{Wb}$. || $|\varepsilon| = N\dfrac{\Delta\Phi}{\Delta t} = ([[N]])\dfrac{[[= dP/1000|4]]}{[[dt]]} \approx [[= N*dP/1000/dt]]\un{V}$."
+  errores="N*dP/dt :: No convertiste los mWb a Wb. || dP/1000/dt :: Olvidaste multiplicar por el número de vueltas $N$."
+/>
+
+<Ejercicio
+  titulo="Generador y rpm"
+  nivel="intermedio"
+  vars="N=50:300:50; B=0.2:0.8:0.1; A=0.01:0.05:0.01; n=600:3600:300"
+  enunciado="Una bobina de [[N]] vueltas y [[A]] m² de área gira a [[n]] rpm dentro de un campo de [[B]] T. ¿Cuál es la fem máxima que genera?"
+  respuesta="N*B*A*n*2*pi/60"
+  unidad="\text{V}"
+  pistas="La fórmula necesita $\omega$ en rad/s. Convierte: $\omega = n\cdot\dfrac{2\pi}{60}$. || Luego $\varepsilon_{\max} = NBA\omega$."
+  solucion="$\omega = \dfrac{[[n]]\times 2\pi}{60} \approx [[= n*2*pi/60]]\un{rad/s}$. || $\varepsilon_{\max} = NBA\omega = ([[N]])([[B]])([[A]])([[= n*2*pi/60]])$. || $\varepsilon_{\max} \approx [[= N*B*A*n*2*pi/60]]\un{V}$."
+  errores="N*B*A*n :: Usaste las rpm como si fueran $\omega$ en rad/s. Convierte: $\omega = 2\pi n/60$. || N*B*A*n/60 :: Convertiste a vueltas por segundo, pero falta el $2\pi$ para pasar a radianes. || B*A*n*2*pi/60 :: Olvidaste el número de vueltas $N$."
+/>
+
+<Ejercicio
+  titulo="La fem en un instante"
+  nivel="intermedio"
+  vars="N=100:300:50; t=1:8:1"
+  enunciado="Un generador a 60 Hz tiene [[N]] vueltas, $B = 0.50$ T y $A = 0.040$ m². Si el tiempo se mide desde que la espira está de frente al campo, ¿cuál es la fem a los [[t]] ms? (Calculadora en radianes)."
+  respuesta="N*0.5*0.04*2*pi*60*sin(2*pi*60*t/1000)"
+  unidad="\text{V}"
+  pistas="Calcula $\omega = 2\pi(60)$ rad/s y el ángulo $\omega t$, con $t$ en segundos. || $\varepsilon = NBA\omega\sin\omega t$; la calculadora en radianes."
+  solucion="$\omega = 2\pi(60) \approx 377.0\un{rad/s}$ y $t = [[t]]\un{ms} = [[= t/1000|3]]\un{s}$. || $\omega t = [[= 2*pi*60*t/1000]]\un{rad}$. || $\varepsilon = ([[N]])(0.50)(0.040)(377.0)\sin(\omega t) \approx [[= N*0.5*0.04*2*pi*60*sin(2*pi*60*t/1000)]]\un{V}$."
+  errores="N*0.5*0.04*2*pi*60 :: Ese es el valor máximo. Falta multiplicar por $\sin\omega t$. || N*0.5*0.04*2*pi*60*sin(2*pi*60*t) :: Usaste $t$ en milisegundos dentro del seno. Conviértelo a segundos primero. || N*0.5*0.04*2*pi*60*sin(60*t/1000) :: Olvidaste el $2\pi$ en el ángulo: $\omega t = 2\pi f t$."
+/>
+
+<Ejercicio
+  titulo="Un generador para 127 V"
+  nivel="reto"
+  vars="B=0.5:1.0:0.1; A=0.05:0.15:0.01"
+  enunciado="Se quiere que un generador de espira que gira a 60 Hz entregue un valor eficaz de 127 V (el de la red). Con un campo de [[B]] T y una bobina de [[A]] m² de área, ¿cuántas vueltas $N$ necesita? (Da el valor sin redondear)."
+  respuesta="127*sqrt(2)/(B*A*2*pi*60)"
+  unidad="\text{vueltas}"
+  pistas="El valor eficaz es $\varepsilon_{\text{ef}} = \varepsilon_{\max}/\sqrt{2}$, así que $\varepsilon_{\max} = 127\sqrt{2} \approx 179.6$ V. || Con $\omega = 2\pi(60)$ y $\varepsilon_{\max} = NBA\omega$, despeja $N = \dfrac{\varepsilon_{\max}}{BA\omega}$."
+  solucion="$\varepsilon_{\max} = 127\sqrt{2} \approx 179.6\un{V}$ y $\omega = 2\pi(60) \approx 377.0\un{rad/s}$. || $N = \dfrac{\varepsilon_{\max}}{BA\omega} = \dfrac{179.6}{([[B]])([[A]])(377.0)}$. || $N \approx [[= 127*sqrt(2)/(B*A*2*pi*60)]]$ vueltas. En la práctica se redondea hacia arriba, al entero siguiente."
+  errores="127/(B*A*2*pi*60) :: Tomaste los 127 V como valor máximo, pero son el valor eficaz. El pico es $127\sqrt{2}$. || 127*sqrt(2)/(B*A*60) :: Olvidaste el $2\pi$: $\omega = 2\pi f$."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Explicar con tus palabras por qué un imán quieto junto a una bobina no genera corriente.
+- [ ] Calcular el flujo $\Phi = BA\cos\theta$ y decir cuándo es máximo y cuándo es cero.
+- [ ] Aplicar $\varepsilon = -N\,\Delta\Phi/\Delta t$ con las unidades correctas.
+- [ ] Usar la ley de Lenz para decir hacia dónde va el campo inducido, y explicar por qué es conservación de la energía.
+- [ ] Deducir $\varepsilon = NBA\omega\sin\omega t$ a partir de $\Phi = BA\cos\omega t$.
+- [ ] Explicar por qué la fem es máxima cuando el flujo es cero.
+- [ ] Pasar de rpm a hertz y a rad/s, y explicar los 60 Hz de la red.
+
+**Siguiente:** en la [**2.3 (Calor, trabajo y conservación de la energía)**](../2-3-calor-trabajo/) verás de qué energía sale lo que entrega el generador, y en la [**2.5 (Máquinas y eficiencia)**](../2-5-maquinas-eficiencia/) cuánta se pierde en el camino. Para ver cómo llega esa electricidad a tu casa, repasa la [2.1 (Plantas y transmisión)](../2-1-plantas-transmision/).
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: el imán que cae por la bobina (ley de Faraday y Lenz).** Material: una bobina de unas 200 a 500 vueltas de alambre magneto (o un solenoide recuperado), un imán de neodimio pequeño o de bocina, un multímetro en la escala más baja de voltaje, y un tubo de PVC o de cartón.
+
+1. Conecta el multímetro a la bobina. Mete y saca el imán lentamente; observa que la lectura sólo aparece **mientras se mueve** y que cambia de **signo** al entrar y al salir (Lenz).
+2. Repite moviendo el imán rápido y lento. ¿Cómo cambia el valor máximo? (Debe crecer con la rapidez: $\Delta\Phi/\Delta t$ mayor).
+3. Suelta el imán dentro de un tubo vertical que pase por la bobina y observa el pico de voltaje al pasar.
+4. **Extensión con dínamo:** haz girar a distintas velocidades la dínamo de una bicicleta o un motorreductor pequeño usado como generador, con un foco LED, y observa cómo cambia el brillo. Es $\varepsilon \propto \omega$.
+
+**Variables a controlar (1.12):** el mismo imán, la misma bobina y la misma distancia de caída; sólo cambia lo que quieras investigar.
+
+**Preguntas de cierre:** ¿Por qué un imán de neodimio cae despacio por un tubo de cobre (no ferromagnético)? ¿Por qué se calienta el tubo? (Corrientes inducidas y Lenz: se opone al movimiento, y la energía mecánica se convierte en calor). ¿Cuánto vale la fem media de un generador de $N$ vueltas si se pasa de $\Phi = BA$ a $\Phi = -BA$ en medio periodo?
+
+**Para quien va adelantado:** que calcule $\varepsilon_{\text{ef}}$ de un generador con $\varepsilon_{\max} = 754$ V y compruebe que es $\approx 533$ V. ¿Por qué se usa el valor eficaz y no el promedio de la onda? (El promedio de un seno completo es cero).
+
+</NotaAsesor>
