@@ -50,8 +50,6 @@ Para añadir una: crea `src/escenas/<id>.ts` (copia `mcu-piedra.ts`) y escribe `
 | --- | --- |
 | ![Unidad 0](docs/img/unidad-0.png) | ![Diagnóstico inicial](docs/img/diagnostico.png) |
 | **Unidad 0:** índice de herramientas | **Diagnóstico inicial** con ejercicios autocalificables |
-| ![Simulación de órbitas](docs/img/sim-orbitas.png) | ![Simulación del generador](docs/img/sim-faraday.png) |
-| **Lección 1.8:** constructor de órbitas | **Lección 2.2:** generador y ley de Faraday |
 | ![Formulario](docs/img/formulario.png) | ![Banco de problemas](docs/img/banco.png) |
 | **Formulario** de constantes y fórmulas | **Banco de problemas** tipo examen |
 
