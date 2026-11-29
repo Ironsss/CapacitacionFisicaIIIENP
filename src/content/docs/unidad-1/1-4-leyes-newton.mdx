@@ -1,0 +1,409 @@
+---
+title: 1.4 Leyes de Newton
+description: Inercia, F = ma, acción y reacción y diagramas de cuerpo libre, con un cohete interactivo y la explicación de por qué un satélite que «flota» sí tiene fuerza neta.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimCohete from '../../../components/SimCohete.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Enunciar las tres leyes de Newton y reconocer cada una en situaciones cotidianas.
+- Dibujar un diagrama de cuerpo libre y calcular la aceleración con $F_{\text{neta}} = ma$.
+- Distinguir un par acción-reacción de dos fuerzas que simplemente se equilibran.
+- Explicar por qué un satélite en órbita **sí** tiene una fuerza neta sobre él, aunque «flote».
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Despejes (0.3), potencias (0.5), proporcionalidad (0.6) y, sobre todo, **vectores y diagramas de cuerpo libre (0.8)**. En los pasos de las deducciones hay enlaces 🧰 a cada una.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** contenido conceptual 1.4 (leyes de Newton) y procedimentales de control de variables, interpretación de datos y problemas numéricos.
+
+**Sesión 1:** pregunta detonadora y predicciones (10 min) → simulación del cohete con registro de datos (15 min) → primera y segunda leyes, diagrama de cuerpo libre (25 min).
+**Sesión 2:** tercera ley y pares acción-reacción (15 min) → ejemplo del satélite (10 min) → ejercicios en parejas (20 min) → cierre y puente a la gravitación (5 min).
+
+**Preconcepciones frecuentes:**
+- «Si un objeto se mueve, hay una fuerza que lo empuja.» Es la idea aristotélica; la primera ley dice que **mantener** una velocidad constante no requiere fuerza neta.
+- «Acción y reacción se cancelan.» No: actúan en **cuerpos distintos**, así que no se suman en el mismo diagrama de cuerpo libre.
+- «Masa y peso son lo mismo.» Se trabaja con más detalle en 1.5.
+- «Los astronautas flotan porque allá no hay gravedad.» Es falso; se aclara en la sección 3.5 y en la lección 1.5.
+
+**Pregunta para diagnosticar:** «Un libro está en reposo sobre la mesa. ¿Cuál es la reacción al peso del libro?» Muchos responden «la fuerza normal». No es así: la normal y el peso actúan **ambas sobre el libro**. La reacción al peso es la atracción del libro sobre la Tierra.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+Un cohete sale de la Tierra, deja la atmósfera y sigue acelerando en el **vacío**. Ahí no hay aire contra el cual «apoyarse». ¿Cómo puede empujarse? Y otra pregunta, más rara: la Estación Espacial Internacional está a sólo 400 km de altura, y sus astronautas flotan. ¿Eso quiere decir que sobre ellos **no actúa ninguna fuerza**?
+
+<Predice
+  titulo="Predicción 1: el satélite que «flota»"
+  pregunta="Un satélite da vueltas a la Tierra con rapidez constante en una órbita circular. ¿Cuánto vale la fuerza neta que actúa sobre él?"
+  opciones="Cero, porque flota y su rapidez no cambia. || No es cero: apunta hacia el centro de la Tierra, y es la gravedad. || No es cero: apunta en la dirección en que se mueve, porque lo sigue empujando algo."
+  correcta={1}
+>
+
+Aunque la rapidez no cambie, **la dirección de la velocidad cambia todo el tiempo**, y por eso hay aceleración (lección 1.2). Si hay aceleración, por la segunda ley **tiene que haber fuerza neta**, y apunta hacia el centro del círculo. Esa fuerza es la atracción gravitacional de la Tierra. Lo verás completo en la sección 3.5.
+
+</Predice>
+
+<Predice
+  titulo="Predicción 2: el mosquito y el camión"
+  pregunta="Un mosquito choca contra el parabrisas de un camión que va en carretera. Durante el choque, ¿qué fuerza es mayor?"
+  opciones="La del camión sobre el mosquito, porque el camión es enorme. || La del mosquito sobre el camión, porque el mosquito va a la misma rapidez pero se aplasta. || Son iguales en magnitud."
+  correcta={2}
+>
+
+Son **iguales en magnitud** y de sentido contrario: es la tercera ley. Lo que cambia es el **efecto**: la misma fuerza aplicada a una masa diminuta produce una aceleración gigantesca (el mosquito sale mal librado), y aplicada al camión produce una aceleración imperceptible, porque $a = F/m$.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimCohete />
+
+**Retos de exploración** (cambia una sola variable a la vez y anota lo que veas):
+
+1. En «Cerca de la Tierra», sube el empuje poco a poco desde 0. ¿A partir de qué empuje **empieza a despegar**? Compáralo con el peso, $P = mg$. (Ayuda: el panel de abajo te da ambos valores.)
+2. Deja el empuje en 15 kN y **duplica la masa**. ¿Qué le pasa a la aceleración? ¿Se reduce a la mitad exactamente? ¿Por qué no?
+3. Cambia a «Lejos de todo». Con el mismo empuje y masa, ¿la aceleración es mayor o menor que cerca de la Tierra? ¿Por qué?
+4. Observa las flechas azul y naranja. ¿Qué tamaño tienen? ¿Hacia dónde apunta cada una y **sobre qué cuerpo** actúa cada una (cohete o gas)?
+5. Pon el empuje exactamente igual al peso. ¿Qué hace el cohete una vez que ya se mueve? (Pausa y reinicia si hace falta.)
+
+<Aside type="note" title="Qué simplifica esta simulación">
+Un cohete real **pierde masa** al quemar combustible, y por eso acelera cada vez más con el mismo empuje. Aquí la masa se mantiene constante para que puedas ver con claridad la relación $F = ma$. Tampoco hay resistencia del aire.
+</Aside>
+
+## 3. Las ideas clave
+
+### 3.1 Primera ley: la inercia
+
+> Un objeto en reposo permanece en reposo, y uno en movimiento sigue en línea recta con velocidad constante, **mientras la fuerza neta sobre él sea cero**.
+
+La **inercia** es la resistencia de un objeto a que cambie su velocidad. Su medida es la **masa**: más masa, más inercia. Un camión es más difícil de arrancar **y** más difícil de frenar que una bicicleta.
+
+La primera ley también explica lo que viste en 1.2 al cortar la cuerda: sin fuerza neta, la piedra sigue **recto**, tangente al círculo. No sale «hacia afuera» por una misteriosa fuerza centrífuga; sale como iba.
+
+### 3.2 Segunda ley: $F = ma$
+
+La **fuerza neta** es la suma vectorial de **todas** las fuerzas que actúan sobre el objeto:
+
+$$
+\vec F_{\text{neta}} = \sum \vec F = m\,\vec a
+$$
+
+Dos cosas importantes:
+
+- La aceleración tiene **la misma dirección** que la fuerza neta.
+- Con la misma fuerza, a mayor masa, menor aceleración: $a = \dfrac{F_{\text{neta}}}{m}$, que es una proporcionalidad inversa (🧰 0.6).
+
+La unidad de fuerza es el **newton**: $1\ \text{N} = 1\ \text{kg}\cdot\text{m/s}^2$, es decir, la fuerza que acelera $1$ m/s² a una masa de $1$ kg.
+
+El **peso** es la fuerza con la que la Tierra atrae a un objeto. Cerca de la superficie, como $a = g$ en caída libre:
+
+$$
+P = m\,g \qquad (g = 9.8\ \text{m/s}^2)
+$$
+
+El peso es una **fuerza** (se mide en N); la masa es **cuánta materia e inercia** tiene el objeto (se mide en kg). En la lección 1.5 verás con detalle por qué el peso cambia de lugar a lugar y la masa no.
+
+### 3.3 Tercera ley: acción y reacción
+
+> Si el cuerpo A ejerce una fuerza sobre el cuerpo B, entonces B ejerce sobre A una fuerza de **la misma magnitud, la misma línea de acción y sentido contrario**.
+
+$$
+\vec F_{A\to B} = -\vec F_{B\to A}
+$$
+
+<Aside type="caution" title="La trampa más común: «acción y reacción se cancelan»">
+**No se cancelan** porque actúan sobre **cuerpos distintos**. Para decidir si un cuerpo acelera sólo cuentan las fuerzas **que actúan sobre él**. Un par acción-reacción nunca aparece en el mismo diagrama de cuerpo libre.
+
+Para encontrar la reacción de una fuerza, di la frase al revés: «la Tierra jala al libro» → «el libro jala a la Tierra».
+</Aside>
+
+**Así empuja un cohete:** el cohete empuja gas hacia abajo (fuerza sobre el gas, flecha naranja en la simulación) y, **por la tercera ley**, el gas empuja al cohete hacia arriba con la misma magnitud (flecha azul). No necesita aire: el cohete empuja contra **su propio gas**. Por eso funciona mejor en el vacío.
+
+### 3.4 Diagrama de cuerpo libre (DCL)
+
+Un **diagrama de cuerpo libre** (🧰 0.8) es un dibujo del objeto solo, como una partícula, con **flechas para cada fuerza que actúa sobre él** y nada más. Recetas:
+
+1. Escoge **el objeto** del que hablas.
+2. Dibuja sólo fuerzas **que actúan sobre él** (no las que él ejerce sobre otros).
+3. Escoge un eje positivo (por ejemplo, hacia arriba) y escribe $\sum F$ en ese eje.
+4. Aplica $\sum F = ma$.
+
+Para el cohete de la simulación, cerca de la Tierra, el DCL tiene **dos** flechas: el empuje $F$ hacia arriba y el peso $mg$ hacia abajo.
+
+<PasoAPaso titulo="Aceleración de un cohete que sube" meta="Eje positivo hacia arriba. Fuerzas sobre el cohete: empuje F y peso mg.">
+<Paso expr="\sum F_y = m\,a" inicio>
+La segunda ley, aplicada sólo en el eje vertical.
+</Paso>
+<Paso op="\text{sumar las fuerzas con signo}" expr="\cam{F - mg} = m\,a" herramienta="0.8">
+El empuje apunta hacia arriba (positivo) y el peso hacia abajo (negativo). Es fundamental restar: **ambas fuerzas actúan sobre el cohete**.
+</Paso>
+<Paso op="\div m" opTexto="en ambos lados" expr="\boxed{a = \dfrac{F - mg}{\cam{m}}}" herramienta="0.3">
+La incógnita $a$ está multiplicada por $m$; lo contrario de multiplicar es dividir entre $m$ **todo** el lado izquierdo.
+</Paso>
+<Paso op="\text{separar la fracción}" expr="a = \dfrac{F}{m} - g" herramienta="0.4">
+Como $\dfrac{mg}{m} = g$, queda $a = \dfrac{F}{m} - g$. Se lee muy bien: el empuje **por cada kilogramo**, menos lo que la gravedad le «quita».
+</Paso>
+</PasoAPaso>
+
+Si $F = mg$, la aceleración es **cero**: el cohete sube a velocidad constante o se queda flotando en el aire. Si $F < mg$ estando en el suelo, **no despega** (el suelo también empuja, con una fuerza normal que equilibra lo que falta).
+
+### 3.5 ¿Por qué un satélite «flotando» sí tiene fuerza neta?
+
+En 1.2 viste que un cuerpo con MCU tiene aceleración $a_c = v^2/r$ hacia el centro. La segunda ley dice entonces:
+
+$$
+F_{\text{neta}} = m\,a_c = \frac{m v^2}{r} \quad \text{(hacia el centro de la Tierra)}
+$$
+
+Esa fuerza no es un motor ni una fuerza misteriosa: es **la gravedad**. En la lección 1.5 igualarás $F_g$ con $m v^2/r$ para deducir la tercera ley de Kepler.
+
+Y entonces, ¿por qué los astronautas flotan? Porque **ellos y la estación van cayendo juntos**. La gravedad los acelera a ambos exactamente igual hacia la Tierra; como la estación no los empuja ni los sostiene, no sienten ninguna fuerza de contacto (no sienten su «peso»). A eso se le llama **caída libre**. La estación nunca llega al suelo porque, mientras cae, su velocidad lateral es tan alta que la Tierra se «curva» bajo ella. Esa es la idea del cañón de Newton que verás en 1.5.
+
+<Aside type="danger" title="«En el espacio no hay gravedad»: falso">
+A 400 km de altura, la gravedad es todavía casi el **89 %** de la que sentimos en la superficie (lo verás calculado en la 1.5). El objeto sólo **parece** no pesar porque está en caída libre. Si no hubiera gravedad, la Estación saldría en línea recta (¡primera ley!) y no daría vueltas.
+</Aside>
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Segunda ley" expr="\sum \vec F = m\,\vec a">N = kg·m/s²; la aceleración va con la fuerza neta</Formula>
+<Formula titulo="Peso" expr="P = m\,g">N; g = 9.8 m/s² cerca de la superficie terrestre</Formula>
+<Formula titulo="Tercera ley" expr="\vec F_{A\to B} = -\vec F_{B\to A}">Actúan en cuerpos distintos; no se cancelan</Formula>
+<Formula titulo="Cohete (en vertical)" expr="a = \dfrac{F}{m} - g">Con el eje hacia arriba</Formula>
+<Formula titulo="Fuerza centrípeta" expr="F_c = m a_c = \dfrac{m v^2}{r}">La suma de fuerzas hacia el centro</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="15 kN a N (empuje del cohete de la simulación)"
+  inicio="15|kN"
+  factores="1000|N|1|kN"
+  porques="El prefijo «kilo» significa mil: 1 kN son 1000 N. Ponemos «kN» abajo para que se tache."
+  calculo="15\times 1000\un{N}"
+  resultado="15\,000\un{N}"
+/>
+
+<Conversor
+  titulo="2.5 toneladas a kg (masa de una camioneta)"
+  inicio="2.5|t"
+  factores="1000|kg|1|t"
+  porques="Una tonelada métrica son 1000 kg."
+  calculo="2.5\times 1000\un{kg}"
+  resultado="2500\un{kg}"
+/>
+
+<Conversor
+  titulo="70 kgf a N (los «kilos» de peso de la vida diaria)"
+  inicio="70|kgf"
+  factores="9.8|N|1|kgf"
+  porques="Un kilogramo fuerza (kgf) es el peso de 1 kg de masa: 9.8 N. Cuando en la tienda o en el médico dicen «peso 70 kilos», en realidad dan una masa; el peso en newtons es mayor."
+  calculo="70\times 9.8\un{N}"
+  resultado="686\un{N}"
+/>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: Un cohete de sondeo
+
+Un cohete de $m = 500$ kg tiene un empuje de $F = 15$ kN (= 15 000 N). Supón que la masa es constante. ¿Cuál es su aceleración al despegar?
+
+<PasoAPaso titulo="Aceleración del cohete de 500 kg">
+<Paso expr="P = mg = (500\un{kg})(9.8\un{m/s^2}) = \cam{4900\un{N}}" inicio herramienta="0.2">
+Primero el peso, porque es una fuerza que actúa **sobre el cohete** y hay que restarla del empuje.
+</Paso>
+<Paso op="F - P" opTexto="fuerza neta" expr="F_{\text{neta}} = 15\,000 - 4900 = \cam{10\,100\un{N}}">
+Restamos porque van en sentidos opuestos. Error clásico: usar los 15 000 N completos.
+</Paso>
+<Paso op="\div m" expr="a = \dfrac{10\,100\un{N}}{500\un{kg}} = \boxed{20.2\un{m/s^2}}" herramienta="0.3">
+Un newton es un kg·m/s², así que N entre kg da m/s². Son unos $2\,g$ hacia arriba.
+</Paso>
+<Paso op="v = at,\; y = \tfrac12 at^2" opTexto="a los 10 s" expr="v = 20.2\times 10 = 202\un{m/s},\quad y = \tfrac12(20.2)(10)^2 = 1010\un{m}">
+Con aceleración constante podemos usar las fórmulas de cinemática de cursos anteriores: tras 10 s va a $202$ m/s (unos 727 km/h) y ha subido unos $1.0$ km.
+</Paso>
+<Paso op="F = P" opTexto="¿y para quedarse flotando?" expr="F = mg = 4900\un{N} = 4.9\un{kN}">
+Con un empuje de 4.9 kN la aceleración es $0$: el cohete flotaría (a velocidad constante). Con menos, ni se mueve del suelo.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: Dos patinadores se empujan
+
+Dos patinadores en hielo (sin fricción apreciable) están en reposo, uno frente al otro. Uno de $60$ kg empuja al de $40$ kg con una fuerza de $120$ N durante un instante. ¿Qué aceleración adquiere cada uno?
+
+<PasoAPaso titulo="Tercera ley en acción">
+<Paso expr="F_{1\to 2} = 120\un{N}" inicio>
+La fuerza del patinador 1 sobre el 2, dada por el problema.
+</Paso>
+<Paso op="F_{2\to 1} = -F_{1\to 2}" opTexto="tercera ley" expr="F_{2\to 1} = \cam{-120\un{N}}">
+El patinador 2 empuja al 1 con la misma fuerza en sentido contrario. Aunque sólo uno «empuja», **los dos reciben** la misma magnitud de fuerza.
+</Paso>
+<Paso op="a = F/m" opTexto="patinador de 60 kg" expr="a_1 = \dfrac{120\un{N}}{60\un{kg}} = \boxed{2.0\un{m/s^2}}\ \text{(hacia atrás)}">
+La segunda ley se aplica **a cada cuerpo con sus propias fuerzas**.
+</Paso>
+<Paso op="a = F/m" opTexto="patinador de 40 kg" expr="a_2 = \dfrac{120\un{N}}{40\un{kg}} = \boxed{3.0\un{m/s^2}}\ \text{(hacia adelante)}">
+Misma fuerza, menos masa: más aceleración. El más ligero sale más rápido, justo como el mosquito del inicio.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: La fuerza sobre un satélite
+
+Con los datos de la ISS de la lección 1.2, un satélite de $1000$ kg (de prueba, no es la masa real de la estación) en esa misma órbita tendría $a_c \approx 8.64$ m/s². ¿Qué fuerza neta actúa sobre él?
+
+<PasoAPaso titulo="Fuerza neta sobre un satélite en órbita">
+<Paso expr="a_c = 8.64\un{m/s^2}" inicio>
+Dato de la lección 1.2: $a_c = \dfrac{v^2}{r}$ con la rapidez y el radio de la órbita de la ISS.
+</Paso>
+<Paso op="F = m a_c" opTexto="segunda ley" expr="F = (1000\un{kg})(8.64\un{m/s^2}) = \boxed{8640\un{N}}">
+Dirección: hacia el centro de la Tierra. Esta fuerza la ejerce **sólo** la gravedad.
+</Paso>
+<Paso op="\dfrac{8640}{9800}" opTexto="comparar con el peso en el suelo" expr="\dfrac{F}{mg} = \dfrac{8640\un{N}}{9800\un{N}} \approx \cam{0.88}">
+En el suelo ese satélite pesaría $mg = 9800$ N; a 400 km de altura la gravedad sobre él sigue siendo casi 88 % de eso. **Hay fuerza neta de sobra**; lo que no hay es suelo que lo sostenga, por eso hay caída libre. (En la 1.5 calcularás este valor con la ley de gravitación: sale $8.69\times10^3$ N, 0.5 % distinto; la diferencia viene de redondeos en los datos del periodo.)
+</Paso>
+<Paso op="\text{Tercera ley}" expr="F_{\text{Tierra}\to\text{sat}} = -F_{\text{sat}\to\text{Tierra}}">
+Y la reacción: el satélite jala a la Tierra con **la misma fuerza** (sobre la Tierra, no sobre el satélite). La Tierra apenas se mueve porque su masa es enorme.
+</Paso>
+</PasoAPaso>
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar m de F = ma">
+<Paso expr="F = m\,a" inicio>
+Aquí $m$ está **multiplicando** a $a$.
+</Paso>
+<Paso op="\div a" opTexto="en ambos lados" expr="\boxed{m = \dfrac{F}{\cam{a}}}" herramienta="0.3">
+La operación contraria a multiplicar por $a$ es dividir entre $a$.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar F de a = F/m − g">
+<Paso expr="a = \dfrac{F}{m} - g" inicio>
+La incógnita $F$ está dividida entre $m$ y además hay un $-g$.
+</Paso>
+<Paso op="+ g" opTexto="en ambos lados" expr="a + \cam{g} = \dfrac{F}{m}" herramienta="0.3">
+Lo contrario de restar $g$ es sumar $g$. Hacemos lo mismo en los dos lados.
+</Paso>
+<Paso op="\times m" opTexto="en ambos lados" expr="\boxed{F = m\,(a + g)}" herramienta="0.3">
+Lo contrario de dividir entre $m$ es multiplicar por $m$ **todo** el lado izquierdo, así que $a+g$ va entre paréntesis. Interpretación: para acelerar hacia arriba necesitas empujar el peso **más** lo que quieres acelerar.
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Confundir masa con peso.** $70$ kg es masa; su peso es $686$ N. No intercambies kg con N.
+2. **Olvidar una fuerza en el DCL.** En el cohete: el peso casi siempre. Pregunta: «¿qué cosas tocan o atraen a este cuerpo?».
+3. **Poner la reacción en el mismo diagrama.** Acción y reacción actúan en cuerpos distintos; nunca se restan entre sí.
+4. **Creer que «velocidad constante» necesita fuerza.** Necesita fuerza **neta cero**, no fuerza cero.
+5. **Decir que un satélite no tiene fuerza neta porque flota.** Tiene fuerza neta (la gravedad) hacia el centro; flota porque está en caída libre.
+6. **Olvidar convertir:** kN a N, toneladas a kg.
+7. **Restar al revés** (peso menos empuje): la dirección de la aceleración te dice el signo; si el resultado sale negativo para un cohete que sube, algo se invirtió.
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="Empujar un carrito"
+  nivel="básico"
+  vars="m=2:20:1; a=0.5:5:0.5"
+  enunciado="Un carrito de supermercado cargado tiene una masa de [[m]] kg. ¿Qué fuerza neta se necesita para que adquiera una aceleración de [[a]] m/s²?"
+  respuesta="m*a"
+  unidad="\text{N}"
+  pistas="Usa la segunda ley de Newton: la fuerza neta es la masa por la aceleración. || $F = m\,a$. Los kg por m/s² dan newtons."
+  solucion="$F = m\,a = ([[m]])([[a]]) \approx [[= m*a]]\un{N}$."
+  errores="m/a :: Dividiste. La segunda ley es $F = m a$ (se multiplica). || a/m :: Dividiste la aceleración entre la masa; la fuerza es el producto $m\,a$."
+/>
+
+<Ejercicio
+  titulo="Tu peso en newtons"
+  nivel="básico"
+  vars="m=40:90:5"
+  enunciado="Una persona tiene una masa de [[m]] kg. ¿Cuánto pesa cerca de la superficie terrestre, en newtons? (Usa g = 9.8 m/s².)"
+  respuesta="m*9.8"
+  unidad="\text{N}"
+  pistas="El peso es una fuerza: $P = m\,g$. || Multiplica la masa por $9.8\,\text{m/s}^2$."
+  solucion="$P = m\,g = ([[m]])(9.8) \approx [[= m*9.8]]\un{N}$."
+  errores="m :: Escribiste la masa. La masa está en kg; el peso es una fuerza y se mide en N, y vale $mg$. || m/9.8 :: Dividiste entre $g$; el peso se obtiene multiplicando: $P = mg$."
+/>
+
+<Ejercicio
+  titulo="Despegue de un cohete"
+  nivel="intermedio"
+  vars="m=200:1000:50; F=12000:30000:1000"
+  enunciado="Un cohete de [[m]] kg tiene un empuje de [[F]] N. Si su masa se mantiene constante, ¿qué aceleración tiene al despegar, justo cuando sale del suelo? (g = 9.8 m/s²; sólo actúan el empuje y el peso.)"
+  respuesta="(F-m*9.8)/m"
+  unidad="\text{m/s}^2"
+  pistas="Dibuja el DCL: el empuje hacia arriba y el peso hacia abajo. || $F_{\text{neta}} = F - mg$, y después $a = \dfrac{F_{\text{neta}}}{m}$."
+  solucion="Peso: $P = mg = ([[m]])(9.8) = [[= m*9.8]]\un{N}$. || Fuerza neta: $F - P = [[F]] - [[= m*9.8]] = [[= F-m*9.8]]\un{N}$. || $a = \dfrac{[[= F-m*9.8]]}{[[m]]} \approx [[= (F-m*9.8)/m]]\un{m/s^2}$."
+  errores="F/m :: Olvidaste restar el peso. También actúa la gravedad sobre el cohete. || (F+m*9.8)/m :: Sumaste el peso; apunta hacia abajo, así que se resta. || (F-m)/m :: Restaste la masa, no el peso. El peso es $mg$, no $m$."
+/>
+
+<Ejercicio
+  titulo="Los patinadores, otra vez"
+  nivel="intermedio"
+  vars="m1=50:80:5; m2=40:70:5; a1=1:3:0.5"
+  enunciado="Dos patinadores sobre hielo están en reposo, uno frente al otro. El primero, de [[m1]] kg, empuja al segundo, de [[m2]] kg, y adquiere una aceleración de [[a1]] m/s² hacia atrás. ¿Qué aceleración adquiere el segundo patinador (en magnitud)?"
+  respuesta="m1*a1/m2"
+  unidad="\text{m/s}^2"
+  pistas="Por la tercera ley, la fuerza sobre uno y la fuerza sobre el otro tienen la misma magnitud. || Calcula la fuerza con el primero, $F = m_1 a_1$, y luego $a_2 = \dfrac{F}{m_2}$."
+  solucion="$F = m_1 a_1 = ([[m1]])([[a1]]) = [[= m1*a1]]\un{N}$. || Esa misma fuerza actúa sobre el segundo: $a_2 = \dfrac{F}{m_2} = \dfrac{[[= m1*a1]]}{[[m2]]} \approx [[= m1*a1/m2]]\un{m/s^2}$."
+  errores="a1 :: Supusiste que las dos aceleraciones son iguales. Las fuerzas son iguales; las aceleraciones dependen de la masa. || m2*a1/m1 :: Invertiste las masas. La aceleración es inversamente proporcional a la masa: $a_2 = \dfrac{m_1 a_1}{m_2}$."
+/>
+
+<Ejercicio
+  titulo="Fuerza sobre un satélite en órbita"
+  nivel="reto"
+  vars="m=500:2000:100; vk=7.67; r=6771"
+  enunciado="Un satélite de [[m]] kg describe una órbita circular de [[r]] km de radio (medido desde el centro de la Tierra) con una rapidez de [[vk]] km/s. ¿Cuál es la fuerza neta sobre él, en newtons?"
+  respuesta="m*(vk*1000)**2/(r*1000)"
+  unidad="\text{N}"
+  pistas="Es un movimiento circular uniforme: la fuerza neta es la fuerza centrípeta. || Convierte a metros y a m/s antes de sustituir, y usa $F = \dfrac{m v^2}{r}$."
+  solucion="$v = [[vk]]\un{km/s} = [[= vk*1000|0]]\un{m/s}$ y $r = [[r]]\un{km} = [[= r*1000|0]]\un{m}$. || $F = \dfrac{m v^2}{r} = \dfrac{([[m]])([[= vk*1000|0]])^2}{[[= r*1000|0]]} \approx [[= m*(vk*1000)**2/(r*1000)]]\un{N}$. Apunta hacia el centro de la Tierra y es la gravedad."
+  errores="m*vk**2/r :: Usaste km y km/s sin convertir al SI. || m*9.8 :: Ese es el peso en el suelo. A esa altura la fuerza de gravedad es un poco menor y se calcula con $mv^2/r$. || (vk*1000)**2/(r*1000) :: Eso es la aceleración centrípeta; falta multiplicar por la masa. || m*(vk*1000)**2/400000 :: Usaste la altura de 400 km como radio. El radio se mide desde el centro de la Tierra."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Enunciar las tres leyes con tus palabras y dar un ejemplo de cada una.
+- [ ] Dibujar el diagrama de cuerpo libre de un cohete y de un libro sobre una mesa.
+- [ ] Decir cuál es la reacción al peso de un libro y por qué **no** es la fuerza normal.
+- [ ] Calcular la aceleración de un cohete con $a = \dfrac{F}{m} - g$ y explicar cada término.
+- [ ] Explicar por qué un satélite que «flota» sí tiene fuerza neta, y quién la ejerce.
+- [ ] Convertir kN a N, toneladas a kg y kgf a N.
+
+**Siguiente:** en la **1.5 (Gravitación universal)** descubrirás cuánto vale esa fuerza que mantiene al satélite en órbita, y deducirás la tercera ley de Kepler que viste en la **1.3**. Si quieres repasar la base, ve a [1.2 Movimiento circular uniforme](../1-2-mcu/) y [1.3 Leyes de Kepler](../1-3-leyes-kepler/).
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: segunda ley con un carrito y pesas.** Material: un carrito (o un deslizador sobre riel de aire, o una patineta), cronómetro, cinta métrica, hilo, polea y rondanas.
+
+1. Une el carrito con un hilo que pase por una polea y cuelgue un conjunto de rondanas. El peso de las rondanas jala al carrito.
+2. Marca una distancia $d$ de 1 m y mide el tiempo $t$ que tarda en recorrerla desde el reposo. La aceleración es $a = \dfrac{2d}{t^2}$ (pide al asesor que repase esta expresión si no la recuerdan).
+3. **Variable independiente: fuerza.** Mantén la masa total constante (pasa rondanas del carrito al hilo) y varía el número de rondanas que cuelgan. Grafica $a$ contra $F$: debe salir una recta por el origen (🧰 0.9).
+4. **Variable independiente: masa.** Con fuerza fija, añade masa al carrito y grafica $a$ contra $1/m$.
+
+**Variables a controlar:** fricción (superficie lisa y siempre la misma), masa total del sistema cuando varíes la fuerza, y el mismo observador cronometrando.
+
+**Preguntas de cierre:** ¿Por qué el hilo tiene tensión menor al peso de las rondanas mientras aceleran? ¿Cuál es la reacción a la tensión sobre el carrito?
+
+**Para quien va adelantado:** el cohete real pierde masa mientras quema combustible. ¿Qué le pasa a $a = F/m - g$ cuando $m$ disminuye con $F$ constante? (Aumenta la aceleración.) ¿Por qué eso obliga a diseñar cohetes por etapas?
+
+</NotaAsesor>
