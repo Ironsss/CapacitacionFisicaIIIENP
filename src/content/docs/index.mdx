@@ -5,11 +5,14 @@ template: splash
 hero:
   tagline: Física III de la Escuela Nacional Preparatoria (clave 1401), explicada como curso en línea. Cada fórmula se deduce, cada despeje se justifica y cada conversión de unidades se hace a la vista.
   actions:
-    - text: Empezar con la lección piloto
-      link: unidad-1/1-2-mcu/
+    - text: Hacer el diagnóstico inicial
+      link: diagnostico/
       icon: right-arrow
     - text: Cómo usar esta guía
       link: como-usar/
+      variant: minimal
+    - text: Formulario imprimible
+      link: formulario/
       variant: minimal
 ---
 
@@ -27,6 +30,9 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
   <Card title="Unidad 2 · Generación de energía eléctrica" icon="setting">
     Plantas generadoras, ley de Faraday, calor y trabajo, eficiencia, tipos de energía, piezoeléctricos, superconductores y sustentabilidad. (60 h)
   </Card>
+  <Card title="Practica y evalúate" icon="pencil">
+    Un diagnóstico inicial de prerrequisitos, un formulario imprimible con todas las fórmulas y constantes, y un banco de 24 problemas tipo examen.
+  </Card>
   <Card title="Para el asesor" icon="open-book">
     Planes de sesión, preconcepciones de los alumnos, prácticas de laboratorio y preguntas para diagnosticar. Busca los bloques verdes 🧑‍🏫 en cada lección.
   </Card>
@@ -41,5 +47,7 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 5. **Ejemplos resueltos** con todas las conversiones de unidades.
 6. **Errores típicos y ejercicios** con valores aleatorios que te dicen qué te equivocaste.
 
+<LinkCard title="Diagnóstico inicial" description="17 reactivos sobre los prerrequisitos; al final te dice qué herramientas de la Unidad 0 repasar." href="diagnostico/" />
 <LinkCard title="Empieza por la Unidad 0" description="Las 10 herramientas matemáticas: de la notación científica a pesar el Sol con una gráfica." href="unidad-0/" />
-<LinkCard title="Lección piloto: 1.2 Movimiento circular uniforme" description="¿Qué tan rápido va la Estación Espacial? Simulación, deducción de a = v²/r y 5 ejercicios." href="unidad-1/1-2-mcu/" />
+<LinkCard title="Lección modelo: 1.2 Movimiento circular uniforme" description="¿Qué tan rápido va la Estación Espacial? Simulación, deducción de a = v²/r y 5 ejercicios." href="unidad-1/1-2-mcu/" />
+<LinkCard title="Banco de problemas tipo examen" description="24 problemas integradores con valores aleatorios, pistas y solución paso a paso." href="banco-problemas/" />
