@@ -3,6 +3,9 @@ title: Física III · Guía interactiva
 description: Curso interactivo de Física III (ENP-UNAM). Movimiento de satélites y generación de energía eléctrica, con simulaciones, deducciones paso a paso y ejercicios autocalificables.
 template: splash
 hero:
+  image:
+    file: ../../assets/unam.png
+    alt: Escudo de la Universidad Nacional Autónoma de México
   tagline: Física III de la Escuela Nacional Preparatoria (clave 1401), explicada como curso en línea. Cada fórmula se deduce, cada despeje se justifica y cada conversión de unidades se hace a la vista.
   actions:
     - text: Hacer el diagnóstico inicial
@@ -18,7 +21,10 @@ hero:
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 import { Image } from 'astro:assets';
+import Burbujas from '../../components/Burbujas.astro';
 import logo from '../../assets/cognitgar-logo.png';
+
+<Burbujas />
 
 ## El curso
 
@@ -72,3 +78,5 @@ Física III pide álgebra, unidades y gráficas que casi nadie repasa antes de e
 </div>
 
 <p class="autor"><strong>Autor:</strong> David Alexis · <a href="https://www.linkedin.com/in/davidalexisge/">Perfil en LinkedIn</a></p>
+
+<p class="aviso-unam">Proyecto independiente de apoyo al curso de Física III de la ENP. No es un sitio oficial de la UNAM; el escudo se muestra solo para indicar a qué curso pertenece.</p>
