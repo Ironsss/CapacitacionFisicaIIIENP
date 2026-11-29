@@ -1,0 +1,258 @@
+---
+/** Carrusel visto desde el suelo (marco inercial) y desde el propio carrusel (marco que gira). */
+---
+
+<section class="sim" data-sim-car>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Una pelota lanzada en un carrusel: dos puntos de vista</h4>
+  </header>
+
+  <div class="car-dos">
+    <figure class="car-fig">
+      <figcaption>Desde el suelo <small>(marco inercial)</small></figcaption>
+      <div class="sim-lienzo"><canvas data-cv="i" aria-label="Vista desde arriba, desde el suelo: el carrusel gira y la pelota va en línea recta"></canvas></div>
+    </figure>
+    <figure class="car-fig">
+      <figcaption>Desde el carrusel <small>(marco no inercial)</small></figcaption>
+      <div class="sim-lienzo"><canvas data-cv="r" aria-label="Vista desde el carrusel: el carrusel está quieto, el suelo gira y la pelota describe una curva"></canvas></div>
+    </figure>
+  </div>
+  <p class="car-nota">Vista desde arriba, sin gravedad ni fricción con el aire (la pelota «flota» sobre el carrusel).</p>
+
+  <div class="sim-panel">
+    <label class="sim-slider">
+      <span><span>Velocidad angular del carrusel ω</span> <output data-o="w"></output></span>
+      <input type="range" min="0" max="1.5" step="0.05" value="0.6" data-i="w" />
+    </label>
+    <label class="sim-slider">
+      <span><span>Rapidez del lanzamiento (respecto al carrusel)</span> <output data-o="vl"></output></span>
+      <input type="range" min="0.5" max="5" step="0.1" value="2.5" data-i="vl" />
+    </label>
+    <fieldset class="sim-grupo">
+      <legend>¿Desde dónde lanza A hacia B?</legend>
+      <label><input type="radio" name="car-modo" value="centro" checked data-modo /> Desde el centro del carrusel</label>
+      <label><input type="radio" name="car-modo" value="orilla" data-modo /> Desde la orilla, apuntando al centro</label>
+    </fieldset>
+    <div class="sim-toggles">
+      <label><input type="checkbox" checked data-v="fuerzas" /> Fuerzas sobre el pasajero P</label>
+      <label><input type="checkbox" data-v="lento" /> Cámara lenta</label>
+    </div>
+    <div class="sim-botones">
+      <button type="button" class="btn btn-prim" data-b="lanzar">Lanzar la pelota</button>
+      <button type="button" class="btn" data-b="pausa">⏸ Pausa</button>
+      <button type="button" class="btn" data-b="reset">↺ Borrar trayectorias</button>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<style>
+  .car-dos { display: grid; grid-template-columns: 1fr; gap: 0.8rem; margin-top: 0.7rem; }
+  @media (min-width: 40rem) { .car-dos { grid-template-columns: 1fr 1fr; } }
+  .car-fig { margin: 0; min-width: 0; }
+  .car-fig figcaption { font-weight: 700; font-size: 0.92rem; margin-bottom: 0.3rem; }
+  .car-fig figcaption small { font-weight: 400; color: var(--sl-color-gray-3); }
+  .car-nota { font-size: 0.85rem; color: var(--sl-color-gray-3); margin: 0.4rem 0 0.7rem !important; }
+</style>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, flecha, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-car]').forEach((raiz) => {
+    const cvI = raiz.querySelector<HTMLCanvasElement>('[data-cv="i"]')!;
+    const cvR = raiz.querySelector<HTMLCanvasElement>('[data-cv="r"]')!;
+    const I = (k: string) => raiz.querySelector<HTMLInputElement>(`[data-i="${k}"]`)!;
+    const O = (k: string) => raiz.querySelector<HTMLOutputElement>(`[data-o="${k}"]`)!;
+    const V = (k: string) => raiz.querySelector<HTMLInputElement>(`[data-v="${k}"]`)!.checked;
+    const modo = () => raiz.querySelector<HTMLInputElement>('[data-modo]:checked')!.value;
+
+    const R = 3;      // radio del carrusel (m)
+    const RV = 5.5;   // semialcance de la vista (m)
+    const RP = 2.4;   // radio al que está el pasajero P (m)
+    const MP = 40;    // masa del pasajero (kg)
+    const PI = Math.PI;
+
+    let theta = 0;    // ángulo que ha girado el carrusel (rad, antihorario)
+    let pausa = false;
+    let bola: null | { x0: number; y0: number; ux: number; uy: number; t: number; vivo: boolean } = null;
+    let rastroI: [number, number][] = [];
+    let rastroR: [number, number][] = [];
+    let fantasma: [number, number] | null = null;
+    let stI: ReturnType<typeof lienzo> | null = null;
+    let stR: ReturnType<typeof lienzo> | null = null;
+
+    // Del marco inercial al marco del carrusel (gira -theta).
+    const aRot = (x: number, y: number): [number, number] => {
+      const c = Math.cos(theta), s = Math.sin(theta);
+      return [x * c + y * s, -x * s + y * c];
+    };
+    const posBola = () => (bola ? [bola.x0 + bola.ux * bola.t, bola.y0 + bola.uy * bola.t] : [0, 0]);
+
+    function panel(st: ReturnType<typeof lienzo>, rotante: boolean) {
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      const esc = (Math.min(w, h) / 2 / RV) * 0.97;
+      const cx = w / 2, cy = h / 2;
+      const P = (x: number, y: number) => [cx + x * esc, cy - y * esc];
+      // Giro con el que se dibuja lo que está pegado al carrusel / al suelo
+      const ang = rotante ? 0 : theta;     // lo del carrusel
+      const angSuelo = rotante ? -theta : 0; // lo del suelo
+      const w_ = +I('w').value;
+      ctx.clearRect(0, 0, w, h);
+
+      // Postes del suelo (referencia fija en el marco inercial)
+      for (let k = 0; k < 8; k++) {
+        const a = (k * PI) / 4 + PI / 8 + angSuelo;
+        const [px, py] = P(4.9 * Math.cos(a), 4.9 * Math.sin(a));
+        ctx.fillStyle = k === 0 ? col.ok : col.medio;
+        ctx.fillRect(px - 5, py - 5, 10, 10);
+      }
+      texto(ctx, 'poste verde (suelo)', 8, h - 8, col.ok, { tam: 11 });
+
+      // Disco del carrusel y rayos
+      const [ox, oy] = P(0, 0);
+      ctx.fillStyle = col.tenue; ctx.globalAlpha = 0.3;
+      ctx.beginPath(); ctx.arc(ox, oy, R * esc, 0, 2 * PI); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = col.medio; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(ox, oy, R * esc, 0, 2 * PI); ctx.stroke();
+      ctx.lineWidth = 1;
+      for (let k = 0; k < 4; k++) {
+        const a = (k * PI) / 2 + PI / 4 + ang;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(...(P(R * Math.cos(a), R * Math.sin(a)) as [number, number])); ctx.stroke();
+      }
+
+      // Trayectorias
+      const rast = rotante ? rastroR : rastroI;
+      if (rast.length > 1) {
+        ctx.strokeStyle = col.acento; ctx.lineWidth = 2.5; ctx.beginPath();
+        rast.forEach(([x, y], i) => { const [sx, sy] = P(x, y); i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); });
+        ctx.stroke();
+      }
+
+      // B en el instante del lanzamiento (fantasma): dónde estaba B cuando salió la pelota
+      if (fantasma) {
+        const [gx, gy] = rotante ? aRot(fantasma[0], fantasma[1]) : fantasma;
+        const [sx, sy] = P(gx, gy);
+        ctx.setLineDash([3, 3]); ctx.strokeStyle = col.mal; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(sx, sy, 9, 0, 2 * PI); ctx.stroke(); ctx.setLineDash([]);
+        texto(ctx, 'B al lanzar', sx + 12, sy + 4, col.mal, { tam: 11 });
+      }
+
+      // Personas: A, B y el pasajero P (pegados al carrusel)
+      const persona = (fx: number, fy: number, etq: string, c: string) => {
+        const a = Math.atan2(fy, fx) + ang, r = Math.hypot(fx, fy);
+        const [sx, sy] = P(r * Math.cos(a), r * Math.sin(a));
+        ctx.fillStyle = c; ctx.beginPath(); ctx.arc(sx, sy, 8, 0, 2 * PI); ctx.fill();
+        ctx.strokeStyle = col.texto; ctx.lineWidth = 1; ctx.stroke();
+        texto(ctx, etq, sx, sy + 4, '#fff', { tam: 11, alinear: 'center', peso: 800 });
+        return [sx, sy];
+      };
+      const orilla = modo() === 'orilla';
+      persona(0, orilla ? -R : 0, 'A', col.v);
+      persona(0, R, 'B', col.a);
+      const [psx, psy] = persona(RP, 0, 'P', col.ok);
+
+      // Fuerzas sobre P (sólo si la pelota no estorba la lectura)
+      if (V('fuerzas') && w_ > 0) {
+        const a = w_ * w_ * RP;           // aceleración centrípeta (m/s²)
+        const L = Math.min(a * 14, 90);   // px
+        const ux = (ox - psx), uy = (oy - psy), d = Math.hypot(ux, uy) || 1;
+        flecha(ctx, psx, psy, (ux / d) * L, (uy / d) * L, col.ok, 3);
+        texto(ctx, 'real', psx + (ux / d) * L * 0.5 + 6, psy + (uy / d) * L * 0.5 - 6, col.ok, { tam: 11, peso: 700 });
+        if (rotante) {
+          flecha(ctx, psx, psy, (-ux / d) * L, (-uy / d) * L, col.mal, 3);
+          texto(ctx, 'ficticia', psx - (ux / d) * L * 0.5 + 6, psy - (uy / d) * L * 0.5 - 6, col.mal, { tam: 11, peso: 700 });
+        }
+      }
+
+      // Pelota
+      if (bola) {
+        const [bx, by] = posBola();
+        const [rx, ry] = rotante ? aRot(bx, by) : [bx, by];
+        const [sx, sy] = P(rx, ry);
+        ctx.fillStyle = col.acento; ctx.beginPath(); ctx.arc(sx, sy, 6, 0, 2 * PI); ctx.fill();
+        ctx.strokeStyle = col.texto; ctx.lineWidth = 1.2; ctx.stroke();
+      }
+    }
+
+    function calcular() {
+      const w_ = +I('w').value, vl = +I('vl').value;
+      O('w').textContent = `${w_.toFixed(2)} rad/s`;
+      O('vl').textContent = `${vl.toFixed(1)} m/s`;
+      const n = (x: number) => numTex(x, 3);
+      const a = w_ * w_ * RP;
+      const filas = [
+        w_ > 0 ? `T = \\dfrac{2\\pi}{\\omega} = \\dfrac{2\\pi}{${n(w_)}} = ${n((2 * PI) / w_)}\\un{s}` : `\\omega = 0\\;\\Rightarrow\\;\\text{el carrusel no gira: ambos marcos son inerciales}`,
+        `v_{\\text{borde}} = \\omega R = (${n(w_)})(${n(R)}) = ${n(w_ * R)}\\un{m/s}`,
+        `a_c = \\omega^2 r_P = (${n(w_)})^2(${n(RP)}) = ${n(a)}\\un{m/s^2}`,
+        `F = m\\,a_c = (${MP})(${n(a)}) = ${n(MP * a)}\\un{N}`,
+      ];
+      raiz.querySelector('[data-calc]')!.innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('') +
+        '<div class="calc-texto">Esa F es la fuerza real de la barra (visto desde el suelo) y, visto desde el carrusel, la fuerza ficticia que la equilibra: misma magnitud, sentidos opuestos.</div>';
+    }
+
+    function dibujar() {
+      if (stI) panel(stI, false);
+      if (stR) panel(stR, true);
+    }
+
+    function lanzar() {
+      const w_ = +I('w').value, vl = +I('vl').value;
+      const phiA = -PI / 2 + theta, phiB = PI / 2 + theta;
+      let x0: number, y0: number, ux: number, uy: number;
+      if (modo() === 'centro') {
+        x0 = 0; y0 = 0;
+        ux = vl * Math.cos(phiB); uy = vl * Math.sin(phiB);
+      } else {
+        // La pelota conserva la velocidad tangencial de la mano que la lanza (ωR) y suma la del lanzamiento hacia el centro.
+        x0 = R * Math.cos(phiA); y0 = R * Math.sin(phiA);
+        ux = -vl * Math.cos(phiA) - w_ * R * Math.sin(phiA);
+        uy = -vl * Math.sin(phiA) + w_ * R * Math.cos(phiA);
+      }
+      bola = { x0, y0, ux, uy, t: 0, vivo: true };
+      fantasma = [R * Math.cos(phiB), R * Math.sin(phiB)];
+      rastroI = [[x0, y0]];
+      rastroR = [aRot(x0, y0)];
+      dibujar();
+    }
+
+    // Eventos
+    raiz.querySelectorAll<HTMLInputElement>('[data-i]').forEach((el) => el.addEventListener('input', () => { calcular(); dibujar(); }));
+    raiz.querySelectorAll<HTMLInputElement>('[data-v],[data-modo]').forEach((el) => el.addEventListener('change', dibujar));
+    raiz.querySelector('[data-b="lanzar"]')!.addEventListener('click', lanzar);
+    raiz.querySelector('[data-b="reset"]')!.addEventListener('click', () => { bola = null; fantasma = null; rastroI = []; rastroR = []; dibujar(); });
+    raiz.querySelector('[data-b="pausa"]')!.addEventListener('click', (e) => {
+      pausa = !pausa; (e.currentTarget as HTMLButtonElement).textContent = pausa ? '▶ Reanudar' : '⏸ Pausa';
+    });
+
+    stI = lienzo(cvI, (w) => Math.max(260, Math.min(380, w * 0.95)), dibujar);
+    stR = lienzo(cvR, (w) => Math.max(260, Math.min(380, w * 0.95)), dibujar);
+    calcular();
+    dibujar();
+
+    // Animación: sólo cuando la simulación está en pantalla
+    let visible = true, ultimo = 0;
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(cvI);
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - (ultimo || t)) / 1000) * (V('lento') ? 0.25 : 1);
+      ultimo = t;
+      if (visible && !pausa) {
+        theta += +I('w').value * dt;
+        if (bola && bola.vivo) {
+          bola.t += dt;
+          const [bx, by] = posBola();
+          rastroI.push([bx, by]);
+          rastroR.push(aRot(bx, by));
+          if (Math.abs(bx) > RV || Math.abs(by) > RV || bola.t > 15) bola.vivo = false;
+          if (rastroI.length > 1500) { rastroI.shift(); rastroR.shift(); }
+        }
+        dibujar();
+      }
+      requestAnimationFrame(bucle);
+    };
+    requestAnimationFrame(bucle);
+  });
+</script>
