@@ -1,0 +1,51 @@
+---
+/**
+ * Resumen del diagnóstico. Observa los <Ejercicio> envueltos en <div data-herr="0.x">
+ * y registra el PRIMER resultado de cada uno (ok / mal). Sólo en memoria.
+ */
+import { herramientas, enlaceHerramienta } from '../lib/herramientas';
+const lista = Object.keys(herramientas).map((id) => ({ id, ...enlaceHerramienta(id) }));
+---
+
+<section class="diag-resumen" data-resumen={JSON.stringify(lista)}>
+  <button type="button" class="btn btn-prim" data-ver>Ver mi resumen</button>
+  <div data-salida aria-live="polite"></div>
+</section>
+
+<script>
+  type Herr = { id: string; href: string; titulo: string };
+  const raiz = document.querySelector<HTMLElement>('[data-resumen]');
+  if (raiz) {
+    const herr: Herr[] = JSON.parse(raiz.dataset.resumen!);
+    const salida = raiz.querySelector<HTMLElement>('[data-salida]')!;
+    const primero = new Map<Element, 'ok' | 'mal'>();
+    const bloques = [...document.querySelectorAll<HTMLElement>('[data-herr]')];
+    const registrar = (fb: Element, bloque: Element) => {
+      if (primero.has(bloque)) return;
+      if (fb.classList.contains('fb-ok')) primero.set(bloque, 'ok');
+      else if (fb.classList.contains('fb-mal')) primero.set(bloque, 'mal');
+    };
+    bloques.forEach((b) => {
+      const fb = b.querySelector('[data-fb]');
+      if (fb) new MutationObserver(() => registrar(fb, b)).observe(fb, { attributes: true, attributeFilter: ['class'] });
+    });
+    raiz.querySelector('[data-ver]')!.addEventListener('click', () => {
+      const li = (h: Herr, txt: string) => `<li><a href="${h.href}">${h.id} ${h.titulo}</a> ${txt}</li>`;
+      const repasar: string[] = [], pendientes: string[] = [], bien: string[] = [];
+      herr.forEach((h) => {
+        const bs = bloques.filter((b) => b.dataset.herr === h.id);
+        if (!bs.length) return;
+        const r = bs.map((b) => primero.get(b));
+        const fallos = r.filter((x) => x === 'mal').length;
+        const sin = r.filter((x) => !x).length;
+        if (fallos) repasar.push(li(h, `(${fallos} de ${bs.length} fallado${fallos > 1 ? 's' : ''})`));
+        else if (sin) pendientes.push(li(h, `(${sin} sin contestar)`));
+        else bien.push(li(h, ''));
+      });
+      const bloque = (t: string, l: string[]) => (l.length ? `<h4>${t}</h4><ul>${l.join('')}</ul>` : '');
+      salida.innerHTML =
+        bloque('Conviene repasar', repasar) + bloque('Faltan por contestar', pendientes) + bloque('Bien a la primera', bien) +
+        (repasar.length || pendientes.length ? '' : '<p>No fallaste ninguna herramienta. Puedes pasar a la Unidad 1.</p>');
+    });
+  }
+</script>
