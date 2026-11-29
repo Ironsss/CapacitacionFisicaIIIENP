@@ -1,0 +1,207 @@
+---
+/** Modelo a escala del Sistema Solar: distancias (órbitas animadas) o tamaños, con eje de periodos y maqueta de D metros. */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-escala>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">El Sistema Solar a escala</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas aria-label="Modelo del Sistema Solar: órbitas de los planetas a escala de distancias, o discos con los tamaños reales relativos"></canvas>
+      <div class="sim-leyenda">
+        <span data-leyenda>&nbsp;</span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <fieldset class="sim-grupo">
+        <legend>¿Qué quieres que esté a escala?</legend>
+        <label><input type="radio" name="escala-modo" value="dist" checked data-modo /> Las <strong>distancias</strong> (planetas exagerados)</label>
+        <label><input type="radio" name="escala-modo" value="tam" data-modo /> Los <strong>tamaños</strong> (sin distancias)</label>
+      </fieldset>
+
+      <label class="sim-slider" data-fila-dist>
+        <span><span>Alcance del dibujo</span> <output data-out="alc"></output></span>
+        <select data-alcance>
+          <option value="1.7">Hasta Marte</option>
+          <option value="5.6">Hasta Júpiter</option>
+          <option value="31" selected>Hasta Neptuno</option>
+        </select>
+      </label>
+      <label class="sim-slider" data-fila-dist>
+        <span><span>Tiempo acelerado</span> <output data-out="t"></output></span>
+        <input type="range" min="0" max="100" step="1" value="45" data-in="t" />
+      </label>
+
+      <label class="sim-slider">
+        <span><span>Planeta para el cálculo</span></span>
+        <select data-planeta></select>
+      </label>
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Diámetro del Sol en tu maqueta`)} /></span> <output data-out="D"></output></span>
+        <input type="range" min="0.1" max="5" step="0.1" value="1" data-in="D" />
+      </label>
+
+      <div class="sim-botones">
+        <button type="button" class="btn" data-btn="pausa">⏸ Pausa</button>
+        <button type="button" class="btn" data-btn="reset">↺ Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto } from '../lib/lienzo';
+
+  type P = { n: string; a: number; T: number; d: number; c: string };
+  // a: semieje mayor (UA), T: periodo (años), d: diámetro ecuatorial (km). Órbitas tratadas como circulares.
+  const SOL_D = 1.392e6;
+  const P: P[] = [
+    { n: 'Mercurio', a: 0.387, T: 0.2408, d: 4879, c: '#868e96' },
+    { n: 'Venus', a: 0.723, T: 0.6152, d: 12104, c: '#f08c00' },
+    { n: 'Tierra', a: 1.0, T: 1.0, d: 12742, c: '#1c7ed6' },
+    { n: 'Marte', a: 1.524, T: 1.8808, d: 6779, c: '#e03131' },
+    { n: 'Júpiter', a: 5.203, T: 11.862, d: 142984, c: '#c2855a' },
+    { n: 'Saturno', a: 9.537, T: 29.457, d: 120536, c: '#e0b84f' },
+    { n: 'Urano', a: 19.19, T: 84.01, d: 51118, c: '#3bc9db' },
+    { n: 'Neptuno', a: 30.07, T: 164.79, d: 49528, c: '#4263eb' },
+  ];
+  const G = 6.674e-11, UA = 1.496e11, AÑO = 3.15576e7;
+
+  document.querySelectorAll<HTMLElement>('[data-sim-escala]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const inp = (k: string) => q<HTMLInputElement>(`[data-in="${k}"]`);
+    const out = (k: string) => q<HTMLOutputElement>(`[data-out="${k}"]`);
+    const selPl = q<HTMLSelectElement>('[data-planeta]');
+    const selAlc = q<HTMLSelectElement>('[data-alcance]');
+
+    P.forEach((p, i) => selPl.add(new Option(p.n, String(i), false, p.n === 'Júpiter')));
+
+    let st: ReturnType<typeof lienzo> | null = null;
+    let modo: 'dist' | 'tam' = 'dist';
+    let tAños = 0;
+    let pausa = false;
+    const fase = P.map((_, i) => i * 1.9 + 0.5);
+
+    // Slider 0..100 → 0.02..3 años por segundo (escala logarítmica)
+    const velocidad = () => 0.02 * Math.pow(150, parseFloat(inp('t').value) / 100);
+    const alcance = () => parseFloat(selAlc.value);
+    const sel = () => P[parseInt(selPl.value, 10)];
+
+    function dibujar() {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      ctx.clearRect(0, 0, w, h);
+      ctx.setLineDash([]);
+
+      if (modo === 'dist') {
+        const aMax = alcance();
+        const esc = (Math.min(w, h) / 2 - 22) / aMax;
+        const cx = w / 2, cy = h / 2;
+        P.forEach((p, i) => {
+          if (p.a > aMax * 1.001) return;
+          ctx.setLineDash([3, 5]); ctx.strokeStyle = col.tenue; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(cx, cy, p.a * esc, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+          const th = (2 * Math.PI * tAños) / p.T + fase[i];
+          const x = cx + p.a * esc * Math.cos(th), y = cy - p.a * esc * Math.sin(th);
+          ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(x, y, p.n === sel().n ? 6 : 4, 0, 2 * Math.PI); ctx.fill();
+          if (p.n === sel().n) { ctx.strokeStyle = col.texto; ctx.lineWidth = 1.5; ctx.stroke(); }
+          texto(ctx, p.n, x + 7, y - 6, col.texto, { tam: 10 });
+        });
+        ctx.fillStyle = '#fab005'; ctx.beginPath(); ctx.arc(cx, cy, 6, 0, 2 * Math.PI); ctx.fill();
+        texto(ctx, `Tiempo transcurrido: ${tAños < 10 ? tAños.toFixed(2) : tAños.toFixed(1)} años`, 10, 18, col.texto, { tam: 12, peso: 600 });
+        texto(ctx, 'Distancias a escala; planetas exagerados.', 10, h - 8, col.medio, { tam: 10 });
+      } else {
+        // Tamaños relativos reales: el Sol a la izquierda, los planetas en fila.
+        const rSol = Math.min((h - 90) / 2, w * 0.14);
+        const k = (rSol * 2) / SOL_D; // px por km
+        const cySol = h / 2 - 30;
+        ctx.fillStyle = '#fab005'; ctx.beginPath(); ctx.arc(10 + rSol, cySol, rSol, 0, 2 * Math.PI); ctx.fill();
+        texto(ctx, 'Sol', 10 + rSol, cySol + rSol + 16, col.texto, { tam: 11, alinear: 'center', peso: 600 });
+        const x0 = 10 + 2 * rSol + 24, x1 = w - 24;
+        const paso = (x1 - x0) / (P.length - 1);
+        P.forEach((p, i) => {
+          const x = x0 + i * paso, r = Math.max(0.8, (p.d * k) / 2);
+          ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(x, cySol, r, 0, 2 * Math.PI); ctx.fill();
+          if (p.n === 'Tierra') {
+            ctx.strokeStyle = col.acento; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, cySol, 8, 0, 2 * Math.PI); ctx.stroke();
+          }
+          const ly = cySol + 44 + (i % 3) * 14;
+          ctx.strokeStyle = col.tenue; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, cySol + Math.max(r, 8) + 2); ctx.lineTo(x, ly - 10); ctx.stroke();
+          const rel = p.d / 12742;
+          texto(ctx, `${p.n} ${rel.toFixed(rel < 1 ? 2 : 1)}×`, x, ly, col.texto, { tam: 9, alinear: 'center' });
+        });
+        texto(ctx, 'Tamaños relativos (Tierra = círculo morado)', 10, 18, col.texto, { tam: 12, peso: 600 });
+        texto(ctx, `El Sol mide ${(SOL_D / 12742).toFixed(0)} diámetros terrestres. Distancias NO a escala.`, 10, h - 8, col.medio, { tam: 10 });
+      }
+    }
+
+    function calcular() {
+      const p = sel();
+      const n = (x: number) => numTex(x, 3);
+      const Dm = parseFloat(inp('D').value); // diámetro del Sol en la maqueta (m)
+      const k = Dm / (SOL_D * 1000); // m de maqueta por m reales
+      const dTierra = 12742e3 * k * 1000; // mm
+      const distM = p.a * UA * k;
+      const aM = p.a * UA, TS = p.T * AÑO;
+      const Msol = (4 * Math.PI * Math.PI * aM ** 3) / (G * TS * TS);
+      const fmtDist = (m: number) => (m >= 1000 ? `${n(m / 1000)}\\un{km}` : `${n(m)}\\un{m}`);
+      out('D').textContent = `${Dm.toFixed(1)} m`;
+      out('alc').textContent = '';
+      const v = velocidad();
+      out('t').textContent = `${v < 1 ? v.toFixed(2) : v.toFixed(1)} años/s`;
+      const filas = [
+        `\\text{Planeta: } ${p.n}: \\quad a = ${n(p.a)}\\un{UA},\\quad T = ${n(p.T)}\\un{años}`,
+        `\\dfrac{T^2}{a^3} = \\dfrac{(${n(p.T)})^2}{(${n(p.a)})^3} = ${n(p.T ** 2 / p.a ** 3)}\\un{años^2/UA^3} \\quad(\\text{casi } 1)`,
+        `T_{\\text{predicho}} = \\sqrt{a^3} = \\sqrt{(${n(p.a)})^3} = ${n(Math.sqrt(p.a ** 3))}\\un{años}`,
+        `M_\\odot = \\dfrac{4\\pi^2 a^3}{G T^2} = ${n(Msol)}\\un{kg}`,
+        `\\text{Maqueta: Sol de } ${Dm.toFixed(1)}\\un{m}\\;\\Rightarrow\\; \\text{Tierra de } ${n(dTierra)}\\un{mm}\\text{, a } ${fmtDist(UA * k)}\\text{ del Sol}`,
+        `\\text{${p.n} a } ${fmtDist(distM)}\\text{ del Sol en la maqueta}`,
+      ];
+      q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+      q('[data-leyenda]').textContent = modo === 'dist'
+        ? 'Elige un planeta abajo para marcarlo. Acelera el tiempo para ver los periodos.'
+        : 'Los tamaños de los planetas están a escala entre sí y con el Sol.';
+    }
+
+    const filasDist = raiz.querySelectorAll<HTMLElement>('[data-fila-dist]');
+    const refrescarModo = () => {
+      filasDist.forEach((f) => (f.hidden = modo !== 'dist'));
+      calcular(); dibujar();
+    };
+
+    raiz.querySelectorAll<HTMLInputElement>('[data-modo]').forEach((el) => el.addEventListener('change', () => {
+      modo = el.value as 'dist' | 'tam'; refrescarModo();
+    }));
+    inp('t').addEventListener('input', calcular);
+    inp('D').addEventListener('input', calcular);
+    selAlc.addEventListener('change', dibujar);
+    selPl.addEventListener('change', () => { calcular(); dibujar(); });
+    q<HTMLButtonElement>('[data-btn="pausa"]').addEventListener('click', (e) => {
+      pausa = !pausa; (e.currentTarget as HTMLButtonElement).textContent = pausa ? '▶ Reanudar' : '⏸ Pausa';
+    });
+    q<HTMLButtonElement>('[data-btn="reset"]').addEventListener('click', () => { tAños = 0; dibujar(); });
+
+    st = lienzo(canvas, (w) => Math.max(280, Math.min(420, w * 0.85)), () => dibujar());
+    refrescarModo();
+
+    let visible = true, ultimo = 0;
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - (ultimo || t)) / 1000);
+      ultimo = t;
+      if (visible && !pausa && modo === 'dist') { tAños += dt * velocidad(); dibujar(); }
+      requestAnimationFrame(bucle);
+    };
+    requestAnimationFrame(bucle);
+  });
+</script>

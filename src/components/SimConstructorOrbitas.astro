@@ -1,0 +1,249 @@
+---
+/** Constructor de órbitas: elige la altura, mira periodo y rapidez, y observa el GEO «quieto» desde la Tierra. */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-orbitas>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Constructor de órbitas</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas aria-label="Tierra vista desde arriba del polo norte con un satélite en órbita circular a la altura elegida"></canvas>
+      <div class="sim-leyenda">
+        <span><i class="orb-sat"></i> Satélite</span>
+        <span><i class="orb-tu"></i> Un punto del ecuador (tú)</span>
+        <span><i class="orb-enlace"></i> Enlace (si el satélite está sobre tu horizonte)</span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <fieldset class="sim-grupo">
+        <legend>¿Desde dónde miras?</legend>
+        <label><input type="radio" name="vista-orb" value="espacio" checked data-vista /> Desde el espacio (la Tierra gira)</label>
+        <label><input type="radio" name="vista-orb" value="tierra" data-vista /> Desde la Tierra (tú te quedas quieto)</label>
+      </fieldset>
+
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Altura $h$ sobre la superficie`)} /></span> <output data-out="h"></output></span>
+        <input type="range" min="0" max="100" step="0.1" value="20" data-in="h" />
+      </label>
+
+      <div class="sim-botones">
+        <button type="button" class="btn" data-pre="LEO">LEO · ISS (400 km)</button>
+        <button type="button" class="btn" data-pre="MEO">MEO · GPS (20 200 km)</button>
+        <button type="button" class="btn btn-prim" data-pre="GEO">GEO · geoestacionaria</button>
+      </div>
+
+      <label class="sim-slider">
+        <span><span>Tiempo acelerado</span> <output data-out="t"></output></span>
+        <input type="range" min="0.25" max="4" step="0.25" value="2" data-in="t" />
+      </label>
+
+      <div class="sim-toggles">
+        <label><input type="checkbox" data-ver="zoom" /> Acercar a la órbita elegida</label>
+        <label><input type="checkbox" checked data-ver="rastro" /> Rastro (vista desde la Tierra)</label>
+      </div>
+
+      <div class="sim-botones">
+        <button type="button" class="btn" data-btn="pausa">⏸ Pausa</button>
+        <button type="button" class="btn" data-btn="reset">↺ Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<style>
+  .orb-sat, .orb-tu, .orb-enlace { display: inline-block; vertical-align: middle; }
+  .orb-sat { width: 0.8rem !important; height: 0.8rem !important; border-radius: 50%; background: var(--sl-color-accent); border: 1px solid var(--sl-color-white); }
+  .orb-tu { width: 0.8rem !important; height: 0.8rem !important; border-radius: 50%; background: #e8590c; }
+  .orb-enlace { background: #2f9e44; }
+</style>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-orbitas]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const inp = (k: string) => q<HTMLInputElement>(`[data-in="${k}"]`);
+    const out = (k: string) => q<HTMLOutputElement>(`[data-out="${k}"]`);
+    const ver = (k: string) => q<HTMLInputElement>(`[data-ver="${k}"]`).checked;
+
+    // Constantes de la guía
+    const G = 6.674e-11, MT = 5.972e24, RT = 6.371e6, GM = G * MT;
+    const TE = 86164; // día sideral (s)
+    const rGEO = Math.cbrt((GM * TE * TE) / (4 * Math.PI * Math.PI));
+    const hGEO = rGEO - RT;
+    const H0 = 2e5, H1 = 6e7; // altura mínima y máxima del slider (m)
+
+    const deAltura = (h: number) => (100 * Math.log(h / H0)) / Math.log(H1 / H0);
+    const aSlider = (s: number) => H0 * Math.pow(H1 / H0, s / 100);
+
+    let st: ReturnType<typeof lienzo> | null = null;
+    let h = aSlider(20);
+    let vista: 'espacio' | 'tierra' = 'espacio';
+    let tSim = 0;
+    let pausa = false;
+    let rastro: { x: number; y: number }[] = [];
+
+    const orbita = () => {
+      const r = RT + h;
+      const v = Math.sqrt(GM / r);
+      const T = (2 * Math.PI * r) / v;
+      return { r, v, T };
+    };
+    const velTiempo = () => parseFloat(inp('t').value);
+    // Segundos reales que dura en pantalla un día sideral
+    const diaPantalla = () => 40 / velTiempo();
+    const factor = () => TE / diaPantalla(); // segundos simulados por segundo real
+
+    const nombre = (T: number) => {
+      if (Math.abs(T - TE) / TE < 0.01) return 'GEO (geoestacionaria)';
+      if (h < 2e6) return 'LEO (órbita baja)';
+      if (T < TE) return 'MEO (órbita media)';
+      return 'Más alta que la GEO (periodo mayor que un día)';
+    };
+
+    function dibujar() {
+      if (!st) return;
+      const { ctx, w, h: alto } = st;
+      const col = colores(raiz);
+      const o = orbita();
+      const thS = (2 * Math.PI * tSim) / o.T;
+      const thE = (2 * Math.PI * tSim) / TE;
+      const rel = thS - thE;
+      const ang = vista === 'espacio' ? thS : rel;
+      const angTu = vista === 'espacio' ? thE : 0;
+
+      const rVista = ver('zoom') ? o.r * 1.25 : rGEO * 1.12;
+      const esc = (Math.min(w, alto) / 2 - 14) / rVista; // px por metro
+      const cx = w / 2, cy = alto / 2;
+      ctx.clearRect(0, 0, w, alto);
+
+      // Anillo de referencia de la órbita GEO
+      ctx.setLineDash([4, 6]); ctx.strokeStyle = col.tenue; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, rGEO * esc, 0, 2 * Math.PI); ctx.stroke();
+      texto(ctx, 'GEO', cx + rGEO * esc * Math.cos(Math.PI / 4) + 4, cy - rGEO * esc * Math.sin(Math.PI / 4) - 4, col.medio, { tam: 11 });
+      // Órbita elegida
+      if (vista === 'espacio') {
+        ctx.setLineDash([]); ctx.strokeStyle = col.acento; ctx.globalAlpha = 0.55; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, o.r * esc, 0, 2 * Math.PI); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      ctx.setLineDash([]);
+
+      // Tierra
+      const rE = RT * esc;
+      ctx.fillStyle = col.v; ctx.globalAlpha = 0.25;
+      ctx.beginPath(); ctx.arc(cx, cy, rE, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = col.v; ctx.lineWidth = 2; ctx.stroke();
+      // Meridianos (marcan cómo gira la Tierra)
+      ctx.strokeStyle = col.v; ctx.globalAlpha = 0.5; ctx.lineWidth = 1;
+      for (let k = 0; k < 8; k++) {
+        const a = angTu + (k * Math.PI) / 4;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + rE * Math.cos(a), cy - rE * Math.sin(a)); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Satélite y enlace
+      const sx = cx + o.r * esc * Math.cos(ang), sy = cy - o.r * esc * Math.sin(ang);
+      const tx = cx + rE * Math.cos(angTu), ty = cy - rE * Math.sin(angTu);
+      const visible = Math.cos(rel) >= RT / o.r;
+
+      if (vista === 'tierra' && ver('rastro') && rastro.length > 1) {
+        ctx.strokeStyle = col.acento; ctx.globalAlpha = 0.45; ctx.lineWidth = 2; ctx.beginPath();
+        rastro.forEach((p, i) => {
+          const px = cx + p.x * esc, py = cy - p.y * esc;
+          if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+        });
+        ctx.stroke(); ctx.globalAlpha = 1;
+      }
+      ctx.strokeStyle = visible ? col.ok : col.tenue; ctx.lineWidth = visible ? 2 : 1;
+      ctx.setLineDash(visible ? [] : [3, 5]);
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(sx, sy); ctx.stroke(); ctx.setLineDash([]);
+
+      ctx.fillStyle = '#e8590c'; ctx.beginPath(); ctx.arc(tx, ty, 5, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = col.acento; ctx.beginPath(); ctx.arc(sx, sy, 7, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1; ctx.stroke();
+
+      texto(ctx, vista === 'espacio' ? 'Vista desde arriba del polo norte' : 'Vista desde la Tierra: tú no te mueves', 10, 18, col.texto, { tam: 12, peso: 600 });
+      texto(ctx, visible ? 'El satélite está sobre tu horizonte' : 'El satélite está detrás de la Tierra', 10, alto - 10, visible ? col.ok : col.medio, { tam: 12, peso: 600 });
+    }
+
+    function calcular() {
+      const o = orbita();
+      out('h').textContent = `${Math.round(h / 1000).toLocaleString('es-MX')} km`;
+      out('t').textContent = `1 s ≈ ${(factor() / 3600).toFixed(1)} h`;
+      const n = (x: number) => numTex(x, 3);
+      const Tmin = o.T / 60, Th = o.T / 3600;
+      const vueltas = TE / o.T;
+      const dif = Math.abs(1 / o.T - 1 / TE);
+      const Trel = dif < 1e-9 ? null : 1 / dif;
+      const filas = [
+        `r = R_T + h = 6.371\\times 10^{6} + ${n(h)} = ${n(o.r)}\\un{m}`,
+        `v = \\sqrt{\\dfrac{GM_T}{r}} = \\sqrt{\\dfrac{(6.674\\times 10^{-11})(5.972\\times 10^{24})}{${n(o.r)}}} = ${n(o.v)}\\un{m/s} \\approx ${n(o.v * 3.6)}\\un{km/h}`,
+        `T = \\dfrac{2\\pi r}{v} = ${n(o.T)}\\un{s} = ${n(Tmin)}\\un{min} = ${n(Th)}\\un{h}`,
+        `\\text{Vueltas por día sideral: } \\dfrac{86\\,164}{T} = ${n(vueltas)}`,
+      ];
+      const nota = `<strong>${nombre(o.T)}.</strong> ` +
+        (Trel === null
+          ? 'Gira exactamente al mismo ritmo que la Tierra: desde tu punto <strong>se queda quieto</strong>.'
+          : `Desde un punto del ecuador pasa por el mismo lugar del cielo cada ${(Trel / 3600).toFixed(1)} h aprox.` +
+            (Math.abs(o.T - TE) / TE < 0.01 ? '(Casi geoestacionaria: acércate más para que se detenga.)' : ''));
+      q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('')
+        + `<div class="calc-texto">${nota}</div>`;
+    }
+
+    function reiniciarRastro() { rastro = []; }
+
+    function fijarAltura(nuevaH: number) {
+      h = Math.min(H1, Math.max(H0, nuevaH));
+      inp('h').value = String(deAltura(h));
+      reiniciarRastro(); calcular(); dibujar();
+    }
+
+    // Eventos
+    inp('h').addEventListener('input', () => { h = aSlider(parseFloat(inp('h').value)); reiniciarRastro(); calcular(); dibujar(); });
+    inp('t').addEventListener('input', () => { calcular(); });
+    raiz.querySelectorAll<HTMLButtonElement>('[data-pre]').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.pre!;
+      fijarAltura(k === 'LEO' ? 4e5 : k === 'MEO' ? 2.02e7 : hGEO);
+    }));
+    raiz.querySelectorAll<HTMLInputElement>('[data-vista]').forEach((el) => el.addEventListener('change', () => {
+      vista = el.value as 'espacio' | 'tierra'; reiniciarRastro(); dibujar();
+    }));
+    raiz.querySelectorAll<HTMLInputElement>('[data-ver]').forEach((el) => el.addEventListener('change', () => { reiniciarRastro(); dibujar(); }));
+    q<HTMLButtonElement>('[data-btn="pausa"]').addEventListener('click', (e) => {
+      pausa = !pausa; (e.currentTarget as HTMLButtonElement).textContent = pausa ? '▶ Reanudar' : '⏸ Pausa';
+    });
+    q<HTMLButtonElement>('[data-btn="reset"]').addEventListener('click', () => { tSim = 0; reiniciarRastro(); dibujar(); });
+
+    st = lienzo(canvas, (w) => Math.max(280, Math.min(420, w * 0.85)), () => dibujar());
+    calcular();
+
+    // Animación (sólo cuando la simulación está en pantalla)
+    let visibleEnPantalla = true, ultimo = 0;
+    new IntersectionObserver((e) => (visibleEnPantalla = e[0].isIntersecting)).observe(canvas);
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - (ultimo || t)) / 1000);
+      ultimo = t;
+      if (visibleEnPantalla && !pausa) {
+        tSim += dt * factor();
+        if (vista === 'tierra' && ver('rastro')) {
+          const o = orbita();
+          const a = (2 * Math.PI * tSim) / o.T - (2 * Math.PI * tSim) / TE;
+          rastro.push({ x: o.r * Math.cos(a), y: o.r * Math.sin(a) });
+          if (rastro.length > 700) rastro.shift();
+        }
+        dibujar();
+      }
+      requestAnimationFrame(bucle);
+    };
+    requestAnimationFrame(bucle);
+  });
+</script>
