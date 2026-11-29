@@ -1,0 +1,185 @@
+---
+title: Banco de problemas · Unidad 1
+description: Doce problemas tipo examen de la Unidad 1 (movimiento de satélites), de básico a reto, con valores aleatorios, pistas y diagnóstico de errores.
+---
+
+import Ejercicio from '../../../components/Ejercicio.astro';
+
+Doce problemas de la **Unidad 1**, en orden de dificultad. Cada uno cambia sus números cada vez que recargas la página, así que puedes repetirlos hasta que salgan sin ayuda. Debajo del título verás de qué lección sale. Constantes (las mismas de las lecciones): $G = 6.674\times10^{-11}\un{N\,m^2/kg^2}$, $M_T = 5.972\times10^{24}\un{kg}$, $R_T = 6.371\times10^{6}\un{m}$, $g = 9.8\un{m/s^2}$.
+
+[Volver al índice del banco](../) · [Problemas de la Unidad 2](../unidad-2/)
+
+## Nivel básico
+
+**P1.** Sale de [1.2 Movimiento circular uniforme](../../unidad-1/1-2-mcu/).
+
+<Ejercicio
+  titulo="P1 · La punta del aspa"
+  nivel="básico"
+  vars="n=100:300:20; r=0.5:0.7:0.05"
+  enunciado="Un ventilador de techo gira a [[n]] rpm y sus aspas miden [[r]] m del centro a la punta. ¿Con qué rapidez, en m/s, se mueve la punta de un aspa?"
+  respuesta="n*2*pi/60*r"
+  unidad="\text{m/s}"
+  pistas="Primero pasa las rpm a rad/s: cada vuelta son $2\pi$ rad y cada minuto son 60 s. || Después usa $v = \omega r$, con el radio en metros."
+  solucion="Velocidad angular: $\omega = \dfrac{[[n]]\times 2\pi}{60} \approx [[= n*2*pi/60]]\un{rad/s}$. || Rapidez de la punta: $v = \omega r = ([[= n*2*pi/60|4]])([[r]])$. || $v \approx [[= n*2*pi/60*r]]\un{m/s}$."
+  errores="n*2*pi/60 :: Ese número es $\omega$ en rad/s. Falta multiplicar por el radio: $v = \omega r$. || n*2*pi*r :: Te faltó dividir entre 60: las rpm son por minuto y la rapidez va en m/s. || n/60*r :: Olvidaste los $2\pi$ rad que tiene cada vuelta."
+/>
+
+**P2.** Sale de [1.1 Sistemas de referencia](../../unidad-1/1-1-sistemas-referencia/).
+
+<Ejercicio
+  titulo="P2 · Dos trenes que se cruzan"
+  nivel="básico"
+  vars="D=60:240:10; v1=60:110:10; v2=70:120:10"
+  enunciado="Dos trenes salen al mismo tiempo de dos estaciones separadas [[D]] km, uno hacia el otro, por vías paralelas y con rapideces constantes de [[v1]] km/h y [[v2]] km/h. ¿Después de cuántos minutos se cruzan?"
+  respuesta="D/(v1+v2)*60"
+  unidad="\text{min}"
+  pistas="Párate en uno de los trenes (ese es tu marco de referencia). ¿Con qué rapidez se acerca el otro? Las velocidades entre marcos se suman cuando los trenes van en sentidos opuestos. || Ahora es un MRU: $t = \dfrac{d}{v}$ con $v = v_1 + v_2$. Convierte las horas a minutos al final."
+  solucion="Desde un tren, el otro se acerca con $v_{rel} = v_1 + v_2 = [[= v1+v2|0]]\un{km/h}$. || Tiempo en horas: $t = \dfrac{D}{v_{rel}} = \dfrac{[[D]]}{[[= v1+v2|0]]} \approx [[= D/(v1+v2)|4]]\un{h}$. || En minutos: $t \approx [[= D/(v1+v2)*60]]\un{min}$."
+  errores="D/(v1+v2) :: Te quedó en horas. Multiplica por 60 para tener minutos. || D/v1*60 :: Usaste la rapidez de un solo tren. Cada uno recorre un pedazo de la distancia; juntos recorren $D$. || D/(v1+v2)*3600 :: Eso son segundos; la pregunta pide minutos."
+/>
+
+**P3.** Sale de [1.4 Leyes de Newton](../../unidad-1/1-4-leyes-newton/).
+
+<Ejercicio
+  titulo="P3 · La báscula en el elevador"
+  nivel="básico"
+  vars="m=50:90:5; a=0.5:2:0.5"
+  enunciado="Una persona de [[m]] kg se para sobre una báscula dentro de un elevador que **sube** acelerando a [[a]] m/s². ¿Qué fuerza, en newtons, marca la báscula? (Usa $g = 9.8$ m/s²)."
+  respuesta="m*(9.8+a)"
+  unidad="\text{N}"
+  pistas="Dibuja el diagrama de cuerpo libre: la báscula empuja hacia arriba ($N$) y el peso jala hacia abajo ($mg$). || Si el elevador sube acelerando, la fuerza neta apunta hacia arriba: $N - mg = ma$."
+  solucion="Segunda ley hacia arriba: $N - mg = ma$. || Despejamos: $N = m(g + a) = ([[m]])(9.8 + [[a]])$. || $N \approx [[= m*(9.8+a)]]\un{N}$ (más que el peso, $[[= m*9.8]]\un{N}$)."
+  errores="m*9.8 :: Ese es el peso en reposo. Con aceleración hacia arriba la báscula marca más. || m*(9.8-a) :: El signo está al revés: al acelerar hacia arriba la normal supera al peso. || m*a :: Ese es sólo el término de la aceleración; falta el peso."
+/>
+
+**P4.** Sale de [1.5 Gravitación universal](../../unidad-1/1-5-gravitacion-universal/) (el radio y la masa de Marte son los de la lección [1.6](../../unidad-1/1-6-energia-enlace/)).
+
+<Ejercicio
+  titulo="P4 · El peso de un rover en Marte"
+  nivel="básico"
+  vars="m=300:1000:50"
+  enunciado="Un rover de [[m]] kg viaja a Marte ($M = 6.417\times10^{23}$ kg, $R = 3.390\times10^{6}$ m). ¿Cuánto pesa sobre la superficie de Marte, en newtons? ($G = 6.674\times10^{-11}$ N m²/kg²)."
+  respuesta="m*6.674e-11*6.417e23/(3.390e6)**2"
+  unidad="\text{N}"
+  pistas="Su masa no cambia, pero la gravedad sí. Calcula primero $g_M = \dfrac{GM}{R^2}$. || El peso es $W = m\,g_M$."
+  solucion="Gravedad en Marte: $g_M = \dfrac{GM}{R^2} = \dfrac{(6.674\times10^{-11})(6.417\times10^{23})}{(3.390\times10^{6})^2} \approx [[= 6.674e-11*6.417e23/(3.390e6)**2]]\un{m/s^2}$. || Peso: $W = m g_M = ([[m]])([[= 6.674e-11*6.417e23/(3.390e6)**2|3]])$. || $W \approx [[= m*6.674e-11*6.417e23/(3.390e6)**2]]\un{N}$ (en la Tierra sería $[[= m*9.8]]\un{N}$)."
+  errores="m*9.8 :: Ese es su peso en la Tierra. Usa la gravedad de Marte, $GM/R^2$. || 6.674e-11*6.417e23/(3.390e6)**2 :: Esa es la gravedad $g_M$; falta multiplicar por la masa del rover. || m*6.674e-11*6.417e23/3.390e6 :: Olvidaste elevar el radio al cuadrado."
+/>
+
+## Nivel intermedio
+
+**P5.** Sale de [1.3 Leyes de Kepler](../../unidad-1/1-3-leyes-kepler/), [1.5 Gravitación universal](../../unidad-1/1-5-gravitacion-universal/) y [1.9 El Sistema Solar](../../unidad-1/1-9-sistema-solar/).
+
+<Ejercicio
+  titulo="P5 · Cuánto jala el Sol a un planeta"
+  nivel="intermedio"
+  vars="a=0.4:5.2:0.4"
+  enunciado="Un planeta en órbita casi circular está a [[a]] UA del Sol (1 UA $= 1.496\times10^{11}$ m, $M_{\odot} = 1.989\times10^{30}$ kg). ¿Cuál es su aceleración centrípeta, en mm/s²? (1 m/s² = 1000 mm/s²)."
+  respuesta="6.674e-11*1.989e30/(a*1.496e11)**2*1000"
+  unidad="\text{mm/s}^2"
+  pistas="La fuerza centrípeta que mantiene al planeta en su órbita es la gravedad del Sol: $ma_c = \dfrac{GMm}{r^2}$. La masa del planeta se cancela. || Pasa $r$ a metros ($r = a\times 1.496\times10^{11}$ m) y calcula $a_c = \dfrac{GM}{r^2}$. Al final multiplica por 1000 para tener mm/s²."
+  solucion="Igualamos fuerza centrípeta y gravedad: $\dfrac{mv^2}{r} = \dfrac{GMm}{r^2}$, así que $a_c = \dfrac{GM_{\odot}}{r^2}$. || Radio: $r = ([[a]])(1.496\times10^{11}) \approx [[= a*1.496e11|4]]\un{m}$. || $a_c = \dfrac{(6.674\times10^{-11})(1.989\times10^{30})}{([[= a*1.496e11|4]])^2} \approx [[= 6.674e-11*1.989e30/(a*1.496e11)**2|4]]\un{m/s^2}$. || En mm/s²: $a_c \approx [[= 6.674e-11*1.989e30/(a*1.496e11)**2*1000]]\un{mm/s^2}$. (Si calculas $T$ con Kepler, $T^2 = a^3$ en años y UA, y luego $4\pi^2 r/T^2$, sale lo mismo)."
+  errores="6.674e-11*1.989e30/(a*1.496e11)**2 :: Está en m/s². La pregunta pide mm/s²: multiplica por 1000. || 6.674e-11*1.989e30/(a*1.496e11) :: Olvidaste elevar el radio al cuadrado. || 6.674e-11*1.989e30/a**2*1000 :: Usaste $a$ en UA. La fórmula necesita el radio en metros."
+/>
+
+**P6.** Sale de [1.5 Gravitación universal](../../unidad-1/1-5-gravitacion-universal/), [1.7 Satélites naturales](../../unidad-1/1-7-satelites-naturales/) y [1.9 El Sistema Solar](../../unidad-1/1-9-sistema-solar/).
+
+<Ejercicio
+  titulo="P6 · ¿Quién jala más a la Luna?"
+  nivel="intermedio"
+  vars="d=356:406:10"
+  sinDiagnostico
+  enunciado="La Luna está a [[d]] mil km de la Tierra. Compara la fuerza con la que la jala el Sol con la fuerza con la que la jala la Tierra. Toma la distancia Sol-Luna igual a la Sol-Tierra, $1.496\times10^{11}$ m, con $M_{\odot} = 1.989\times10^{30}$ kg y $M_T = 5.972\times10^{24}$ kg. ¿Cuántas veces mayor es la fuerza del Sol, $F_{Sol}/F_{Tierra}$?"
+  respuesta="(1.989e30/5.972e24)*(d*1e6/1.496e11)**2"
+  unidad="\text{veces}"
+  pistas="Las dos fuerzas son de la forma $F = \dfrac{GMm}{r^2}$ sobre la misma masa $m$ de la Luna; en el cociente se cancelan $G$ y $m$. || $\dfrac{F_{Sol}}{F_{Tierra}} = \dfrac{M_{\odot}}{M_T}\left(\dfrac{r_{Tierra-Luna}}{r_{Sol-Luna}}\right)^2$. Cuida que $d$ está en miles de km: $d\times10^{6}$ m."
+  solucion="Cociente de fuerzas (se cancelan $G$ y la masa de la Luna): $\dfrac{F_{Sol}}{F_{Tierra}} = \dfrac{M_{\odot}}{M_T}\left(\dfrac{r_{TL}}{r_{SL}}\right)^2$. || Cociente de masas: $\dfrac{1.989\times10^{30}}{5.972\times10^{24}} \approx [[= 1.989e30/5.972e24|4]]$. || Cociente de distancias: $r_{TL} = [[d]]\times10^{6}\un{m}$, así que $\dfrac{r_{TL}}{r_{SL}} \approx [[= d*1e6/1.496e11|4]]$. || $\dfrac{F_{Sol}}{F_{Tierra}} \approx [[= 1.989e30/5.972e24|4]] \times ([[= d*1e6/1.496e11|4]])^2 \approx [[= (1.989e30/5.972e24)*(d*1e6/1.496e11)**2]]$. El Sol jala más a la Luna que la Tierra, y aun así la Luna sigue orbitando a la Tierra (el Sol jala por igual a ambas)."
+/>
+
+**P7.** Sale de [1.3 Leyes de Kepler](../../unidad-1/1-3-leyes-kepler/), [1.5 Gravitación universal](../../unidad-1/1-5-gravitacion-universal/) y [1.8 Satélites artificiales](../../unidad-1/1-8-satelites-artificiales/).
+
+<Ejercicio
+  titulo="P7 · Un satélite de órbita elíptica"
+  nivel="intermedio"
+  vars="hp=400:1000:100; ha=35000:40000:1000"
+  enunciado="Un satélite de comunicaciones sigue una órbita muy elíptica alrededor de la Tierra. Su punto más cercano (perigeo) está a [[hp]] km de altura y el más lejano (apogeo) a [[ha]] km, ambas **sobre la superficie**. ¿Cuál es su periodo, en horas? ($G = 6.674\times10^{-11}$, $M_T = 5.972\times10^{24}$ kg, $R_T = 6.371\times10^{6}$ m)."
+  respuesta="2*pi*sqrt(((2*6.371e6+(hp+ha)*1000)/2)**3/(6.674e-11*5.972e24))/3600"
+  unidad="\text{h}"
+  pistas="Las alturas se miden desde la superficie, pero el centro de la órbita es el centro de la Tierra: súmales el radio terrestre. El semieje mayor es la mitad de la distancia perigeo + apogeo (medidas desde el centro). || La tercera ley de Kepler con la masa de la Tierra es $T = 2\pi\sqrt{\dfrac{a^3}{GM}}$. Convierte los segundos a horas al final."
+  solucion="Semieje mayor, medido desde el centro de la Tierra: $a = \dfrac{(R_T + h_p) + (R_T + h_a)}{2} = \dfrac{2(6.371\times10^{6}) + ([[hp]] + [[ha]])(1000)}{2} \approx [[= (2*6.371e6+(hp+ha)*1000)/2|4]]\un{m}$. || Tercera ley de Kepler: $T = 2\pi\sqrt{\dfrac{a^3}{GM_T}}$. || $T = 2\pi\sqrt{\dfrac{([[= (2*6.371e6+(hp+ha)*1000)/2|4]])^3}{(6.674\times10^{-11})(5.972\times10^{24})}} \approx [[= 2*pi*sqrt(((2*6.371e6+(hp+ha)*1000)/2)**3/(6.674e-11*5.972e24))|4]]\un{s}$. || En horas: $T \approx [[= 2*pi*sqrt(((2*6.371e6+(hp+ha)*1000)/2)**3/(6.674e-11*5.972e24))/3600]]\un{h}$."
+  errores="2*pi*sqrt(((hp+ha)*1000/2)**3/(6.674e-11*5.972e24))/3600 :: Olvidaste sumar el radio de la Tierra: las alturas se miden desde la superficie y $a$ desde el centro. || 2*pi*sqrt(((2*6.371e6+(hp+ha)*1000))**3/(6.674e-11*5.972e24))/3600 :: Usaste la distancia perigeo + apogeo completa. El semieje mayor es la **mitad**."
+/>
+
+**P8.** Sale de [1.6 Energía de enlace](../../unidad-1/1-6-energia-enlace/) y [1.8 Satélites artificiales](../../unidad-1/1-8-satelites-artificiales/).
+
+<Ejercicio
+  titulo="P8 · Subir un satélite de órbita baja a la geoestacionaria"
+  nivel="intermedio"
+  vars="m=1000:5000:500; h=300:800:50"
+  enunciado="Un satélite de comunicaciones de [[m]] kg está en una órbita circular baja a [[h]] km de altura y se quiere llevar a la órbita geoestacionaria, de radio $4.216\times10^{7}$ m (como los satélites Mexsat). ¿Cuánta energía mecánica hay que añadirle, en GJ? ($1\text{ GJ} = 10^{9}$ J, $G = 6.674\times10^{-11}$, $M_T = 5.972\times10^{24}$ kg, $R_T = 6.371\times10^{6}$ m)."
+  respuesta="6.674e-11*5.972e24*m/2*(1/(6.371e6+h*1000)-1/4.216e7)/1e9"
+  unidad="\text{GJ}"
+  pistas="La energía total de una órbita circular es $E = -\dfrac{GMm}{2r}$ (negativa). La energía que hay que añadir es $E_{final} - E_{inicial}$. || Radio inicial: $r_1 = R_T + h$ (en metros). Radio final: $r_2 = 4.216\times10^{7}$ m. Entonces $\Delta E = \dfrac{GMm}{2}\left(\dfrac{1}{r_1} - \dfrac{1}{r_2}\right)$."
+  solucion="Energía en cada órbita circular: $E = -\dfrac{GMm}{2r}$. La diferencia es $\Delta E = E_2 - E_1 = \dfrac{GMm}{2}\left(\dfrac{1}{r_1} - \dfrac{1}{r_2}\right)$. || $r_1 = 6.371\times10^{6} + ([[h]])(1000) = [[= 6.371e6+h*1000|4]]\un{m}$ y $r_2 = 4.216\times10^{7}\un{m}$. || $\dfrac{GMm}{2} = \dfrac{(6.674\times10^{-11})(5.972\times10^{24})([[m]])}{2} \approx [[= 6.674e-11*5.972e24*m/2|4]]\un{J\,m}$. || Entre paréntesis: $\dfrac{1}{r_1} - \dfrac{1}{r_2} \approx [[= 1/(6.371e6+h*1000)-1/4.216e7|4]]\un{1/m}$, así que $\Delta E \approx [[= 6.674e-11*5.972e24*m/2*(1/(6.371e6+h*1000)-1/4.216e7)|4]]\un{J}$. || $\Delta E \approx [[= 6.674e-11*5.972e24*m/2*(1/(6.371e6+h*1000)-1/4.216e7)/1e9]]\un{GJ}$."
+  errores="6.674e-11*5.972e24*m/2*(1/(h*1000)-1/4.216e7)/1e9 :: Usaste la altura como radio. El radio de la órbita baja es $R_T + h$. || 6.674e-11*5.972e24*m*(1/(6.371e6+h*1000)-1/4.216e7)/1e9 :: Olvidaste el factor $\tfrac{1}{2}$ de $E = -GMm/2r$. || 6.674e-11*5.972e24*m/2*(1/(6.371e6+h*1000)-1/4.216e7) :: Está en joules; la pregunta pide GJ (divide entre $10^{9}$)."
+/>
+
+**P9.** Sale de [1.5 Gravitación universal](../../unidad-1/1-5-gravitacion-universal/).
+
+<Ejercicio
+  titulo="P9 · ¿A qué altura pesas la mitad?"
+  nivel="intermedio"
+  vars="k=2:5:0.5"
+  sinDiagnostico
+  enunciado="Un astronauta quiere ir a una altura donde su peso se reduzca a $\dfrac{1}{[[k]]}$ de su valor en la superficie terrestre. ¿A qué altura sobre la superficie, en km, debe estar? ($R_T = 6371$ km)."
+  respuesta="6.371e3*(sqrt(k)-1)"
+  unidad="\text{km}"
+  pistas="El peso es proporcional a $\dfrac{1}{r^2}$, donde $r$ se mide desde el centro de la Tierra. Si el peso baja a $\dfrac{1}{k}$, $r^2$ crece $k$ veces. || Entonces $r = R_T\sqrt{k}$. La altura es $h = r - R_T$."
+  solucion="Peso proporcional a $1/r^2$: $\dfrac{W}{W_0} = \dfrac{R_T^2}{r^2} = \dfrac{1}{[[k]]}$. || Despejamos: $r^2 = [[k]]\,R_T^2$, así que $r = R_T\sqrt{[[k]]} \approx ([[= 6.371e3|4]])([[= sqrt(k)|4]]) \approx [[= 6.371e3*sqrt(k)|4]]\un{km}$. || Altura sobre la superficie: $h = r - R_T = [[= 6.371e3*sqrt(k)|4]] - 6371 \approx [[= 6.371e3*(sqrt(k)-1)]]\un{km}$."
+  errores="6.371e3*sqrt(k) :: Ese es $r$, la distancia al **centro**. La pregunta pide la altura sobre la superficie: resta $R_T$. || 6.371e3*(k-1) :: Tomaste $r = kR_T$, pero el peso depende de $1/r^2$: $r = R_T\sqrt{k}$."
+/>
+
+## Nivel reto
+
+**P10.** Sale de [1.8 Satélites artificiales](../../unidad-1/1-8-satelites-artificiales/) (ejemplo 3 de Mexsat), con la ley de los cosenos de [0.7](../../unidad-0/0-7-angulos-trigonometria/).
+
+<Ejercicio
+  titulo="P10 · El retardo de una llamada vía Mexsat"
+  nivel="reto"
+  vars="lat=15:32:1"
+  enunciado="Una ciudad mexicana a [[lat]]° de latitud norte envía una señal a un satélite geoestacionario situado sobre el ecuador **en su mismo meridiano**, y la señal regresa a la misma ciudad. Radio de la órbita: $4.216\times10^{7}$ m; $R_T = 6.371\times10^{6}$ m; la señal viaja a $c = 3.00\times10^{8}$ m/s. ¿Cuánto dura el viaje de ida y vuelta, en milisegundos? Dibuja el triángulo centro de la Tierra, ciudad y satélite."
+  respuesta="2*sqrt((6.371e6)**2+(4.216e7)**2-2*6.371e6*4.216e7*cos(lat*pi/180))/3.00e8*1000"
+  unidad="\text{ms}"
+  pistas="En el triángulo, dos lados miden $R_T$ (centro-ciudad) y $r$ (centro-satélite), y el ángulo entre ellos es la latitud. Calcula el tercer lado con la ley de los cosenos: $d^2 = R_T^2 + r^2 - 2R_T r\cos\varphi$. || El tiempo de ida es $t = d/c$. La señal va y regresa: multiplica por 2. Al final pasa a ms."
+  solucion="Ley de los cosenos en el triángulo centro-ciudad-satélite: $d^2 = R_T^2 + r^2 - 2R_Tr\cos\varphi$. || $d^2 = (6.371\times10^{6})^2 + (4.216\times10^{7})^2 - 2(6.371\times10^{6})(4.216\times10^{7})\cos([[lat]]^\circ)$. || $d \approx [[= sqrt((6.371e6)**2+(4.216e7)**2-2*6.371e6*4.216e7*cos(lat*pi/180))|4]]\un{m}$. || Ida y vuelta: $t = \dfrac{2d}{c} = \dfrac{2([[= sqrt((6.371e6)**2+(4.216e7)**2-2*6.371e6*4.216e7*cos(lat*pi/180))|4]])}{3.00\times10^{8}} \approx [[= 2*sqrt((6.371e6)**2+(4.216e7)**2-2*6.371e6*4.216e7*cos(lat*pi/180))/3.00e8|4]]\un{s}$. || En milisegundos: $t \approx [[= 2*sqrt((6.371e6)**2+(4.216e7)**2-2*6.371e6*4.216e7*cos(lat*pi/180))/3.00e8*1000]]\un{ms}$."
+  errores="sqrt((6.371e6)**2+(4.216e7)**2-2*6.371e6*4.216e7*cos(lat*pi/180))/3.00e8*1000 :: Sólo contaste la ida. La señal también regresa: multiplica por 2."
+/>
+
+**P11.** Sale de [1.6 Energía de enlace y velocidad de escape](../../unidad-1/1-6-energia-enlace/).
+
+<Ejercicio
+  titulo="P11 · ¿Hasta dónde llega un lanzamiento vertical?"
+  nivel="reto"
+  vars="v0=5:10:0.5"
+  enunciado="Un proyectil se lanza verticalmente desde la superficie de la Tierra con una rapidez de [[v0]] km/s (menor que la de escape, 11.2 km/s). Ignora el aire y la rotación de la Tierra. ¿A qué altura sobre la superficie, en km, se detiene antes de caer? ($G = 6.674\times10^{-11}$, $M_T = 5.972\times10^{24}$ kg, $R_T = 6.371\times10^{6}$ m). No se vale usar $g = 9.8$ m/s² constante: a esas alturas ya no lo es."
+  respuesta="(1/(1/6.371e6-(v0*1000)**2/(2*6.674e-11*5.972e24))-6.371e6)/1000"
+  unidad="\text{km}"
+  pistas="Conservación de la energía: $\dfrac{1}{2}mv_0^2 - \dfrac{GMm}{R} = -\dfrac{GMm}{r_{max}}$, porque en el punto más alto $v = 0$. La masa $m$ se cancela. || Despeja $\dfrac{1}{r_{max}} = \dfrac{1}{R} - \dfrac{v_0^2}{2GM}$, invierte, y resta $R_T$ para tener la altura. Usa $v_0$ en m/s."
+  solucion="Energía total al inicio = energía total arriba: $\dfrac{1}{2}mv_0^2 - \dfrac{GMm}{R_T} = 0 - \dfrac{GMm}{r_{max}}$. || Cancelamos $m$ y despejamos: $\dfrac{1}{r_{max}} = \dfrac{1}{R_T} - \dfrac{v_0^2}{2GM}$. || Con $v_0 = [[= v0*1000|0]]\un{m/s}$: $\dfrac{v_0^2}{2GM} \approx [[= (v0*1000)**2/(2*6.674e-11*5.972e24)|4]]\un{1/m}$ y $\dfrac{1}{R_T} \approx [[= 1/6.371e6|4]]\un{1/m}$. || Entonces $r_{max} = \dfrac{1}{[[= 1/6.371e6-(v0*1000)**2/(2*6.674e-11*5.972e24)|4]]} \approx [[= 1/(1/6.371e6-(v0*1000)**2/(2*6.674e-11*5.972e24))|4]]\un{m}$. || Altura: $h = r_{max} - R_T \approx [[= (1/(1/6.371e6-(v0*1000)**2/(2*6.674e-11*5.972e24))-6.371e6)/1000]]\un{km}$."
+  errores="(v0*1000)**2/(2*9.8)/1000 :: Usaste $g = 9.8$ m/s² constante, que sólo funciona cerca del suelo. Aquí la gravedad disminuye con la altura: usa la energía potencial $-GMm/r$. || 1/(1/6.371e6-(v0*1000)**2/(2*6.674e-11*5.972e24))/1000 :: Ese es $r_{max}$ medido desde el centro. Resta el radio de la Tierra para tener la altura."
+/>
+
+**P12.** Sale de [1.2 Movimiento circular uniforme](../../unidad-1/1-2-mcu/), [1.5 Gravitación universal](../../unidad-1/1-5-gravitacion-universal/) y [1.8 Satélites artificiales](../../unidad-1/1-8-satelites-artificiales/).
+
+<Ejercicio
+  titulo="P12 · Cada cuánto pasa sobre el mismo punto del ecuador"
+  nivel="reto"
+  vars="h=400:2000:200"
+  enunciado="Un satélite de observación describe una órbita circular ecuatorial a [[h]] km de altura, en el mismo sentido en que gira la Tierra. Un observador en el ecuador lo ve pasar por el cenit. ¿Cuántos minutos pasan hasta que vuelva a pasar por su cenit? (La Tierra da una vuelta en 86 164 s. $G = 6.674\times10^{-11}$, $M_T = 5.972\times10^{24}$ kg, $R_T = 6.371\times10^{6}$ m)."
+  respuesta="1/(1/(2*pi*sqrt((6.371e6+h*1000)**3/(6.674e-11*5.972e24)))-1/86164)/60"
+  unidad="\text{min}"
+  pistas="Primero calcula el periodo del satélite con $T_s = 2\pi\sqrt{\dfrac{r^3}{GM}}$, con $r = R_T + h$ en metros. || El observador también se mueve hacia el este con la Tierra. El satélite lo alcanza con una rapidez angular relativa $\omega_s - \omega_T$, es decir $\dfrac{1}{T} = \dfrac{1}{T_s} - \dfrac{1}{T_T}$."
+  solucion="Periodo del satélite: $T_s = 2\pi\sqrt{\dfrac{(R_T + h)^3}{GM_T}} = 2\pi\sqrt{\dfrac{([[= 6.371e6+h*1000|4]])^3}{(6.674\times10^{-11})(5.972\times10^{24})}} \approx [[= 2*pi*sqrt((6.371e6+h*1000)**3/(6.674e-11*5.972e24))|4]]\un{s}$. || Ambos giran en el mismo sentido, así que las frecuencias angulares se restan: $\dfrac{2\pi}{T} = \dfrac{2\pi}{T_s} - \dfrac{2\pi}{T_T}$, o sea $\dfrac{1}{T} = \dfrac{1}{T_s} - \dfrac{1}{86164}$. || $\dfrac{1}{T} \approx [[= 1/(2*pi*sqrt((6.371e6+h*1000)**3/(6.674e-11*5.972e24)))-1/86164|4]]\un{1/s}$, de donde $T \approx [[= 1/(1/(2*pi*sqrt((6.371e6+h*1000)**3/(6.674e-11*5.972e24)))-1/86164)|4]]\un{s}$. || En minutos: $T \approx [[= 1/(1/(2*pi*sqrt((6.371e6+h*1000)**3/(6.674e-11*5.972e24)))-1/86164)/60]]\un{min}$."
+  errores="2*pi*sqrt((6.371e6+h*1000)**3/(6.674e-11*5.972e24))/60 :: Ese es el periodo orbital. Como el observador se mueve con la Tierra hacia el este, el satélite tarda un poco más en alcanzarlo. || 1/(1/(2*pi*sqrt((6.371e6+h*1000)**3/(6.674e-11*5.972e24)))+1/86164)/60 :: Sumaste las rapideces angulares. Giran en el mismo sentido: se restan."
+/>
