@@ -20,6 +20,17 @@ Curso en línea de **Física III** de la Escuela Nacional Preparatoria (ENP-UNAM
 
 En total son 29 lecciones, 25 simulaciones interactivas y 160 ejercicios con valores aleatorios y diagnóstico de errores. Los ejemplos son mexicanos: Laguna Verde, Cerro Prieto, La Venta, Mexsat, la red de 127 V / 60 Hz.
 
+### Animaciones 3D en las preguntas detonadoras
+
+Cada pregunta de predicción que describe una situación física trae una **animación 3D** (Three.js, con luces, sombras y materiales realistas) que muestra el escenario para que no haya que imaginarlo: un carrusel visto desde dentro y desde fuera, dos satélites a distintas alturas, un imán y una espira, una presa, un aerogenerador. Se puede girar con el ratón, pausar y reiniciar. Hay 28 escenas, todas procedurales (sin archivos externos), y se cargan solo cuando aparecen en pantalla.
+
+| | | |
+| --- | --- | --- |
+| ![Carrusel](docs/img/3d-carrusel.png) | ![Órbitas](docs/img/3d-orbitas.png) | ![Generador](docs/img/3d-faraday.png) |
+| **1.1** Marcos de referencia | **1.8** Satélite a 400 km y a 20 000 km | **2.2** Espira en un campo magnético |
+
+Para añadir una: crea `src/escenas/<id>.ts` (copia `mcu-piedra.ts`) y escribe `escena="<id>"` en el `<Predice>`.
+
 ### Cada lección sigue seis bloques
 
 1. Pregunta detonadora y predicción (método POE).
@@ -65,6 +76,8 @@ El sitio se publica solo con GitHub Pages. Cada `push` a `main` ejecuta `.github
 ```
 src/content/docs/        Páginas (MDX). Una carpeta por unidad
 src/components/          Componentes interactivos y simulaciones
+src/escenas/             Escenas 3D de las preguntas detonadoras (Three.js)
+src/lib/escena3d.ts      Infraestructura de las escenas 3D
 src/lib/katex-macros.mjs Macros de LaTeX compartidas
 src/lib/herramientas.ts  Catálogo de la Unidad 0 (enlaces 🧰)
 src/styles/custom.css    Estilos (incluida la hoja de impresión)

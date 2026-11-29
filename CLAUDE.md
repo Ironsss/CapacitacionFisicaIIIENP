@@ -43,6 +43,7 @@ La referencia con ejemplos está en `README.md`. Resumen:
 | `Predice` | Pregunta de predicción (método POE) |
 | `NotaAsesor` | Bloque plegable para el asesor |
 | `Formula` | Tarjeta del formulario, dentro de `<div class="formulario">` |
+| `Escena3D` (vía `<Predice escena="id">`) | Animación 3D con Three.js; la escena es `src/escenas/<id>.ts` (ver `mcu-piedra.ts`). Los helpers compartidos van en `src/lib/`, nunca en `src/escenas/` |
 | `SimMCU` | Simulación con canvas; patrón a seguir para nuevas simulaciones |
 | `ModoAsesor` | Interruptor del modo asesor (página `/asesor/`) |
 | `TraductorNotacion` | Widget de notación científica (0.1) |
