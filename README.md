@@ -22,7 +22,7 @@ En total son 29 lecciones, 25 simulaciones interactivas y 160 ejercicios con val
 
 ### Animaciones 3D en las preguntas detonadoras
 
-Cada pregunta de predicción que describe una situación física trae una **animación 3D** (Three.js, con luces, sombras y materiales realistas) que muestra el escenario para que no haya que imaginarlo: un carrusel visto desde dentro y desde fuera, dos satélites a distintas alturas, un imán y una espira, una presa, un aerogenerador. Se puede girar con el ratón, pausar y reiniciar. Hay 28 escenas, todas procedurales (sin archivos externos), y se cargan solo cuando aparecen en pantalla.
+Cada pregunta de predicción que describe una situación física trae una **animación 3D** (Three.js, con luces, sombras y materiales realistas) que muestra el escenario para que no haya que imaginarlo: un carrusel visto desde dentro y desde fuera, dos satélites a distintas alturas, un imán y una espira, una presa, un aerogenerador. Se puede girar con el ratón, pausar y reiniciar. Hay 26 escenas, todas procedurales (sin archivos externos), y se cargan solo cuando aparecen en pantalla.
 
 | | | |
 | --- | --- | --- |
