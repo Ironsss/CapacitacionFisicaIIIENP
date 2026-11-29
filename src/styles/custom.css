@@ -219,3 +219,16 @@
   .formula-card .katex, .formula-card .katex * { color: #000 !important; }
   .formula-card p { font-size: 6.5pt !important; line-height: 1.15; color: #000 !important; }
 }
+
+/* ---------- Escenas 3D ---------- */
+.e3d { margin: 0 0 1rem; }
+.e3d-lienzo { position: relative; width: 100%; min-height: 12rem; border-radius: .75rem; overflow: hidden;
+  background: radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--sl-color-accent) 18%, var(--sl-color-bg)) 0%, var(--sl-color-bg-nav) 70%);
+  border: 1px solid var(--sl-color-hairline); }
+.e3d-lienzo canvas { display: block; touch-action: pan-y; cursor: grab; }
+.e3d-estado { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--sl-color-gray-3); font-size: .9rem; }
+.e3d-barra { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; margin-top: .5rem; }
+.e3d-ayuda { margin-left: auto; font-size: .8rem; color: var(--sl-color-gray-3); }
+.e3d-pie { margin-top: .4rem; font-size: .85rem; color: var(--sl-color-gray-2); }
+@media print { .e3d { display: none; } }
+.e3d-estado[hidden] { display: none; }

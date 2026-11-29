@@ -1,0 +1,45 @@
+---
+/**
+ * Animación 3D de apoyo. <Escena3D escena="mcu-piedra" pie="Texto bajo la animación" />
+ * La escena es src/escenas/<escena>.ts. Se carga sólo cuando entra en pantalla.
+ */
+interface Props {
+  escena: string;
+  pie?: string;
+  relacion?: number;
+}
+const { escena, pie, relacion } = Astro.props;
+---
+
+<figure class="e3d" data-escena3d={escena} data-relacion={relacion}>
+  <div class="e3d-lienzo" data-e3d-lienzo>
+    <p class="e3d-estado" data-e3d-estado>Cargando animación 3D…</p>
+  </div>
+  <div class="e3d-barra">
+    <button type="button" class="btn" data-e3d-pausa aria-pressed="false">⏸ Pausa</button>
+    <button type="button" class="btn" data-e3d-reiniciar>↺ Reiniciar</button>
+    <span class="e3d-ayuda">Arrastra para girar · rueda para acercar</span>
+  </div>
+  {pie && <figcaption class="e3d-pie">{pie}</figcaption>}
+</figure>
+
+<script>
+  import { montar } from '../lib/escena3d';
+  document.querySelectorAll<HTMLElement>('[data-escena3d]').forEach((el) => {
+    if (el.dataset.listo) return;
+    el.dataset.listo = '1';
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        montar(el).catch((err) => {
+          const s = el.querySelector<HTMLElement>('[data-e3d-estado]');
+          if (s) s.textContent = 'No se pudo iniciar la animación 3D (¿WebGL desactivado?).';
+          console.error(err);
+        });
+      },
+      { rootMargin: '300px' },
+    );
+    io.observe(el);
+  });
+</script>

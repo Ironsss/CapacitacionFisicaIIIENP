@@ -4,19 +4,24 @@
  * <Predice pregunta="…" opciones="A || B || C" correcta={1}> explicación en Markdown </Predice>
  */
 import { texMixto } from '../lib/tex';
+import Escena3D from './Escena3D.astro';
 interface Props {
   pregunta: string;
   opciones: string;
   correcta: number;
   titulo?: string;
+  /** id de una escena 3D (src/escenas/<id>.ts) que muestra el escenario antes de predecir */
+  escena?: string;
+  escenaPie?: string;
 }
-const { pregunta, opciones, correcta, titulo = 'Antes de seguir, predice' } = Astro.props;
+const { pregunta, opciones, correcta, titulo = 'Antes de seguir, predice', escena, escenaPie } = Astro.props;
 const ops = opciones.split('||').map((s) => texMixto(s.trim()));
 const id = 'pred-' + Math.random().toString(36).slice(2, 8);
 ---
 
 <section class="pred" data-predice data-correcta={correcta}>
   <header class="pred-cab"><span class="pred-etq">🔮 {titulo}</span></header>
+  {escena && <Escena3D escena={escena} pie={escenaPie} />}
   <p class="pred-preg" set:html={texMixto(pregunta)} />
   <fieldset class="pred-ops">
     <legend class="sr-only">Opciones</legend>
