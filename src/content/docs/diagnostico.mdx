@@ -1,0 +1,274 @@
+---
+title: Diagnóstico inicial
+description: 17 reactivos para saber qué herramientas de la Unidad 0 conviene repasar antes de empezar.
+---
+
+import Ejercicio from '../../components/Ejercicio.astro';
+import ResumenDiagnostico from '../../components/ResumenDiagnostico.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<Aside type="tip" title="Cómo usarlo">
+Resuelve los 17 reactivos a mano, sin buscar la solución. Sólo cuenta tu **primer intento** en cada uno. Al final, el resumen te dice qué herramientas de la Unidad 0 conviene repasar. Nada se guarda: si recargas la página, empiezas de nuevo.
+</Aside>
+
+## 0.1 Notación científica
+
+<div data-herr="0.1">
+
+<Ejercicio
+  titulo="Multiplicar potencias de 10"
+  nivel="básico"
+  vars="a=2:8:1; b=2:9:1; m=4:8:1; n=-3:3:1"
+  enunciado="Calcula $([[a]]\times 10^{[[m]]})([[b]]\times 10^{[[n]]})$. Escribe el resultado en notación como `3.2e4`."
+  respuesta="a*b*10**(m+n)"
+  unidad=""
+  pistas="Multiplica los coeficientes y suma los exponentes. || Exponente: $[[m]] + ([[n]])$."
+  solucion="$([[a]])([[b]]) = [[= a*b|0]]$ y exponente $[[m]] + ([[n]]) = [[= m+n|0]]$. Resultado: $[[= a*b*10**(m+n)]]$."
+/>
+
+<Ejercicio
+  titulo="Dividir potencias de 10"
+  nivel="intermedio"
+  vars="a=6:9:1; b=2:3:1; m=5:9:1; n=1:4:1"
+  enunciado="Calcula $\dfrac{[[a]]\times 10^{[[m]]}}{[[b]]\times 10^{[[n]]}}$."
+  respuesta="a/b*10**(m-n)"
+  unidad=""
+  pistas="Divide los coeficientes y resta los exponentes."
+  solucion="$\dfrac{[[a]]}{[[b]]} = [[= a/b]]$ y exponente $[[m]] - [[n]] = [[= m-n|0]]$. Resultado: $[[= a/b*10**(m-n)]]$."
+/>
+
+</div>
+
+## 0.2 Conversión de unidades
+
+<div data-herr="0.2">
+
+<Ejercicio
+  titulo="De km/h a m/s"
+  nivel="básico"
+  vars="v=36:144:18"
+  enunciado="Un auto va a [[v]] km/h. ¿Cuál es su rapidez en m/s?"
+  respuesta="v/3.6"
+  unidad="\text{m/s}"
+  pistas="$1\ \text{km} = 1000\ \text{m}$ y $1\ \text{h} = 3600\ \text{s}$."
+  solucion="$\dfrac{[[v]]\times 1000}{3600} = [[= v/3.6]]\un{m/s}$."
+/>
+
+<Ejercicio
+  titulo="Área: km² a m²"
+  nivel="intermedio"
+  vars="A=2:9:1"
+  enunciado="Un terreno mide [[A]] km². ¿Cuántos m² son? Escribe el resultado como `3e6`."
+  respuesta="A*1e6"
+  unidad="\text{m}^2"
+  pistas="$1\ \text{km}^2 = (1000\ \text{m})^2$. || El factor también se eleva al cuadrado."
+  solucion="$1\ \text{km}^2 = 10^6\ \text{m}^2$, así que $[[A]]\times 10^6 = [[= A*1e6]]\un{m^2}$."
+  errores="A*1e3 :: Elevaste al cuadrado la unidad pero no el factor: $1\ \text{km}^2$ son $10^6\ \text{m}^2$, no $10^3$."
+/>
+
+</div>
+
+## 0.3 Despejes
+
+<div data-herr="0.3">
+
+<Ejercicio
+  titulo="Despejar r"
+  nivel="básico"
+  vars="v=10:30:5; a=2:5:1"
+  enunciado="En $a_c = \dfrac{v^2}{r}$ se conoce $v = [[v]]$ m/s y $a_c = [[a]]$ m/s². Calcula $r$."
+  respuesta="v**2/a"
+  unidad="\text{m}"
+  pistas="Multiplica ambos lados por $r$ y luego divide entre $a_c$."
+  solucion="$r = \dfrac{v^2}{a_c} = \dfrac{[[= v**2|0]]}{[[a]]} = [[= v**2/a]]\un{m}$."
+  errores="v/a :: Olvidaste elevar $v$ al cuadrado."
+/>
+
+<Ejercicio
+  titulo="Despejar L del péndulo"
+  nivel="reto"
+  vars="T=1:4:0.5"
+  enunciado="En $T = 2\pi\sqrt{\dfrac{L}{g}}$ con $g = 9.8$ m/s² y $T = [[T]]$ s, calcula $L$."
+  respuesta="9.8*(T/(2*pi))**2"
+  unidad="\text{m}"
+  pistas="Primero divide entre $2\pi$. || Luego eleva al cuadrado y multiplica por $g$."
+  solucion="$L = g\left(\dfrac{T}{2\pi}\right)^2 = 9.8\left(\dfrac{[[T]]}{2\pi}\right)^2 = [[= 9.8*(T/(2*pi))**2]]\un{m}$."
+  errores="9.8*T/(2*pi) :: Olvidaste elevar al cuadrado, que es lo que deshace a la raíz."
+/>
+
+</div>
+
+## 0.4 Fracciones
+
+<div data-herr="0.4">
+
+<Ejercicio
+  titulo="Resistencias en paralelo"
+  nivel="intermedio"
+  vars="R1=2:10:2; R2=3:12:3"
+  enunciado="Dos resistencias de [[R1]] $\Omega$ y [[R2]] $\Omega$ en paralelo cumplen $\dfrac{1}{R} = \dfrac{1}{R_1} + \dfrac{1}{R_2}$. Calcula $R$."
+  respuesta="R1*R2/(R1+R2)"
+  unidad="\Omega"
+  pistas="Suma las fracciones con denominador común $R_1R_2$. || Al final invierte el resultado."
+  solucion="$\dfrac{1}{R} = \dfrac{R_1 + R_2}{R_1R_2}$, así que $R = \dfrac{([[R1]])([[R2]])}{[[R1]]+[[R2]]} = [[= R1*R2/(R1+R2)]]\,\Omega$."
+  errores="R1+R2 :: Eso es en serie. En paralelo se suman los inversos."
+/>
+
+</div>
+
+## 0.5 Potencias y raíces
+
+<div data-herr="0.5">
+
+<Ejercicio
+  titulo="Potencia fraccionaria"
+  nivel="intermedio"
+  vars="x=4:25:1"
+  enunciado="Calcula $[[x]]^{3/2}$."
+  respuesta="x**1.5"
+  unidad=""
+  pistas="$x^{3/2} = \left(\sqrt{x}\right)^3$."
+  solucion="$\sqrt{[[x]]} = [[= sqrt(x)]]$ y al cubo da $[[= x**1.5]]$."
+/>
+
+<Ejercicio
+  titulo="Raíz en notación científica"
+  nivel="reto"
+  vars="n=4:25:1; m=2:5:1"
+  enunciado="Calcula $\sqrt{[[n]]\times 10^{[[= 2*m|0]]}}$. Escribe el resultado como `3e4`."
+  respuesta="sqrt(n)*10**m"
+  unidad=""
+  pistas="La raíz de $10^{2m}$ es $10^m$ (se divide el exponente entre 2)."
+  solucion="$\sqrt{[[n]]} = [[= sqrt(n)]]$ y $\sqrt{10^{[[= 2*m|0]]}} = 10^{[[m]]}$. Resultado: $[[= sqrt(n)*10**m]]$."
+/>
+
+</div>
+
+## 0.6 Proporcionalidad
+
+<div data-herr="0.6">
+
+<Ejercicio
+  titulo="Péndulo más largo"
+  nivel="básico"
+  vars="k=4:25:5"
+  enunciado="Si la longitud de un péndulo se multiplica por [[k]], ¿por cuánto se multiplica su periodo? ($T \propto \sqrt{L}$)"
+  respuesta="sqrt(k)"
+  unidad=""
+  pistas="Saca la raíz del factor."
+  solucion="Factor $= \sqrt{[[k]]} = [[= sqrt(k)]]$."
+  sinDiagnostico
+/>
+
+<Ejercicio
+  titulo="Resistencia e intensidad"
+  nivel="básico"
+  vars="k=2:5:1"
+  enunciado="Con el voltaje constante, $I \propto \dfrac{1}{R}$. Si $R$ se multiplica por [[k]], ¿por cuánto se multiplica $I$? (Escribe un decimal.)"
+  respuesta="1/k"
+  unidad=""
+  pistas="Es proporcionalidad inversa."
+  solucion="Factor $= \dfrac{1}{[[k]]} = [[= 1/k]]$."
+  sinDiagnostico
+/>
+
+</div>
+
+## 0.7 Ángulos y trigonometría
+
+<div data-herr="0.7">
+
+<Ejercicio
+  titulo="De grados a radianes"
+  nivel="básico"
+  vars="g=30:180:30"
+  enunciado="Expresa $[[g]]^\circ$ en radianes."
+  respuesta="g*pi/180"
+  unidad="\text{rad}"
+  pistas="$180^\circ = \pi$ rad."
+  solucion="$[[g]]\times\dfrac{\pi}{180} = [[= g*pi/180]]$ rad."
+/>
+
+<Ejercicio
+  titulo="Componente horizontal"
+  nivel="intermedio"
+  vars="v=10:50:10; ang=20:60:10"
+  enunciado="Un balón sale con rapidez $v = [[v]]$ m/s a [[ang]]° sobre la horizontal. ¿Cuál es su componente horizontal $v_x$? (Calculadora en grados.)"
+  respuesta="v*cos(ang*pi/180)"
+  unidad="\text{m/s}"
+  pistas="La componente junto al ángulo es $v\cos\theta$."
+  solucion="$v_x = [[v]]\cos [[ang]]^\circ = [[= v*cos(ang*pi/180)]]\un{m/s}$."
+  errores="v*sin(ang*pi/180) :: Usaste seno; la componente horizontal lleva coseno."
+/>
+
+</div>
+
+## 0.8 Vectores
+
+<div data-herr="0.8">
+
+<Ejercicio
+  titulo="Magnitud de la resultante"
+  nivel="básico"
+  vars="a=3:9:1; b=4:12:1"
+  enunciado="Dos fuerzas perpendiculares de [[a]] N y [[b]] N actúan sobre un cuerpo. ¿Cuál es la magnitud de la fuerza resultante?"
+  respuesta="sqrt(a**2+b**2)"
+  unidad="\text{N}"
+  pistas="Forman un triángulo rectángulo: usa Pitágoras."
+  solucion="$R = \sqrt{[[= a**2|0]] + [[= b**2|0]]} = [[= sqrt(a**2+b**2)]]\un{N}$."
+  errores="a+b :: Las magnitudes de vectores perpendiculares no se suman directo."
+/>
+
+<Ejercicio
+  titulo="Peso a lo largo de un plano"
+  nivel="intermedio"
+  vars="m=2:10:2; ang=20:40:10"
+  enunciado="Un bloque de [[m]] kg está en un plano inclinado [[ang]]°. ¿Cuánto vale la componente de su peso paralela al plano? ($g = 9.8$ m/s²)"
+  respuesta="m*9.8*sin(ang*pi/180)"
+  unidad="\text{N}"
+  pistas="El peso es $mg$. || La componente paralela lleva $\sin\theta$."
+  solucion="$F_\parallel = mg\sin\theta = [[m]](9.8)\sin [[ang]]^\circ = [[= m*9.8*sin(ang*pi/180)]]\un{N}$."
+  errores="m*9.8*cos(ang*pi/180) :: Esa es la componente perpendicular al plano."
+/>
+
+</div>
+
+## 0.9 Gráficas
+
+<div data-herr="0.9">
+
+<Ejercicio
+  titulo="Pendiente de una recta"
+  nivel="básico"
+  vars="x1=1:3:1; x2=5:9:1; y1=2:6:1; y2=12:30:2"
+  enunciado="Una recta pasa por $([[x1]],\,[[y1]])$ y $([[x2]],\,[[y2]])$. ¿Cuál es su pendiente?"
+  respuesta="(y2-y1)/(x2-x1)"
+  unidad=""
+  pistas="Pendiente $= \dfrac{\Delta y}{\Delta x}$."
+  solucion="$m = \dfrac{[[y2]]-[[y1]]}{[[x2]]-[[x1]]} = [[= (y2-y1)/(x2-x1)]]$."
+  sinDiagnostico
+/>
+
+</div>
+
+## 0.10 Análisis dimensional
+
+<div data-herr="0.10">
+
+<Ejercicio
+  titulo="Dimensiones de la potencia"
+  nivel="reto"
+  vars="n=1"
+  enunciado="La potencia se mide en watts, $1\ \text{W} = 1\ \text{J/s}$, y $1\ \text{J} = 1\ \text{kg m}^2/\text{s}^2$. Escribe el exponente de los segundos en las unidades base del watt."
+  respuesta="-3"
+  unidad=""
+  pistas="Divide $\text{kg m}^2\text{s}^{-2}$ entre otro segundo."
+  solucion="$\text{W} = \text{kg m}^2\text{s}^{-2}\cdot\text{s}^{-1} = \text{kg m}^2\text{s}^{-3}$. El exponente es $-3$."
+  sinDiagnostico
+/>
+
+</div>
+
+## Tu resumen
+
+<ResumenDiagnostico />
