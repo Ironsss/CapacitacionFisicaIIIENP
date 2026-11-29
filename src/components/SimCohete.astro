@@ -1,0 +1,187 @@
+---
+/** Cohete: segunda ley (F = ma) y tercera ley (el gas empuja al cohete y el cohete empuja al gas). */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-cohete>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Un cohete: fuerza, masa y aceleración</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas aria-label="Cohete con flechas de empuje, peso y fuerza del cohete sobre el gas expulsado"></canvas>
+      <div class="sim-leyenda">
+        <span><i style="background:#1c7ed6"></i> <Fragment set:html={M(String.raw`empuje sobre el cohete $\vec F_{\text{gas}\to\text{cohete}}$`)} /></span>
+        <span><i style="background:#e03131"></i> <Fragment set:html={M(String.raw`peso $\vec P = m\vec g$`)} /></span>
+        <span><i style="background:#e8590c"></i> <Fragment set:html={M(String.raw`fuerza del cohete sobre el gas (reacción)`)} /></span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <fieldset class="sim-grupo">
+        <legend>¿Dónde está el cohete?</legend>
+        <label><input type="radio" name="entorno" value="tierra" checked data-entorno /> <Fragment set:html={M(String.raw`Cerca de la Tierra ($g = 9.8\ \text{m/s}^2$)`)} /></label>
+        <label><input type="radio" name="entorno" value="espacio" data-entorno /> Lejos de todo (sin gravedad apreciable)</label>
+      </fieldset>
+
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Empuje $F$`)} /></span> <output data-out="F"></output></span>
+        <input type="range" min="0" max="20" step="0.1" value="15" data-in="F" />
+      </label>
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Masa del cohete $m$`)} /></span> <output data-out="m"></output></span>
+        <input type="range" min="200" max="2000" step="50" value="500" data-in="m" />
+      </label>
+
+      <div class="sim-botones">
+        <button type="button" class="btn" data-btn="pausa">⏸ Pausa</button>
+        <button type="button" class="btn" data-btn="reset">↺ Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+  <p class="calc-texto" data-live></p>
+</section>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, flecha, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-cohete]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const inp = (k: string) => q<HTMLInputElement>(`[data-in="${k}"]`);
+    const out = (k: string) => q<HTMLOutputElement>(`[data-out="${k}"]`);
+
+    // Estado (todo declarado antes de lienzo(), que dibuja de inmediato)
+    let esp = false; // ¿sin gravedad?
+    let y = 0, v = 0, t = 0; // altitud (m), velocidad (m/s), tiempo (s)
+    let pausa = false;
+    let gas: { x: number; y: number; vy: number; vida: number }[] = [];
+    const PX = 3; // px por metro (sólo para la cámara)
+    const YMAX = 20000;
+
+    const params = () => {
+      const F = parseFloat(inp('F').value) * 1000; // kN -> N
+      const m = parseFloat(inp('m').value);
+      const g = esp ? 0 : 9.8;
+      const P = m * g;
+      const enSuelo = y <= 0 && F < P;
+      const Fn = enSuelo ? 0 : F - P;
+      return { F, m, g, P, Fn, a: Fn / m, enSuelo };
+    };
+
+    let st: ReturnType<typeof lienzo> | null = null;
+    st = lienzo(canvas, (w) => Math.max(300, Math.min(420, w * 0.75)), () => dibujar());
+
+    function dibujar() {
+      if (!st || !st.w) return;
+      const { w, h, ctx } = st;
+      const col = colores(raiz);
+      const p = params();
+      ctx.clearRect(0, 0, w, h);
+      const suelo = h - 34;
+      const cam = Math.max(0, y - 40);
+      const sy = (alt: number) => suelo - (alt - cam) * PX;
+      const cx = w / 2;
+
+      // Marcas de altitud cada 20 m
+      ctx.lineWidth = 1; ctx.strokeStyle = col.tenue;
+      const a0 = Math.floor(cam / 20) * 20;
+      for (let alt = a0; alt <= cam + h / PX + 20; alt += 20) {
+        const yy = sy(alt);
+        if (yy < 0 || yy > suelo) continue;
+        ctx.beginPath(); ctx.moveTo(8, yy); ctx.lineTo(alt % 100 === 0 ? 34 : 22, yy); ctx.stroke();
+        if (alt % 100 === 0) texto(ctx, `${alt} m`, 38, yy + 4, col.medio, { tam: 11 });
+      }
+      // Suelo
+      if (cam < 2) {
+        ctx.fillStyle = col.tenue; ctx.fillRect(0, suelo, w, h - suelo);
+        texto(ctx, 'suelo', w - 8, suelo + 20, col.medio, { tam: 11, alinear: 'right' });
+      }
+
+      // Cohete (cuerpo + punta + aletas)
+      const base = sy(y), alto = 64, ancho = 22;
+      ctx.fillStyle = col.acento; ctx.strokeStyle = col.texto; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.rect(cx - ancho / 2, base - alto, ancho, alto); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - ancho / 2, base - alto); ctx.lineTo(cx, base - alto - 20); ctx.lineTo(cx + ancho / 2, base - alto); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - ancho / 2, base - 18); ctx.lineTo(cx - ancho / 2 - 10, base + 4); ctx.lineTo(cx - ancho / 2, base); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + ancho / 2, base - 18); ctx.lineTo(cx + ancho / 2 + 10, base + 4); ctx.lineTo(cx + ancho / 2, base); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Gas expulsado
+      ctx.fillStyle = col.a;
+      gas.forEach((q0) => {
+        ctx.globalAlpha = Math.max(0, q0.vida);
+        ctx.beginPath(); ctx.arc(cx + q0.x, base + q0.y, 3, 0, 2 * Math.PI); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Flechas (longitud proporcional a la fuerza: 100 px = 16 kN)
+      const k = 100 / 16000;
+      const cuerpo = base - alto / 2;
+      flecha(ctx, cx - 18, cuerpo, 0, -p.F * k, col.v);
+      if (p.P > 0) flecha(ctx, cx + 18, cuerpo, 0, p.P * k, col.mal);
+      // Reacción sobre el gas: misma magnitud, hacia abajo, aplicada al gas
+      flecha(ctx, cx, base + 6, 0, p.F * k, col.a);
+      if (p.F > 0) {
+        texto(ctx, 'F sobre el cohete', cx - 24, cuerpo - p.F * k - 6, col.v, { tam: 11, alinear: 'right' });
+        texto(ctx, 'F sobre el gas', cx + 8, base + 6 + p.F * k + 12, col.a, { tam: 11 });
+      }
+      if (p.P > 0) texto(ctx, 'peso', cx + 24, cuerpo + p.P * k + 4, col.mal, { tam: 11 });
+      if (p.enSuelo && p.F > 0) texto(ctx, 'El empuje no alcanza al peso: el suelo sostiene al cohete.', 10, 18, col.texto, { tam: 12, peso: 600 });
+    }
+
+    function calcular() {
+      const p = params();
+      out('F').textContent = `${(p.F / 1000).toFixed(1)} kN`;
+      out('m').textContent = `${p.m.toFixed(0)} kg`;
+      const n = (x: number) => numTex(x, 3);
+      const filas = [
+        `F = ${n(p.F)}\\un{N}\\quad P = mg = (${n(p.m)})(${n(p.g)}) = ${n(p.P)}\\un{N}`,
+        `F_{\\text{neta}} = F - P = ${n(p.F)} - ${n(p.P)} = ${n(p.F - p.P)}\\un{N}`,
+        `a = \\dfrac{F_{\\text{neta}}}{m} = \\dfrac{${n(p.Fn)}}{${n(p.m)}} = ${n(p.a)}\\un{m/s^2}`,
+      ];
+      q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+    }
+
+    function vivo() {
+      q('[data-live]').textContent = `t = ${t.toFixed(1)} s · altitud = ${y.toFixed(0)} m · rapidez = ${v.toFixed(1)} m/s`;
+    }
+
+    function reiniciar() { y = 0; v = 0; t = 0; gas = []; vivo(); dibujar(); }
+
+    raiz.querySelectorAll<HTMLInputElement>('[data-in]').forEach((el) => el.addEventListener('input', () => { calcular(); if (pausa) dibujar(); }));
+    raiz.querySelectorAll<HTMLInputElement>('[data-entorno]').forEach((el) => el.addEventListener('change', () => { esp = el.value === 'espacio'; calcular(); }));
+    q<HTMLButtonElement>('[data-btn="pausa"]').addEventListener('click', (e) => {
+      pausa = !pausa; (e.currentTarget as HTMLButtonElement).textContent = pausa ? '▶ Reanudar' : '⏸ Pausa';
+    });
+    q<HTMLButtonElement>('[data-btn="reset"]').addEventListener('click', reiniciar);
+
+    let visible = true, ultimo = 0;
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
+    const bucle = (ts: number) => {
+      const dt = Math.min(0.05, (ts - (ultimo || ts)) / 1000);
+      ultimo = ts;
+      if (visible && !pausa) {
+        const p = params();
+        // Sin suelo bajo el cohete (a < 0 en y = 0) ya se anuló en params()
+        v += p.a * dt; y += v * dt; t += dt;
+        if (y <= 0) { y = 0; if (v < 0) v = 0; }
+        if (y > YMAX) reiniciar();
+        // Gas: más partículas con más empuje; salen hacia abajo
+        if (p.F > 0 && Math.random() < Math.min(1, p.F / 6000)) {
+          gas.push({ x: (Math.random() - 0.5) * 8, y: 6, vy: 140 + Math.random() * 80, vida: 1 });
+        }
+        gas.forEach((g0) => { g0.y += g0.vy * dt; g0.vida -= dt * 1.4; });
+        gas = gas.filter((g0) => g0.vida > 0);
+        dibujar(); vivo();
+      }
+      requestAnimationFrame(bucle);
+    };
+    calcular(); vivo();
+    requestAnimationFrame(bucle);
+  });
+</script>
