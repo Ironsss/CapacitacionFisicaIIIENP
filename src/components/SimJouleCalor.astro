@@ -1,0 +1,202 @@
+---
+/** Experimento de Joule: pesas que caen mueven paletas y calientan agua. */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-joule>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">El experimento de Joule: pesas que calientan agua</h4>
+  </header>
+
+  <div class="sim-lienzo" style="margin-top:.7rem">
+    <canvas data-canvas aria-label="Dos pesas que caen y hacen girar unas paletas dentro de un recipiente con agua; un termómetro muestra el aumento de temperatura"></canvas>
+    <div class="sim-leyenda">
+      <span><i style="background:#2f9e44"></i> <Fragment set:html={M(String.raw`energía que pasa al agua ($Q$ equivalente)`)} /></span>
+      <span><i style="background:#e03131"></i> energía que se va en fricción (poleas, aire)</span>
+      <span><i style="background:#888"></i> energía potencial que aún no se usa</span>
+    </div>
+  </div>
+
+  <div class="sim-panel" style="margin-top:.7rem">
+    <label class="sim-slider">
+      <span><span>Masa total de las pesas</span> <output data-out="m"></output></span>
+      <input type="range" min="1" max="40" step="1" value="20" data-in="m" />
+    </label>
+    <label class="sim-slider">
+      <span><span>Altura de caída</span> <output data-out="h"></output></span>
+      <input type="range" min="0.5" max="3" step="0.1" value="2" data-in="h" />
+    </label>
+    <label class="sim-slider">
+      <span><span>Número de bajadas</span> <output data-out="n"></output></span>
+      <input type="range" min="1" max="30" step="1" value="20" data-in="n" />
+    </label>
+    <label class="sim-slider">
+      <span><span>Masa de agua</span> <output data-out="a"></output></span>
+      <input type="range" min="0.2" max="2" step="0.1" value="1" data-in="a" />
+    </label>
+    <label class="sim-slider">
+      <span><span>Pérdidas por fricción</span> <output data-out="p"></output></span>
+      <input type="range" min="0" max="30" step="1" value="10" data-in="p" />
+    </label>
+    <div class="sim-botones">
+      <button type="button" class="btn btn-prim" data-btn="inicio">▶ Soltar las pesas</button>
+      <button type="button" class="btn" data-btn="reset">↺ Reiniciar</button>
+    </div>
+  </div>
+
+  <p class="calc-texto" style="margin:.5rem 0 0;font-size:.85rem">
+    Mover un control reinicia el experimento. Las pesas bajan despacio para que lo veas; entre una bajada y otra se vuelven a subir a mano (ese trabajo lo pone el experimentador, fuera del sistema).
+  </p>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-joule]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const inp = (k: string) => q<HTMLInputElement>(`[data-in="${k}"]`);
+    const out = (k: string) => q<HTMLOutputElement>(`[data-out="${k}"]`);
+
+    const G = 9.8, C = 4186; // m/s², J/(kg·°C)
+    let st: ReturnType<typeof lienzo> | null = null;
+    let P = 0; // bajadas completadas (con fracción)
+    let corriendo = false;
+    const SEG_POR_BAJADA = 2;
+
+    const par = () => {
+      const m = parseFloat(inp('m').value), h = parseFloat(inp('h').value), n = parseInt(inp('n').value);
+      const ma = parseFloat(inp('a').value), perd = parseFloat(inp('p').value) / 100;
+      const E1 = m * G * h, eta = 1 - perd;
+      const Q = eta * E1 * Math.min(P, n);
+      const dT = Q / (ma * C);
+      const dTfin = (eta * E1 * n) / (ma * C);
+      return { m, h, n, ma, perd, eta, E1, Q, dT, dTfin, Etot: E1 * n };
+    };
+
+    function dibujar() {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      const p = par();
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, yPol = 34;
+      const Lpx = 40 + ((p.h - 0.5) / 2.5) * 150;
+      const prog = P >= p.n ? 1 : P - Math.floor(P);
+      const total = Math.min(P, p.n);
+
+      // Polea-tambor central y poleas laterales
+      const xl = Math.max(30, w * 0.1), xr = w - xl;
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(xl, yPol); ctx.lineTo(xr, yPol); ctx.stroke();
+      for (const x of [xl, xr]) { ctx.fillStyle = col.tenue; ctx.beginPath(); ctx.arc(x, yPol, 9, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = col.tenue; ctx.beginPath(); ctx.arc(cx, yPol, 11, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      const ang = total * 2 * Math.PI * 3;
+      ctx.beginPath(); ctx.moveTo(cx, yPol); ctx.lineTo(cx + 11 * Math.cos(ang), yPol + 11 * Math.sin(ang)); ctx.stroke();
+
+      // Pesas
+      const yp = yPol + 12 + prog * Lpx;
+      const lado = 14 + p.m * 0.35;
+      for (const [x, s] of [[xl, -1], [xr, 1]] as const) {
+        const xc = x + s * 9;
+        ctx.strokeStyle = col.texto; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(xc, yPol); ctx.lineTo(xc, yp); ctx.stroke();
+        ctx.fillStyle = col.medio; ctx.fillRect(xc - lado / 2, yp, lado, lado);
+        ctx.strokeRect(xc - lado / 2, yp, lado, lado);
+      }
+      // línea de altura h
+      ctx.setLineDash([4, 4]); ctx.strokeStyle = col.medio; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(xl - 18, yPol + 12 + Lpx); ctx.lineTo(xl + 24, yPol + 12 + Lpx); ctx.stroke(); ctx.setLineDash([]);
+      texto(ctx, `h = ${p.h.toFixed(1)} m`, xl - 18, yPol + 12 + Lpx + lado + 14, col.texto, { tam: 12, peso: 700 });
+
+      // Recipiente con agua
+      const bw = w * 0.26, bx = cx - bw / 2, by = 120, bh = 150;
+      const mezcla = Math.min(1, p.dT / 10); // el color casi no cambia: ¡el cambio real es minúsculo!
+      const r = Math.round(66 + (240 - 66) * mezcla), g = Math.round(153 + (110 - 153) * mezcla), b = Math.round(225 + (60 - 225) * mezcla);
+      ctx.fillStyle = `rgba(${r},${g},${b},0.45)`; ctx.fillRect(bx, by + 18, bw, bh - 18);
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by); ctx.stroke();
+      // Eje y paletas
+      ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx, yPol + 11); ctx.lineTo(cx, by + bh - 20); ctx.stroke();
+      ctx.lineWidth = 5; ctx.strokeStyle = col.acento;
+      for (const [yy, fas] of [[by + 70, 0], [by + 115, Math.PI / 2]]) {
+        const L = (bw / 2 - 6) * Math.abs(Math.cos(ang + fas));
+        ctx.beginPath(); ctx.moveTo(cx - L, yy); ctx.lineTo(cx + L, yy); ctx.stroke();
+      }
+
+      // Termómetro (escala dinámica: la resolución que hace falta)
+      const escalas = [0.01, 0.05, 0.1, 0.5, 1, 2, 5, 10, 50];
+      const esc = escalas.find((e) => e >= p.dTfin) ?? 50;
+      const tx = bx + bw + Math.max(26, w * 0.06), ty0 = by, ty1 = by + bh;
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 2; ctx.fillStyle = col.tenue;
+      ctx.fillRect(tx - 6, ty0, 12, ty1 - ty0); ctx.strokeRect(tx - 6, ty0, 12, ty1 - ty0);
+      const alto = ((ty1 - ty0) * Math.min(1, p.dT / esc));
+      ctx.fillStyle = col.mal; ctx.fillRect(tx - 4, ty1 - alto, 8, alto);
+      ctx.fillStyle = col.mal; ctx.beginPath(); ctx.arc(tx, ty1 + 4, 9, 0, 2 * Math.PI); ctx.fill();
+      texto(ctx, `${esc} °C`, tx + 10, ty0 + 8, col.medio, { tam: 11 });
+      texto(ctx, '0 °C', tx + 10, ty1, col.medio, { tam: 11 });
+      texto(ctx, `ΔT = ${p.dT < 0.1 ? p.dT.toFixed(4) : p.dT.toFixed(3)} °C`, tx, ty1 + 28, col.texto, { tam: 12, peso: 700, alinear: 'center' });
+      texto(ctx, 'agua', cx, by + bh + 16, col.texto, { tam: 12, alinear: 'center' });
+
+      // Barra de reparto de la energía
+      const bx0 = 16, bw0 = w - 32, byb = h - 26;
+      const fU = Math.min(1, total / p.n); // fracción de energía total ya liberada
+      const fQ = fU * p.eta, fF = fU * p.perd;
+      ctx.fillStyle = col.tenue; ctx.fillRect(bx0, byb, bw0, 12);
+      ctx.fillStyle = col.ok; ctx.fillRect(bx0, byb, bw0 * fQ, 12);
+      ctx.fillStyle = col.mal; ctx.fillRect(bx0 + bw0 * fQ, byb, bw0 * fF, 12);
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1; ctx.strokeRect(bx0, byb, bw0, 12);
+      texto(ctx, `Energía total disponible: ${p.Etot.toFixed(0)} J`, bx0, byb - 5, col.texto, { tam: 11 });
+    }
+
+    function calcular() {
+      const p = par();
+      out('m').textContent = `${p.m} kg`;
+      out('h').textContent = `${p.h.toFixed(1)} m`;
+      out('n').textContent = `${p.n}`;
+      out('a').textContent = `${p.ma.toFixed(1)} kg`;
+      out('p').textContent = `${Math.round(p.perd * 100)} %`;
+      const n = (x: number) => numTex(x, 3);
+      const filas = [
+        `E_1 = mgh = (${n(p.m)})(9.8)(${n(p.h)}) = ${n(p.E1)}\\un{J}\\quad(\\text{una bajada})`,
+        `Q = \\eta\\,E_1\\,N_{\\text{bajadas}} = (${n(p.eta)})(${n(p.E1)})(${n(Math.min(P, p.n))}) = ${n(p.Q)}\\un{J}`,
+        `\\Delta T = \\dfrac{Q}{mc} = \\dfrac{${n(p.Q)}}{(${n(p.ma)})(4186)} = ${n(p.dT)}\\un{^\\circ C}`,
+        `\\Delta U = Q_{\\text{ent}} - W = 0 - (-${n(p.Q)}) = +${n(p.Q)}\\un{J}\\quad(\\text{sin intercambio de calor, todo el trabajo sube la } U)`,
+        `\\text{Al final de las } ${p.n} \\text{ bajadas: } \\Delta T = ${n(p.dTfin)}\\un{^\\circ C}`,
+      ];
+      q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+    }
+
+    const reiniciar = () => { P = 0; corriendo = false; q<HTMLButtonElement>('[data-btn="inicio"]').textContent = '▶ Soltar las pesas'; calcular(); dibujar(); };
+    raiz.querySelectorAll<HTMLInputElement>('[data-in]').forEach((el) => el.addEventListener('input', reiniciar));
+    q<HTMLButtonElement>('[data-btn="reset"]').addEventListener('click', reiniciar);
+    q<HTMLButtonElement>('[data-btn="inicio"]').addEventListener('click', (e) => {
+      const b = e.currentTarget as HTMLButtonElement;
+      if (P >= par().n) P = 0;
+      corriendo = !corriendo;
+      b.textContent = corriendo ? '⏸ Pausa' : '▶ Continuar';
+    });
+
+    let visible = true, ultimo = 0, cuenta = 0;
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - (ultimo || t)) / 1000);
+      ultimo = t;
+      if (visible && corriendo) {
+        const n = par().n;
+        P = Math.min(n, P + dt / SEG_POR_BAJADA);
+        if (P >= n) { corriendo = false; q<HTMLButtonElement>('[data-btn="inicio"]').textContent = '▶ Repetir'; calcular(); }
+        else if (++cuenta % 6 === 0) calcular();
+        dibujar();
+      }
+      requestAnimationFrame(bucle);
+    };
+    st = lienzo(canvas, () => 350, dibujar);
+    calcular();
+    requestAnimationFrame(bucle);
+  });
+</script>
