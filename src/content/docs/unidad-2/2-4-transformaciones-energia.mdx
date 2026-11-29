@@ -1,0 +1,515 @@
+---
+title: 2.4 Transformaciones de energía
+description: Energía cinética y potencial, conservación de la energía mecánica y potencia de una presa hidroeléctrica, con simulaciones, deducciones paso a paso y ejercicios autocalificables.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimEnergiaMecanicaCarrito from '../../../components/SimEnergiaMecanicaCarrito.astro';
+import SimPresaHidroelectrica from '../../../components/SimPresaHidroelectrica.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Calcular la energía cinética $E_c=\tfrac12mv^2$ y la potencial $E_p=mgh$, y explicar de dónde sale cada una.
+- Usar la conservación de la energía mecánica para encontrar rapideces sin conocer la fuerza ni el tiempo.
+- Deducir paso a paso la potencia de una presa, $P=\rho g Q h\,\eta$, y usarla para estimar cuánta electricidad produce una hidroeléctrica.
+- Seguir la cadena de transformaciones del agua del embalse hasta el contacto de tu casa.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Conversión de unidades (0.2), despejes (0.3), potencias y raíces (0.5) y notación científica (0.1). En cada paso de las deducciones hay un enlace 🧰 a la herramienta que se usa.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** contenido conceptual 2.4 (transformaciones de la energía) y procedimentales de control de variables, gráficas y problemas numéricos.
+
+**Sesión 1:** pregunta detonadora y predicción (10 min) → simulación del carrito con registro de $E_c$, $E_p$ y $E_m$ (15 min) → deducción de $E_c$, $E_p$ y $v=\sqrt{2gh}$ (25 min).
+**Sesión 2:** simulación de la presa y deducción de $P=\rho g Q h\,\eta$ (15 min) → ejemplos de La Quebrada y de la presa (15 min) → ejercicios en parejas (15 min) → cierre y puente con la ley de Faraday (5 min).
+
+**Preconcepciones frecuentes:**
+- "La energía se gasta o se consume." En realidad **se transforma** (y parte pasa al ambiente como calor, donde ya no es útil). Insistir en la diferencia entre *conservarse* y *ser aprovechable*.
+- "Un objeto más pesado cae más rápido, así que llega con más rapidez." Con el aire despreciable, la masa se cancela en $v=\sqrt{2gh}$.
+- "La energía potencial es de la pelota." Es del sistema pelota–Tierra, y su valor depende de dónde pongas el nivel cero; lo que tiene significado físico es **la diferencia**.
+- "La presa produce energía." Transforma la energía potencial del agua; el agua es el combustible.
+
+**Pregunta para diagnosticar:** "Una pelota cae desde 10 m y rebota a 8 m. ¿Adónde se fue la energía que falta?" Si dicen "se perdió", llevarlos a nombrar el destino (calor, sonido, deformación).
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+En La Quebrada, Acapulco, los clavadistas se lanzan desde un acantilado de unos **35 m** de altura hacia una cala estrecha. Caen durante un par de segundos y entran al agua con una rapidez que da miedo. ¿Cuánta? ¿Se puede saber **sin cronómetro y sin conocer la masa del clavadista**?
+
+Y una pregunta de ingeniería: la presa de Infiernillo o la de Malpaso generan del orden de mil megawatts. El agua no se quema, no se "gasta", y sale del otro lado de la cortina igual de mojada que entró. ¿**De dónde sale entonces esa potencia**?
+
+<Predice
+  pregunta="Dos clavadistas, uno de 60 kg y otro de 90 kg, se lanzan del mismo acantilado (ignora el aire). ¿Cuál llega al agua con mayor rapidez?"
+  opciones="El de 90 kg, porque pesa más y la gravedad lo jala con más fuerza. || El de 60 kg, porque al ser más ligero encuentra menos resistencia. || Los dos llegan con la misma rapidez."
+  correcta={2}
+>
+
+La gravedad jala **más fuerte** al de 90 kg, pero también hay **más masa que acelerar**: la masa se cancela. En términos de energía, el de 90 kg tiene más energía potencial *y* necesita más energía cinética para la misma rapidez, y las dos crecen en proporción a $m$. Lo vas a demostrar en la sección 3.4: la rapidez final depende sólo de la altura de caída.
+
+</Predice>
+
+## 2. Explora con las simulaciones
+
+### 2.1 Un carrito en una pista
+
+El carrito se suelta del reposo. Las barras muestran su energía cinética, su energía potencial y la suma (la energía mecánica).
+
+<SimEnergiaMecanicaCarrito />
+
+**Retos de exploración** (uno a la vez; anota lo que observes):
+
+1. Con la fricción en cero, mira la barra verde ($E_m$). ¿Cambia mientras el carrito sube y baja? ¿Qué barras sí cambian?
+2. ¿Dónde es máxima $E_c$? ¿Dónde es máxima $E_p$? ¿Qué rapidez tiene el carrito en el punto más alto de su recorrido?
+3. Duplica la masa. ¿Cambia la rapidez máxima? ¿Cambian los valores de las barras?
+4. Cambia el **nivel cero** de $E_p$ al borde de arriba. ¿Qué le pasa al valor de $E_p$? ¿Y a $E_m$? ¿Cambió el movimiento del carrito?
+5. Sube la fricción a 5. ¿Qué pasa con $E_m$ con el tiempo? ¿Se "destruyó" energía? (Piensa en el destino de esa energía.)
+
+### 2.2 Una presa hidroeléctrica
+
+Aquí tú controlas la altura de caída $h$, el gasto $Q$ (volumen de agua que pasa por la turbina cada segundo) y la eficiencia $\eta$. La simulación calcula la potencia eléctrica.
+
+<SimPresaHidroelectrica />
+
+**Retos de exploración:**
+
+1. Con $Q$ y $\eta$ fijos, duplica $h$. ¿Qué le pasa a $P$? Haz lo mismo con $Q$. ¿Se parecen?
+2. Deja $h = 100$ m y $\eta = 90\,\%$. ¿Qué gasto necesitas para llegar a unos $100$ MW?
+3. ¿Qué es más barato en una presa real, subir $Q$ o subir $h$? (Pista: subir $h$ implica una cortina más alta.)
+4. Baja $\eta$ de $95\,\%$ a $50\,\%$. ¿Cuántos megawatts se "pierden" en total? ¿Adónde van?
+
+## 3. Las ideas clave
+
+### 3.1 La energía se transforma, no se consume
+
+La **energía** es la capacidad de un sistema de producir cambios; se mide en **joules** (J). La enseñanza más importante de esta lección es que la energía **no se crea ni se destruye: se transforma** de una forma en otra y se transfiere de un cuerpo a otro.
+
+Cuando decimos que "se gastó energía" queremos decir otra cosa: que se transformó en una forma que **ya no podemos aprovechar** (casi siempre, calor repartido en el ambiente). La cantidad total sigue ahí. De qué tan bien aprovechamos una transformación se encarga la lección 2.5.
+
+Hoy trabajamos con la **energía mecánica**, que es la suma de dos formas: la de movimiento y la de posición.
+
+### 3.2 Energía cinética: la del movimiento
+
+La energía cinética es la que tiene un cuerpo por estar en movimiento. ¿Por qué depende de $v^2$ y no de $v$? Lo vamos a deducir con la idea de que **hacer trabajo sobre un cuerpo le da energía**.
+
+<PasoAPaso titulo="Deducción de E_c = ½mv²" meta="Aceleramos un cuerpo desde el reposo con una fuerza constante y vemos cuánto trabajo costó.">
+<Paso expr="W = F\,d" inicio>
+El trabajo de una fuerza constante en la dirección del movimiento es fuerza por distancia. Ese trabajo es la energía que le entregamos al cuerpo.
+</Paso>
+<Paso op="F = m a" opTexto="(segunda ley de Newton)" expr="W = (\cam{ma})\,d">
+Sustituimos la fuerza por masa por aceleración.
+</Paso>
+<Paso op="v^2 = 2ad" opTexto="(parte del reposo, aceleración constante)" expr="v^2 = 2\,a\,d">
+Este es un resultado de cinemática: si un cuerpo parte del reposo con aceleración constante $a$ y recorre una distancia $d$, su rapidez final cumple $v^2 = 2ad$.
+</Paso>
+<Paso op="\div 2" opTexto="en ambos lados" expr="a\,d = \dfrac{v^2}{\cam{2}}" herramienta="0.3">
+Queremos que aparezca el producto $a\,d$, que es justo lo que hay en nuestra expresión del trabajo. Dividimos ambos lados entre 2.
+</Paso>
+<Paso op="a\,d = \dfrac{v^2}{2}" opTexto="sustituimos" expr="W = m\,(\cam{ad}) = m\cdot\dfrac{v^2}{2}">
+En $W = m\,a\,d$ cambiamos el producto $a\,d$ por $\dfrac{v^2}{2}$.
+</Paso>
+<Paso op="\text{reacomodar}" expr="\boxed{E_c = \dfrac{1}{2}\,m\,v^2}" herramienta="0.4">
+Ese trabajo $W$ quedó almacenado como energía de movimiento. **Interpretación:** si duplicas la rapidez, la energía se **cuadruplica** (porque $2^2=4$). Por eso un choque a $100$ km/h es mucho más del doble de peligroso que a $50$ km/h.
+</Paso>
+</PasoAPaso>
+
+### 3.3 Energía potencial gravitacional: la de la posición
+
+Para subir un cuerpo hay que hacer trabajo contra la gravedad, y ese trabajo queda "guardado" mientras el cuerpo esté arriba: puede devolverse al dejarlo caer.
+
+<PasoAPaso titulo="Deducción de E_p = mgh" meta="Subimos un cuerpo con rapidez constante una altura h.">
+<Paso expr="F_{\text{subir}} = F_{\text{peso}}" inicio>
+Si lo subimos **con rapidez constante**, la fuerza neta es cero, así que la fuerza con que lo jalamos hacia arriba es igual a su peso.
+</Paso>
+<Paso op="F_{\text{peso}} = m g" expr="F_{\text{subir}} = \cam{mg}">
+El peso de un cuerpo es su masa por la aceleración de la gravedad, $g = 9.8\un{m/s^2}$.
+</Paso>
+<Paso op="W = F\,d,\; d = h" opTexto="(la distancia es la altura)" expr="W = (mg)\cdot\cam{h}">
+El trabajo de una fuerza constante es fuerza por distancia, y aquí la distancia recorrida hacia arriba es la altura $h$.
+</Paso>
+<Paso op="\text{ese trabajo se almacena}" expr="\boxed{E_p = m\,g\,h}">
+**Unidades:** $\text{kg}\cdot\dfrac{\text{m}}{\text{s}^2}\cdot\text{m} = \dfrac{\text{kg}\,\text{m}^2}{\text{s}^2} = \text{J}$ $\checkmark$. La $h$ se mide desde el **nivel que tú elijas como cero** (el suelo, el valle, el mar...).
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="Contraste con la lección 1.6: otro cero para E_p">
+En la lección [1.6 (energía de enlace)](../../unidad-1/1-6-energia-enlace/) la energía potencial gravitacional era $E_p=-\dfrac{GMm}{r}$: **negativa**, con el cero puesto en el infinito. Aquí usamos $E_p=mgh$: **positiva** hacia arriba, con el cero puesto donde nos convenga (el suelo, el valle).
+
+¿Se contradicen? No. Lo único con significado físico es el **cambio** de energía potencial. Para subir $h=100$ m, la fórmula exacta da $GM\left(\dfrac{1}{R_T}-\dfrac{1}{R_T+h}\right)\approx 981.9$ J por cada kilogramo, y $gh = 980$ J por kilogramo: coinciden hasta en $0.2\,\%$. Pero el **valor** de $E_p$ en la superficie sí cambia con la referencia: es $0$ con $mgh$ tomando el suelo como cero, y $-\dfrac{GM_Tm}{R_T}\approx -6.26\times 10^{7}$ J por kilogramo con la referencia en el infinito. La fórmula $mgh$ sólo sirve **cerca de la superficie**, donde $g$ casi no cambia.
+</Aside>
+
+### 3.4 Conservación de la energía mecánica
+
+Si sólo trabajan fuerzas como el peso (sin fricción importante), la suma de las dos energías se mantiene:
+
+$$
+E_m = E_c + E_p = \text{constante} \qquad\Longleftrightarrow\qquad \tfrac12 m v_i^2 + m g h_i = \tfrac12 m v_f^2 + m g h_f
+$$
+
+En el carrito lo viste: cuando baja, $E_p$ se convierte en $E_c$; cuando sube, al revés, y la suma no cambia. Esto es una herramienta potentísima: **no necesitas conocer la forma de la pista ni el tiempo**, sólo el punto inicial y el final.
+
+Apliquémoslo a la pregunta de los clavadistas.
+
+<PasoAPaso titulo="Rapidez al caer desde una altura h" meta="Se suelta del reposo (E_c inicial = 0) y se mide la altura desde el agua (E_p final = 0).">
+<Paso expr="E_{m,\text{arriba}} = E_{m,\text{abajo}}" inicio>
+La energía mecánica no cambia (sin resistencia del aire).
+</Paso>
+<Paso op="E_p\text{ arriba} = mgh,\; E_c\text{ abajo} = \tfrac12 mv^2" expr="m\,g\,h = \tfrac{1}{2}\,m\,v^2">
+Arriba está en reposo: toda su energía es potencial. Abajo, donde pusimos $h=0$, toda es cinética.
+</Paso>
+<Paso op="\div m" opTexto="en ambos lados" expr="g\,h = \tfrac{1}{2}\,v^2" herramienta="0.3">
+La masa aparece a los dos lados multiplicando y se **cancela**. Aquí está la razón de la respuesta de la predicción: la rapidez no depende de $m$.
+</Paso>
+<Paso op="\times 2" opTexto="en ambos lados" expr="2\,g\,h = v^2" herramienta="0.3">
+El $\tfrac12$ está multiplicando a $v^2$; lo contrario de dividir entre 2 es multiplicar por 2, en ambos lados.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{v = \sqrt{2\,g\,h}}" herramienta="0.5">
+Lo contrario de elevar al cuadrado es la raíz cuadrada. Nos quedamos con la raíz positiva porque es una rapidez.
+</Paso>
+</PasoAPaso>
+
+<Aside type="caution" title="Cuándo sí y cuándo no se conserva E_m">
+$E_m$ se conserva sólo si **no hay fricción ni resistencia del aire** que transformen energía mecánica en calor. Con fricción, $E_m$ disminuye, pero la **energía total** sigue constante: lo que falta apareció como calor (la barra verde de la simulación bajando es justo eso).
+</Aside>
+
+### 3.5 Potencia de una presa
+
+La **potencia** es la rapidez con que se transforma o se transfiere energía:
+
+$$
+P = \frac{E}{t} \qquad [\text{W}] = \left[\dfrac{\text{J}}{\text{s}}\right]
+$$
+
+Una presa funciona porque cada segundo baja agua desde el embalse: eso es energía potencial por segundo, o sea, potencia. Deduzcamos **cada factor**:
+
+<PasoAPaso titulo="Deducción de P = ρ g Q h η" meta="Energía por segundo del agua que baja una altura h, y qué parte se convierte en electricidad.">
+<Paso expr="P = \dfrac{E}{t}" inicio>
+La potencia es energía entre tiempo. Empezamos con la energía que entrega el agua al bajar.
+</Paso>
+<Paso op="E = E_p = m g h" opTexto="(el agua baja una altura h)" expr="P = \dfrac{\cam{m\,g\,h}}{t}">
+Cada kilogramo de agua que baja la altura $h$ libera $g h$ joules (sección 3.3). Todo el trabajo de la turbina viene de esa energía potencial.
+</Paso>
+<Paso op="m = \rho\,V" opTexto="(masa = densidad × volumen)" expr="P = \dfrac{\cam{\rho V}\,g\,h}{t}">
+No medimos la masa del agua, medimos su volumen. Con la densidad $\rho = 1000\un{kg/m^3}$ pasamos de uno a otra.
+</Paso>
+<Paso op="\text{reacomodar}" expr="P = \rho\,g\,h\,\cam{\dfrac{V}{t}}" herramienta="0.4">
+Sacamos la fracción $\dfrac{V}{t}$: es multiplicar por un cociente, y el orden de los factores no importa.
+</Paso>
+<Paso op="Q = \dfrac{V}{t}" opTexto="(gasto: volumen por segundo)" expr="P_{\text{ideal}} = \rho\,g\,Q\,h">
+Al volumen de agua que pasa por la turbina cada segundo le llamamos **gasto** o caudal, $Q$, y se mide en $\text{m}^3/\text{s}$. Esta es la potencia que tendría una presa **perfecta**.
+</Paso>
+<Paso op="\times \eta" opTexto="(eficiencia)" expr="\boxed{P = \rho\,g\,Q\,h\,\cam{\eta}}">
+La turbina y el generador pierden parte en fricción, turbulencia y calor, así que sólo una fracción $\eta$ ($0<\eta<1$) se convierte en electricidad. En una presa moderna $\eta$ ronda $0.85$ a $0.95$.
+</Paso>
+<Paso op="\text{revisar unidades}" expr="\dfrac{\text{kg}}{\text{m}^3}\cdot\dfrac{\text{m}}{\text{s}^2}\cdot\dfrac{\text{m}^3}{\text{s}}\cdot\text{m} = \dfrac{\text{kg}\,\text{m}^2}{\text{s}^3} = \text{W}\;\checkmark" herramienta="0.10">
+Los metros cúbicos se cancelan y quedan $\text{kg}\,\text{m}^2/\text{s}^3$, que son watts. Comprobar unidades te avisa si te equivocaste en una deducción.
+</Paso>
+</PasoAPaso>
+
+<Predice
+  titulo="¿Qué conviene más?"
+  pregunta="En una presa, ¿qué pasa con la potencia $P=\rho g Q h\,\eta$ si se duplica el gasto $Q$ y a la vez se reduce la altura de caída $h$ a la mitad?"
+  opciones="Se duplica. || Se queda igual. || Se reduce a la mitad."
+  correcta={1}
+>
+
+$P$ es proporcional al **producto** $Q\cdot h$. Si $Q$ se multiplica por 2 y $h$ por $\tfrac12$, el producto se multiplica por $2\times\tfrac12=1$. Por eso las presas de montaña (mucha altura, poco gasto) y las de río (poca altura, mucho gasto) pueden dar potencias parecidas con diseños muy distintos. Es proporcionalidad 🧰 0.6 con dos variables a la vez.
+
+</Predice>
+
+### 3.6 La cadena de transformaciones
+
+Una hidroeléctrica no genera energía: la **transforma** por etapas. Cada flecha de la tabla pierde un poco en forma de calor.
+
+| Etapa | Forma de energía | Dónde ocurre |
+| --- | --- | --- |
+| 1 | Potencial gravitacional $E_p=mgh$ | Agua en el embalse |
+| 2 | Cinética del agua | Agua cayendo por la tubería forzada |
+| 3 | Cinética de rotación | Turbina (y el eje del generador) |
+| 4 | Eléctrica | Generador, por inducción electromagnética (lección [2.2, Ley de Faraday](../2-2-ley-faraday/)) |
+| 5 | Eléctrica de alta tensión | Transformadores y líneas (lección [2.1, Plantas y transmisión](../2-1-plantas-transmision/)) |
+| 6 | Luz, movimiento, calor | Tu foco, tu licuadora, tu refrigerador |
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Energía cinética" expr="E_c = \dfrac{1}{2}\,m\,v^2">J; la rapidez va al cuadrado</Formula>
+<Formula titulo="Energía potencial gravitacional" expr="E_p = m\,g\,h">J; h desde el nivel cero que elijas</Formula>
+<Formula titulo="Conservación de la energía mecánica" expr="E_c + E_p = \text{constante}">Sin fricción; con fricción, la diferencia se vuelve calor</Formula>
+<Formula titulo="Rapidez de caída libre" expr="v = \sqrt{2\,g\,h}">No depende de la masa</Formula>
+<Formula titulo="Potencia" expr="P = \dfrac{E}{t}">W = J/s</Formula>
+<Formula titulo="Potencia de una presa" expr="P = \rho\,g\,Q\,h\,\eta">W; ρ = 1000 kg/m³, Q en m³/s, η como fracción</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="26.2 m/s a km/h (el clavadista al llegar al agua)"
+  inicio="26.2|m|s"
+  factores="1|km|1000|m :: 3600|s|1|h"
+  porques="Un kilómetro son 1000 metros; ponemos «m» abajo para que se tache con los metros de arriba. || Una hora son 3600 segundos; ponemos «s» arriba porque en la cantidad original los segundos están abajo."
+  calculo="\dfrac{26.2\times 3600}{1000}\un{km/h}"
+  resultado="94.3\un{km/h}"
+/>
+
+<Conversor
+  titulo="12 000 L/s a m³/s (gasto de un río)"
+  inicio="12000|L|s"
+  factores="1|m^3|1000|L"
+  porques="Un metro cúbico son 1000 litros. Ponemos «L» abajo para que se tache con los litros de arriba."
+  calculo="\dfrac{12000}{1000}\un{m^3/s}"
+  resultado="12\un{m^3/s}"
+/>
+
+<Conversor
+  titulo="1 kW h a joules (la unidad del recibo de luz)"
+  inicio="1|kW h"
+  factores="1000|W|1|kW :: 3600|s|1|h :: 1|J|1|W s"
+  porques="Un kilowatt son 1000 watts. || Una hora son 3600 segundos. || Un joule es un watt por segundo ($1\text{ J}=1\text{ W}\cdot\text{s}$): con eso se tachan los watts y los segundos que acabamos de crear."
+  calculo="1\times 1000\times 3600\un{J}"
+  resultado="3.6\times 10^{6}\un{J}"
+/>
+
+<Aside type="tip" title="Dos unidades de energía que confunden">
+El **joule** es la unidad del SI. El **kilowatt-hora** (kW h) es la energía que usa un aparato de $1$ kW en una hora y es lo que mide el medidor de la CFE. $1\text{ kW h}=3.6\times 10^{6}\text{ J}$. Un kW h **no** es una potencia: es una energía.
+</Aside>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: La rapidez de un clavadista de La Quebrada
+
+**Datos:** altura $h = 35$ m, masa $m = 75$ kg (no la necesitaremos para la rapidez), $g = 9.8$ m/s². Ignoramos la resistencia del aire.
+
+<PasoAPaso titulo="Del acantilado al agua">
+<Paso op="v = \sqrt{2gh}" opTexto="(de la sección 3.4)" expr="v = \sqrt{2\,(9.8\un{m/s^2})\,(35\un{m})}" inicio>
+Usamos la fórmula de caída que acabamos de deducir. La masa no aparece.
+</Paso>
+<Paso op="2\times 9.8\times 35" expr="v = \sqrt{686\un{m^2/s^2}}" herramienta="0.5">
+$2\times 9.8 = 19.6$ y $19.6\times 35 = 686$. Las unidades quedan $\dfrac{\text{m}}{\text{s}^2}\cdot\text{m} = \dfrac{\text{m}^2}{\text{s}^2}$.
+</Paso>
+<Paso op="\sqrt{686}" expr="\boxed{v \approx 26.2\un{m/s}}" herramienta="0.5">
+La raíz de $\text{m}^2/\text{s}^2$ es $\text{m/s}$ $\checkmark$. Con la conversión de la sección 4: $26.2\un{m/s}\approx 94\un{km/h}$. En la realidad el aire frena un poco al clavadista, así que entra a menor rapidez que este valor ideal.
+</Paso>
+<Paso op="E_c = \tfrac12 mv^2" opTexto="la energía que hay que disipar al entrar al agua" expr="E_c = \tfrac{1}{2}(75)(26.2)^2 \approx 2.57\times 10^{4}\un{J}">
+Comprobamos con energías: arriba $E_p = mgh = (75)(9.8)(35) = 25\,725$ J y abajo $E_c$ sale igual: $25\,725$ J $\approx 25.7$ kJ. Esa energía se transforma en movimiento del agua, sonido y calor, y por eso los clavadistas deben entrar con la técnica correcta.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: La montaña rusa con rapidez inicial
+
+Un carrito pasa por la cima de la primera subida, a $h_i = 40$ m del suelo, con una rapidez de $v_i = 3.0$ m/s. ¿Con qué rapidez pasa por el punto más bajo ($h_f = 0$)? Desprecia la fricción.
+
+<PasoAPaso titulo="Conservación con rapidez inicial">
+<Paso expr="\tfrac12 m v_i^2 + m g h_i = \tfrac12 m v_f^2 + m g h_f" inicio>
+Conservación de la energía mecánica entre la cima y el valle.
+</Paso>
+<Paso op="\div m,\; h_f = 0" expr="\tfrac12 v_i^2 + g h_i = \tfrac12 v_f^2" herramienta="0.3">
+Cancelamos $m$ (aparece en todos los términos). En el valle $h_f=0$, así que el término $g h_f$ de la derecha vale cero y desaparece.
+</Paso>
+<Paso op="\times 2" opTexto="en ambos lados" expr="v_i^2 + 2\,g\,h_i = v_f^2" herramienta="0.3">
+Multiplicamos **todos** los términos por 2: no olvides multiplicar los dos del lado izquierdo.
+</Paso>
+<Paso op="\text{sustituir}" expr="v_f^2 = (3.0)^2 + 2\,(9.8)(40) = 9 + 784 = 793\un{m^2/s^2}" herramienta="0.5">
+$(3.0)^2 = 9$ y $2\times 9.8\times 40 = 784$.
+</Paso>
+<Paso op="\sqrt{793}" expr="\boxed{v_f \approx 28.2\un{m/s} \approx 101\un{km/h}}" herramienta="0.5">
+Observa que **sumamos las energías** (los cuadrados), no las rapideces: $3.0$ m/s de arranque sólo aportaron $9$ de $793$.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: ¿Cuánta electricidad da una presa?
+
+Una presa tiene una altura de caída de $h = 100$ m y deja pasar por sus turbinas un gasto de $Q = 200$ m³/s. Sus turbinas y generadores tienen una eficiencia de $\eta = 0.90$. ¿Qué potencia eléctrica entrega?
+
+<PasoAPaso titulo="Potencia de la presa">
+<Paso op="\rho Q" opTexto="masa de agua por segundo" expr="\dfrac{m}{t} = (1000)(200) = 2.0\times 10^{5}\un{kg/s}" inicio herramienta="0.1">
+Cada segundo pasan **doscientas toneladas** de agua. Es un número que ayuda a imaginar la escala.
+</Paso>
+<Paso op="P_{\text{ideal}} = \rho g Q h" expr="P_{\text{ideal}} = (1000)(9.8)(200)(100)" herramienta="0.1">
+Sustituimos en la potencia ideal, sin eficiencia.
+</Paso>
+<Paso op="1000\times 9.8\times 200\times 100" expr="P_{\text{ideal}} = 1.96\times 10^{8}\un{W} = 196\un{MW}" herramienta="0.1">
+$1000\times 9.8 = 9800$; $9800\times 200 = 1\,960\,000$; $1\,960\,000\times 100 = 196\,000\,000$. Un megawatt son $10^6$ W.
+</Paso>
+<Paso op="\times \eta" expr="\boxed{P = (196)(0.90) = 176.4\un{MW}}">
+Con $\eta = 0.90$, la presa entrega $176.4$ MW eléctricos.
+</Paso>
+<Paso op="196 - 176.4" opTexto="lo que se pierde" expr="P_{\text{pérdidas}} = 19.6\un{MW}">
+Esos $19.6$ MW se van como calor (fricción del agua, turbulencia, calentamiento del generador). La eficiencia es el tema de la lección 2.5.
+</Paso>
+<Paso op="E = P\,t" opTexto="en una hora" expr="E = (176.4\times 10^{6}\un{W})(3600\un{s}) = 6.35\times 10^{11}\un{J} = 1.764\times 10^{5}\un{kW\,h}">
+$176.4\times 10^{6}\times 3600 = 6.35\times 10^{11}$ J. Dividido entre $3.6\times 10^{6}$ J por kW h, son $176\,400$ kW h cada hora, energía suficiente para cientos de miles de hogares, si cada uno promedia unas décimas de kW.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="¿Es realista?">
+Las dos presas grandes que mencionamos al inicio (Malpaso e Infiernillo) rondan los $1\,000$ MW *con varias turbinas*. Nuestra presa de ejemplo ($176$ MW) es más modesta, de tamaño mediano. Cuando mueves los controles de la simulación, las potencias máximas alcanzan el orden de $10^3$ MW, que es la escala de las mayores hidroeléctricas de México.
+</Aside>
+
+### Ejemplo 4: ¿Qué gasto necesito para 50 MW?
+
+Se quiere una planta de $P = 50$ MW con una altura de caída de $h = 60$ m y $\eta = 0.85$. ¿Qué gasto de agua necesita?
+
+<PasoAPaso titulo="Despejar Q">
+<Paso expr="P = \rho\,g\,Q\,h\,\eta" inicio>
+La fórmula de la sección 3.5. La incógnita $Q$ está multiplicada por todo lo demás.
+</Paso>
+<Paso op="\div(\rho\,g\,h\,\eta)" opTexto="en ambos lados" expr="Q = \dfrac{P}{\cam{\rho\,g\,h\,\eta}}" herramienta="0.3">
+Lo contrario de multiplicar por $\rho g h\eta$ es dividir entre todo ese producto, en ambos lados.
+</Paso>
+<Paso op="\text{sustituir}" expr="Q = \dfrac{50\times 10^{6}}{(1000)(9.8)(60)(0.85)}" herramienta="0.1">
+Pasamos $50$ MW a $50\times 10^{6}$ W **antes** de sustituir.
+</Paso>
+<Paso op="1000\times 9.8\times 60\times 0.85" expr="Q = \dfrac{5.0\times 10^{7}}{4.998\times 10^{5}}" herramienta="0.1">
+El denominador: $1000\times 9.8 = 9800$, $\times 60 = 588\,000$, $\times 0.85 = 499\,800$.
+</Paso>
+<Paso op="\div" opTexto="mantisas y potencias por separado" expr="\boxed{Q \approx 100\un{m^3/s}}" herramienta="0.1">
+$\dfrac{5.0}{4.998}\approx 1.0$ y $10^{7-5}=10^{2}$, así que $Q\approx 1.0\times 10^{2} = 100\un{m^3/s}$.
+</Paso>
+</PasoAPaso>
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar h de P = ρ g Q h η">
+<Paso expr="P = \rho\,g\,Q\,h\,\eta" inicio>
+Ahora la incógnita es la altura de caída.
+</Paso>
+<Paso op="\div(\rho\,g\,Q\,\eta)" opTexto="en ambos lados" expr="\boxed{h = \dfrac{P}{\cam{\rho\,g\,Q\,\eta}}}" herramienta="0.3">
+$h$ está multiplicada por $\rho$, $g$, $Q$ y $\eta$. Para dejarla sola dividimos entre **todos** ellos.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar v de E_c = ½mv²">
+<Paso expr="E_c = \dfrac12\,m\,v^2" inicio>
+La incógnita está elevada al cuadrado y multiplicada por $\dfrac12 m$.
+</Paso>
+<Paso op="\times 2" opTexto="en ambos lados" expr="2\,E_c = m\,v^2" herramienta="0.3">
+Quitamos el $\dfrac12$ multiplicando por 2.
+</Paso>
+<Paso op="\div m" opTexto="en ambos lados" expr="\dfrac{2\,E_c}{m} = v^2" herramienta="0.3">
+Dividimos entre $m$ para dejar sola a $v^2$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{v = \sqrt{\dfrac{2\,E_c}{m}}}" herramienta="0.5">
+Raíz cuadrada en ambos lados; tomamos la raíz positiva porque es una rapidez.
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Usar km/h en $E_c=\tfrac12mv^2$.** La rapidez debe ir en m/s; si no, el resultado no sale en joules.
+2. **Olvidar el $\tfrac12$ o el cuadrado** en la energía cinética.
+3. **Pensar que la masa influye en $v=\sqrt{2gh}$.** Se cancela (con aire despreciable).
+4. **Medir $h$ desde un punto que no es el nivel cero que escogiste**, o mezclar dos niveles cero en el mismo problema.
+5. **Poner $\eta=90$ en vez de $0.90$** en $P=\rho g Q h\eta$ (la eficiencia se usa como fracción).
+6. **Olvidar $\rho=1000$ kg/m³** y obtener una potencia mil veces menor.
+7. **Mezclar litros con metros cúbicos** al calcular el gasto: $Q$ debe estar en m³/s.
+8. **Decir que la energía "se gasta".** Se transforma; lo que se pierde es la parte **aprovechable**.
+9. **Confundir kW con kW h**: la primera es potencia, la segunda es energía.
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="La maleta en el elevador"
+  nivel="básico"
+  vars="m=10:40:2; h=2:15:1"
+  enunciado="Una maleta de [[m]] kg se sube a un andén que está [[h]] m más alto. ¿Cuánta energía potencial gravitacional gana? Usa $g = 9.8\,\text{m/s}^2$."
+  respuesta="m*9.8*h"
+  unidad="\text{J}"
+  pistas="La energía potencial gravitacional es $E_p = m g h$. || Sustituye $m = [[m]]$ kg, $g = 9.8$ m/s² y $h = [[h]]$ m, y multiplica los tres."
+  solucion="Datos: $m = [[m]]\un{kg}$, $h = [[h]]\un{m}$, $g = 9.8\un{m/s^2}$. || Fórmula: $E_p = m g h$. || $E_p = ([[m]])(9.8)([[h]]) \approx [[= m*9.8*h]]\un{J}$."
+  errores="m*h :: Olvidaste la gravedad: $E_p = mgh$, no $mh$. || m*9.8 :: Olvidaste multiplicar por la altura $h$."
+/>
+
+<Ejercicio
+  titulo="Energía de un auto en la carretera"
+  nivel="básico"
+  vars="m=800:1600:100; vk=36:108:9"
+  enunciado="Un auto de [[m]] kg viaja a [[vk]] km/h. ¿Cuál es su energía cinética en kilojoules (kJ)?"
+  respuesta="0.5*m*(vk/3.6)**2/1000"
+  unidad="\text{kJ}"
+  pistas="Convierte primero la rapidez a m/s: divide entre 3.6. || $E_c = \dfrac{1}{2} m v^2$. Eleva al cuadrado **sólo** la rapidez. Al final divide entre 1000 para pasar de J a kJ."
+  solucion="Convertimos: $v = \dfrac{[[vk]]}{3.6} \approx [[= vk/3.6|4]]\un{m/s}$. || $E_c = \dfrac{1}{2}m v^2 = \dfrac{1}{2}([[m]])([[= vk/3.6|4]])^2 \approx [[= 0.5*m*(vk/3.6)**2|4]]\un{J}$. || En kilojoules: $E_c \approx [[= 0.5*m*(vk/3.6)**2/1000]]\un{kJ}$."
+  errores="0.5*m*vk**2/1000 :: Usaste la rapidez en km/h. Conviértela primero a m/s (÷ 3.6). || m*(vk/3.6)**2/1000 :: Olvidaste el factor $\tfrac12$. || 0.5*m*(vk/3.6)/1000 :: Olvidaste elevar la rapidez **al cuadrado**."
+/>
+
+<Ejercicio
+  titulo="Clavado desde la cima"
+  nivel="intermedio"
+  vars="h=5:60:5"
+  enunciado="Un clavadista se deja caer del reposo desde un acantilado de [[h]] m de altura. Ignorando el aire, ¿con qué rapidez llega al agua?"
+  respuesta="sqrt(2*9.8*h)"
+  unidad="\text{m/s}"
+  pistas="Toda la energía potencial se convierte en cinética: $mgh = \tfrac12 m v^2$. La masa se cancela. || Despeja: $v = \sqrt{2gh}$."
+  solucion="$m g h = \tfrac12 m v^2 \;\Rightarrow\; v = \sqrt{2gh}$. || $v = \sqrt{2\,(9.8)([[h]])} = \sqrt{[[= 2*9.8*h|4]]} \approx [[= sqrt(2*9.8*h)]]\un{m/s}$."
+  errores="sqrt(9.8*h) :: Olvidaste el 2 dentro de la raíz: $v=\sqrt{2gh}$. || 2*9.8*h :: Olvidaste sacar la raíz cuadrada: eso es $v^2$. || sqrt(2*9.8*h/2) :: Dividiste de más: el ½ ya se usó al despejar $v$."
+/>
+
+<Ejercicio
+  titulo="Potencia de una presa"
+  nivel="intermedio"
+  vars="h=40:200:10; Q=50:400:10; eta=70:95:5"
+  enunciado="Una presa tiene una altura de caída de [[h]] m y un gasto de [[Q]] m³/s. Su eficiencia total es de [[eta]] %. ¿Qué potencia eléctrica entrega, en MW? (Densidad del agua: 1000 kg/m³)."
+  respuesta="1000*9.8*Q*h*(eta/100)/1e6"
+  unidad="\text{MW}"
+  pistas="Usa $P = \rho g Q h\,\eta$ con $\rho = 1000$ kg/m³. || La eficiencia va como **fracción**: $\eta = \dfrac{[[eta]]}{100}$. El resultado sale en watts; divide entre $10^6$ para pasar a MW."
+  solucion="$P_{\text{ideal}} = \rho g Q h = (1000)(9.8)([[Q]])([[h]]) = [[= 1000*9.8*Q*h/1e6]]\un{MW}$. || Multiplicamos por la eficiencia $\eta = \dfrac{[[eta]]}{100}$: $P = [[= 1000*9.8*Q*h/1e6]]\times [[= eta/100|2]] \approx [[= 1000*9.8*Q*h*(eta/100)/1e6]]\un{MW}$."
+  errores="1000*9.8*Q*h/1e6 :: Olvidaste la eficiencia $\eta$: esa es la potencia ideal. || 1000*9.8*Q*h*eta/1e6 :: Usaste $\eta$ como un número entre 70 y 95; debe ser una fracción (÷ 100). || 9.8*Q*h*(eta/100)/1e6 :: Olvidaste la densidad del agua, $\rho = 1000$ kg/m³."
+/>
+
+<Ejercicio
+  titulo="¿Cuánta agua hace falta?"
+  nivel="reto"
+  vars="P=20:150:10; h=30:120:10; eta=80:92:2"
+  enunciado="Se quiere una central hidroeléctrica de [[P]] MW. La altura de caída es de [[h]] m y la eficiencia total, [[eta]] %. ¿Qué gasto de agua, en m³/s, necesita?"
+  respuesta="P*1e6/(1000*9.8*h*(eta/100))"
+  unidad="\text{m}^3/\text{s}"
+  pistas="Parte de $P = \rho g Q h\,\eta$ y despeja $Q$. || $Q = \dfrac{P}{\rho\,g\,h\,\eta}$. Pasa $P$ a watts ($\times 10^6$) y $\eta$ a fracción antes de sustituir."
+  solucion="$P = \rho g Q h\eta \;\Rightarrow\; Q = \dfrac{P}{\rho g h \eta}$. || $P = [[P]]\un{MW} = [[= P*1e6|0]]\un{W}$ y $\eta = \dfrac{[[eta]]}{100} = [[= eta/100|2]]$. || $Q = \dfrac{[[= P*1e6|0]]}{(1000)(9.8)([[h]])([[= eta/100|2]])} \approx [[= P*1e6/(1000*9.8*h*(eta/100))]]\un{m^3/s}$."
+  errores="P/(1000*9.8*h*(eta/100)) :: No pasaste los megawatts a watts ($\times 10^6$). || P*1e6/(1000*9.8*h) :: Olvidaste la eficiencia: como la planta pierde energía, hace falta **más** agua que en el caso ideal. || P*1e6*(eta/100)/(1000*9.8*h) :: Multiplicaste por $\eta$ en vez de dividir: con pérdidas se necesita más agua, no menos."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Explicar por qué decimos que la energía "se transforma" y no que "se consume".
+- [ ] Deducir $E_c=\tfrac12mv^2$ a partir de $W=Fd$ y $v^2=2ad$.
+- [ ] Deducir $E_p=mgh$ y decir por qué el valor de $E_p$ depende del nivel cero.
+- [ ] Usar la conservación de $E_m$ para obtener $v=\sqrt{2gh}$ y explicar por qué la masa se cancela.
+- [ ] Deducir $P=\rho g Q h\,\eta$ paso a paso, y comprobar sus unidades.
+- [ ] Convertir m/s ↔ km/h, L/s ↔ m³/s y kW h ↔ J.
+
+**Siguiente:** en la **2.5 (Máquinas y eficiencia)** verás por qué siempre se pierde una parte de la energía y que hay un límite teórico a lo bien que puede transformarse el calor en trabajo.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: la rampa y la rapidez al pie.** Material: una tabla como rampa, libros para variar la altura, una canica (o un carrito de juguete), cinta métrica, cronómetro de celular.
+
+1. Arma la rampa con una altura $h$ conocida (mide sobre la vertical) y suelta la canica del reposo.
+2. Mide la rapidez al pie de la rampa con un tramo recto de $1.00$ m: $v=d/t$ (cronometra varias veces y promedia).
+3. Compara con la predicción $v=\sqrt{2gh}$ para varias alturas. Grafica $v^2$ contra $h$: debe salir una recta (linealización, 🧰 0.9). Para un objeto que resbala sin fricción, la pendiente es $2g\approx 19.6$ m/s².
+
+**Nota física importante:** una canica que **rueda** guarda parte de su energía en girar, así que su rapidez es menor: para una esfera sólida que rueda sin deslizar, $v=\sqrt{\tfrac{10}{7}\,g\,h}$, que es unos $85\,\%$ de $\sqrt{2gh}$; para la canica, la pendiente de $v^2$ contra $h$ es $\tfrac{10}{7}g\approx 14$ m/s². Si se usa un carrito de ruedas ligeras o un objeto que resbala, la cifra se acerca más a $\sqrt{2gh}$.
+
+**Variables a controlar:** la misma pista, el mismo punto de salida, la misma persona cronometrando, y la medición de $h$ siempre en vertical.
+
+**Preguntas de cierre:** ¿Por qué la rapidez medida sale menor que la teórica? ¿Dónde fue la energía faltante? ¿Cómo se parece la rampa a una presa? (En ambas se transforma energía potencial en cinética.)
+
+**Para quien va adelantado:** que estime la potencia que podría dar un chorro de agua de una llave: $Q\approx 10^{-4}$ m³/s (unos $0.1$ L/s) cayendo desde un tinaco a $h=10$ m, con $\eta=0.5$. ($P=\rho g Q h\eta\approx 4.9$ W; ¿cuántas llaves harían falta para una licuadora de $400$ W? Unas $82$.)
+
+</NotaAsesor>

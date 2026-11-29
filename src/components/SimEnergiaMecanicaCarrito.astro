@@ -1,0 +1,168 @@
+---
+/** Carrito en una pista parabólica: barras de energía cinética, potencial y mecánica, con fricción opcional. */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-em>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Un carrito que sube y baja: ¿a dónde se va la energía?</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas aria-label="Carrito en una pista en forma de valle, con barras de energía cinética, potencial y mecánica"></canvas>
+      <div class="sim-leyenda">
+        <span><i style="background:#e8590c"></i> <Fragment set:html={M(String.raw`$E_c$ cinética`)} /></span>
+        <span><i style="background:#1c7ed6"></i> <Fragment set:html={M(String.raw`$E_p$ potencial`)} /></span>
+        <span><i style="background:#2f9e44"></i> <Fragment set:html={M(String.raw`$E_m = E_c + E_p$`)} /></span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Altura inicial $h_0$ (sobre el valle)`)} /></span> <output data-out="h0"></output></span>
+        <input type="range" min="2" max="20" step="1" value="20" data-in="h0" />
+      </label>
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Masa $m$`)} /></span> <output data-out="m"></output></span>
+        <input type="range" min="100" max="800" step="50" value="400" data-in="m" />
+      </label>
+      <label class="sim-slider">
+        <span><span>Fricción (0 = ideal)</span> <output data-out="fr"></output></span>
+        <input type="range" min="0" max="10" step="1" value="0" data-in="fr" />
+      </label>
+      <fieldset class="sim-grupo">
+        <legend>¿Dónde pongo el nivel cero de <Fragment set:html={M(String.raw`$E_p$`)} />?</legend>
+        <label><input type="radio" name="refem" value="valle" checked data-ref /> En el valle (el punto más bajo)</label>
+        <label><input type="radio" name="refem" value="cima" data-ref /> En el borde de arriba (altura 20 m)</label>
+      </fieldset>
+      <div class="sim-botones">
+        <button type="button" class="btn" data-btn="pausa">⏸ Pausa</button>
+        <button type="button" class="btn" data-btn="reset">↺ Soltar de nuevo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-em]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const inp = (k: string) => q<HTMLInputElement>(`[data-in="${k}"]`);
+    const out = (k: string) => q<HTMLOutputElement>(`[data-out="${k}"]`);
+    const G = 9.8, HB = 20, L = 60; // pista y = HB((x - L/2)/(L/2))², x en [0, L]
+
+    const ref = () => (q<HTMLInputElement>('[data-ref]:checked').value === 'cima' ? HB : 0);
+    const alt = (x: number) => HB * Math.pow((x - L / 2) / (L / 2), 2);
+    const pend = (x: number) => (2 * HB * (x - L / 2)) / ((L / 2) * (L / 2)); // dy/dx
+    const xDeAltura = (y: number) => L / 2 - (L / 2) * Math.sqrt(y / HB); // lado izquierdo
+
+    let x = 0, vx = 0, pausa = false;
+    const soltar = () => { x = xDeAltura(parseFloat(inp('h0').value)); vx = 0; };
+    soltar();
+
+    function estado() {
+      const m = parseFloat(inp('m').value);
+      const y = alt(x), s = pend(x);
+      const v2 = vx * vx * (1 + s * s); // rapidez al cuadrado a lo largo de la pista
+      const Ec = 0.5 * m * v2, Ep = m * G * (y - ref());
+      return { m, y, v: Math.sqrt(v2), Ec, Ep, Em: Ec + Ep };
+    }
+
+    function paso(dt: number) {
+      const k = parseFloat(inp('fr').value) * 0.06; // fricción viscosa sencilla
+      const s = pend(x);
+      const a = (-G * s) / (1 + s * s) - k * vx; // a lo largo de x
+      vx += a * dt; x += vx * dt;
+      if (x < 0) { x = 0; vx = Math.abs(vx) * 0.5; }
+      if (x > L) { x = L; vx = -Math.abs(vx) * 0.5; }
+    }
+
+    let st: ReturnType<typeof lienzo> | null = null;
+
+    function dibujar() {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const c = colores(raiz);
+      const e = estado();
+      ctx.clearRect(0, 0, w, h);
+      // Pista (mitad superior del lienzo)
+      const alto = h * 0.5, px0 = 24, px1 = w - 24, yb = alto - 10;
+      const X = (xm: number) => px0 + (xm / L) * (px1 - px0);
+      const Y = (ym: number) => yb - (ym / (HB * 1.05)) * (alto - 30);
+      ctx.strokeStyle = c.texto; ctx.lineWidth = 3; ctx.beginPath();
+      for (let i = 0; i <= 60; i++) { const xm = (i / 60) * L; i ? ctx.lineTo(X(xm), Y(alt(xm))) : ctx.moveTo(X(xm), Y(alt(xm))); }
+      ctx.stroke();
+      // Línea del nivel cero
+      const yr = Y(ref());
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = c.medio; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px0, yr); ctx.lineTo(px1, yr); ctx.stroke(); ctx.setLineDash([]);
+      texto(ctx, 'nivel cero de Ep', px1, yr - 4, c.medio, { tam: 11, alinear: 'right' });
+      // Carrito
+      const cx = X(x), cy = Y(e.y);
+      ctx.fillStyle = c.acento; ctx.strokeStyle = c.texto; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy - 8, 8, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      texto(ctx, `h = ${e.y.toFixed(1)} m`, cx, cy - 22, c.texto, { tam: 12, alinear: 'center' });
+
+      // Barras de energía (mitad inferior). Cero al centro; escala: m g HB.
+      const E0 = e.m * G * HB, bx = w / 2, mitad = w / 2 - 70, y0 = h * 0.58, hb = Math.min(26, h * 0.075), sep = hb + 14;
+      const barra = (i: number, val: number, col: string, etq: string) => {
+        const len = Math.max(-1.05, Math.min(1.05, val / E0)) * mitad;
+        const y = y0 + i * sep;
+        ctx.fillStyle = col; ctx.fillRect(Math.min(bx, bx + len), y, Math.abs(len), hb);
+        texto(ctx, `${etq} = ${(val / 1000).toFixed(1)} kJ`, 10, y + hb - 6, c.texto, { tam: 12, peso: 600 });
+      };
+      ctx.strokeStyle = c.texto; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(bx, y0 - 8); ctx.lineTo(bx, y0 + 3 * sep - 6); ctx.stroke();
+      barra(0, e.Ec, '#e8590c', 'Ec');
+      barra(1, e.Ep, '#1c7ed6', 'Ep');
+      barra(2, e.Em, '#2f9e44', 'Em');
+    }
+
+    function calcular() {
+      const e = estado();
+      out('h0').textContent = `${parseFloat(inp('h0').value).toFixed(0)} m`;
+      out('m').textContent = `${e.m.toFixed(0)} kg`;
+      out('fr').textContent = inp('fr').value === '0' ? 'sin fricción' : inp('fr').value;
+      const n = (v: number, c = 3) => numTex(v, c);
+      const filas = [
+        `h = ${n(e.y)}\\un{m}\\qquad v = ${n(e.v)}\\un{m/s}`,
+        `E_c = \\tfrac12 m v^2 = \\tfrac12(${n(e.m)})(${n(e.v)})^2 = ${n(e.Ec / 1000)}\\un{kJ}`,
+        `E_p = m g (h-h_{\\text{ref}}) = (${n(e.m)})(9.8)(${n(e.y - ref())}) = ${n(e.Ep / 1000)}\\un{kJ}`,
+        `E_m = E_c + E_p = ${n(e.Em / 1000)}\\un{kJ}`,
+      ];
+      q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+    }
+
+    raiz.querySelectorAll<HTMLInputElement>('[data-in="m"],[data-in="fr"],[data-ref]').forEach((el) => el.addEventListener('input', () => { if (pausa) { calcular(); dibujar(); } }));
+    inp('h0').addEventListener('input', () => { soltar(); if (pausa) { calcular(); dibujar(); } });
+    q<HTMLButtonElement>('[data-btn="pausa"]').addEventListener('click', (ev) => {
+      pausa = !pausa; (ev.currentTarget as HTMLButtonElement).textContent = pausa ? '▶ Reanudar' : '⏸ Pausa';
+    });
+    q<HTMLButtonElement>('[data-btn="reset"]').addEventListener('click', () => { soltar(); calcular(); dibujar(); });
+
+    st = lienzo(canvas, (w) => Math.max(300, Math.min(420, w * 0.75)), dibujar);
+    let visible = true, ultimo = 0, acum = 0;
+    new IntersectionObserver((en) => (visible = en[0].isIntersecting)).observe(canvas);
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - (ultimo || t)) / 1000);
+      ultimo = t;
+      if (visible && !pausa) {
+        const n = 8;
+        for (let i = 0; i < n; i++) paso(dt / n);
+        acum += dt;
+        if (acum > 0.1) { acum = 0; calcular(); } // KaTeX es caro: se refresca 10 veces por segundo
+        dibujar();
+      }
+      requestAnimationFrame(bucle);
+    };
+    calcular();
+    requestAnimationFrame(bucle);
+  });
+</script>
