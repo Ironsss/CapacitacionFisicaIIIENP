@@ -1,0 +1,436 @@
+---
+title: 2.1 Plantas generadoras y transmisión
+description: Cómo viaja la electricidad de la planta a tu casa, por qué se transmite a alta tensión (pérdidas I²R) y cómo funciona el transformador ideal, con simulación, deducciones paso a paso y ejercicios autocalificables.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimLineaTransmision from '../../../components/SimLineaTransmision.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Describir de manera general cómo una planta (nuclear, geotérmica, eólica…) produce electricidad y cómo llega a una casa.
+- Explicar por qué la electricidad se transmite a **muy alta tensión** y se reduce cerca de donde se usa.
+- Calcular la potencia que se pierde en una línea con $P_{perd} = I^2R$.
+- Usar el **transformador ideal**: $\dfrac{V_1}{V_2} = \dfrac{N_1}{N_2}$ con potencia constante, y calcular tensiones y corrientes.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Antes de empezar, repasa (si te cuesta) los despejes (0.3), las potencias y raíces (0.5), la conversión de unidades (0.2) y la notación científica (0.1). De la lección anterior (2.0) necesitas $P = VI$ y $P = I^2R$. En cada paso de las deducciones hay un enlace 🧰 a la herramienta que se usa.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** contenido conceptual 2.1 (generación y transmisión de la energía eléctrica) y procedimentales de modelación (explicar fenómenos con ecuaciones) y de problemas numéricos.
+
+**Sesión 1:** pregunta detonadora y predicción (10 min) → recorrido de la planta a la casa (10 min) → simulación guiada (15 min) → deducción $P_{perd} = P^2R/V^2$ (15 min).
+**Sesión 2:** transformador ideal y potencia constante (15 min) → ejemplos (15 min) → ejercicios en parejas (15 min) → cierre y puente a Faraday (5 min).
+
+**Preconcepciones frecuentes:**
+- "A más voltaje, más pérdidas" (porque "es más peligroso" o "la electricidad se escapa más"). Es al revés **para la misma potencia**: más tensión implica menos corriente, y las pérdidas dependen de la corriente al cuadrado.
+- "El transformador crea energía" (porque sube el voltaje). La potencia se conserva en el transformador ideal: lo que sube en voltaje, baja en corriente.
+- "La corriente directa y la alterna son lo mismo para el transformador." El transformador sólo funciona con corriente que **cambia** (alterna); con una pila no.
+- "La planta produce electricidad y la guarda hasta que alguien la pide." En la red eléctrica, en general, se genera casi al mismo tiempo que se consume.
+
+**Pregunta para diagnosticar:** "Las torres de alta tensión que ves en la carretera llevan cientos de miles de volts, pero en tu casa hay 127 V. ¿Por qué no mandan directamente 127 V desde la planta?" Si dicen "por seguridad" o "porque la electricidad se gasta", conviene ir directo a la deducción de $P_{perd}$.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+En las carreteras de México se ven torres enormes con cables que llevan **400 000 V** o **230 000 V** (valores típicos de la red de transmisión). Pero lo que sale del enchufe de tu casa son sólo **127 V**. Entre un extremo y otro hay una cadena de transformadores que primero **suben** la tensión y luego la **bajan**.
+
+Si al final la vamos a bajar, ¿no sería más sencillo transmitir la electricidad a 127 V y ahorrarnos los transformadores? Para saberlo, piensa en lo que aprendiste en la lección 2.0: la corriente calienta los cables.
+
+<Predice
+  pregunta="Una planta quiere mandar una gran cantidad de potencia a una ciudad lejana por una línea de cobre. Si en lugar de 40 000 V usa 400 000 V (diez veces más tensión), con la misma potencia y la misma línea, ¿qué ocurre con la potencia que se pierde como calor en los cables?"
+  opciones="Aumenta, porque con más tensión hay más 'fuerza' empujando la electricidad. || Se queda igual, porque la potencia es la misma. || Disminuye muchísimo: se reduce 100 veces."
+  correcta={2}
+>
+
+Se reduce **100 veces**. Con la misma potencia, diez veces más tensión significa diez veces **menos corriente** ($I = P/V$). Y como el calor que se pierde en los cables depende de la corriente **al cuadrado** ($P_{perd} = I^2R$), la pérdida baja $10^2 = 100$ veces.
+
+En la sección 3.2 lo deduces paso a paso, y en la simulación lo ves con tus propios números.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimLineaTransmision />
+
+**Retos de exploración** (haz uno a la vez y anota lo que observes):
+
+1. Con los valores iniciales ($100$ MW, $10\ \Omega$, $400$ kV), ¿qué porcentaje de la potencia se pierde? Desactiva los transformadores: ¿qué dice la simulación?
+2. Pulsa **230 kV**, **100 kV** y **400 kV**, en ese orden. Anota la corriente y el porcentaje que se pierde en cada caso. Al subir la tensión al doble (por ejemplo de $200$ a $400$ kV), ¿cuántas veces menor se vuelve la pérdida?
+3. Deja el voltaje en $400$ kV y aumenta la **potencia** de $100$ a $200$ MW. ¿La pérdida crece el doble, o más? ¿Por qué?
+4. Con $100$ kV y $100$ MW, aumenta la resistencia de la línea de $10$ a $20\ \Omega$. ¿Qué le pasa a la pérdida? ¿Y a la corriente?
+5. Observa el valor $N_2/N_1$ del transformador elevador cuando cambias $V$. ¿Qué relación tiene con la tensión de la línea?
+
+## 3. Las ideas clave
+
+### 3.1 De la planta a tu casa
+
+Casi todas las plantas generadoras tienen algo en común: hacen girar una **turbina** conectada a un **generador** (en la lección 2.2 verás cómo éste convierte el movimiento en electricidad). Lo que cambia es **cómo se consigue que la turbina gire**:
+
+| Planta | Dónde | Qué mueve la turbina |
+| --- | --- | --- |
+| **Laguna Verde** (nuclear) | Alto Lucero, Veracruz. Es la única central nuclear del país. | La fisión del uranio calienta agua y produce **vapor**; el vapor mueve la turbina. |
+| **Cerro Prieto** (geotérmica) | Cerca de Mexicali, Baja California | El calor del interior de la Tierra produce vapor que sale por pozos; ese vapor mueve la turbina. |
+| **La Venta** (eólica) | Istmo de Tehuantepec, Oaxaca | El **viento** mueve directamente las aspas, y éstas el generador. |
+
+<Aside type="note" title="Sobre las cifras de potencia">
+Prefiero no darte una potencia exacta de cada central, porque cambia con ampliaciones y mantenimiento. Como orden de magnitud: Laguna Verde (con sus dos unidades) está en el rango de **mil quinientos megawatts, aproximadamente**; Cerro Prieto, en el de **cientos de megawatts**; y un parque eólico como La Venta, en el de **decenas de megawatts** o menos, según el momento. Si necesitas la cifra vigente, consúltala en la CFE.
+</Aside>
+
+Después de la planta, la electricidad sigue este camino:
+
+1. **Elevador:** un transformador **sube** la tensión de la generación (algunos kV, por ejemplo 20 kV; es un valor ilustrativo) a la de transmisión (400 kV o 230 kV en la red troncal).
+2. **Línea de transmisión:** las torres con cables llevan la energía cientos de kilómetros.
+3. **Subestaciones:** transformadores **bajan** la tensión a la de distribución (valores típicos: 13.2 kV o 23 kV).
+4. **Transformador de poste:** baja la tensión a la de uso doméstico: **127 V** y **60 Hz** (60 ciclos por segundo).
+
+Esto funciona con **corriente alterna** (CA): una corriente que cambia de sentido 60 veces por segundo (en México). Hay una razón técnica para eso: el transformador sólo funciona con corriente que cambia, como verás en la sección 3.4.
+
+### 3.2 Pérdidas en la línea: $P_{perd} = I^2R$
+
+Los cables de una línea de transmisión no son perfectos: tienen una **resistencia** $R$ (que depende del material, la longitud y el grosor de los cables). Cuando pasa una corriente $I$, parte de la energía se transforma en **calor** en el propio cable, a razón de (lección 2.0):
+
+$$
+P_{perd} = I^2 R
+$$
+
+La corriente depende de la potencia que queremos transmitir ($P$) y de la tensión ($V$) a la que viaja. Combinemos todo:
+
+<PasoAPaso titulo="Deducción: P_perd = P²R / V²" meta="Queremos ver cómo influye la tensión de la línea en la potencia perdida.">
+<Paso expr="P_{perd} = I^2\,R" inicio>
+La potencia que se pierde en la resistencia $R$ de los cables, cuando pasa una corriente $I$.
+</Paso>
+<Paso op="P = V\,I \;\Rightarrow\; I = \dfrac{P}{V}" opTexto="despejamos I" expr="I = \dfrac{P}{V}" herramienta="0.3">
+En la línea viaja la potencia $P$ a la tensión $V$. De $P = VI$ despejamos la corriente: dividimos ambos lados entre $V$.
+</Paso>
+<Paso op="I = \dfrac{P}{V}" opTexto="sustituimos" expr="P_{perd} = \left(\cam{\dfrac{P}{V}}\right)^2 R">
+Donde dice $I$ escribimos $\dfrac{P}{V}$, entre paréntesis porque **todo** el cociente se eleva al cuadrado.
+</Paso>
+<Paso op="\left(\dfrac{a}{b}\right)^2 = \dfrac{a^2}{b^2}" expr="P_{perd} = \cam{\dfrac{P^2}{V^2}}\,R" herramienta="0.5">
+Una fracción elevada al cuadrado: se eleva al cuadrado el numerador y el denominador.
+</Paso>
+<Paso op="\text{reacomodar}" expr="\boxed{P_{perd} = \dfrac{P^2\,R}{V^2}}" herramienta="0.4">
+Multiplicar por $R$ la fracción equivale a poner $R$ en el numerador. **Interpretación:** con $P$ y $R$ fijas, $P_{perd} \propto \dfrac{1}{V^2}$. **Duplicar la tensión reduce las pérdidas a la cuarta parte; multiplicarla por 10, a la centésima.**
+</Paso>
+</PasoAPaso>
+
+También es útil la **fracción** de la potencia que se pierde. Dividimos entre $P$:
+
+$$
+\frac{P_{perd}}{P} = \frac{P\,R}{V^2}
+$$
+
+Ahí se ve algo importante: la fracción perdida **crece con la potencia** transmitida y **decrece con el cuadrado de la tensión**. Por eso, mientras más potencia se manda, más alta tensión se necesita.
+
+<Predice
+  titulo="¿Y si usamos cables más gruesos?"
+  pregunta="Otra manera de reducir las pérdidas sería disminuir la resistencia $R$ con cables más gruesos. ¿Por qué no se hace sólo eso en lugar de subir la tensión?"
+  opciones="Porque la resistencia no influye en las pérdidas. || Porque un cable más grueso es más pesado y caro (cobre o aluminio, torres más fuertes), y la tensión alta logra la misma reducción casi sin costo extra. || Porque los cables gruesos no conducen electricidad."
+  correcta={1}
+>
+
+Reducir $R$ a la mitad (cables del doble de área) reduce las pérdidas sólo a la **mitad**, pero cuesta el doble de metal y torres mucho más resistentes. En cambio, duplicar la tensión las reduce a la **cuarta parte** con los mismos cables. Por eso se hacen las dos cosas con equilibrio, pero la alta tensión es la palanca más eficaz. El costo de subir la tensión son los transformadores y el aislamiento (más distancia entre cables y torres), no más metal.
+
+</Predice>
+
+### 3.3 ¿Por qué la corriente baja si la tensión sube?
+
+Para el mismo $P = VI$, si $V$ aumenta, $I$ disminuye. Pero eso supone que el transformador **no crea energía**. La verdad es que no la crea, y esta conservación es la que se describe en la siguiente sección.
+
+### 3.4 El transformador ideal
+
+Un **transformador** es un aparato sin partes móviles: dos bobinas de alambre (el **primario** y el **secundario**) enrolladas alrededor de un mismo núcleo de hierro. Tiene $N_1$ vueltas en el primario y $N_2$ en el secundario.
+
+**Cómo funciona (idea general).** Una corriente alterna en el primario produce un campo magnético que **cambia** en el núcleo. Ese campo cambiante atraviesa el secundario y produce en él una tensión (esto es la ley de Faraday, lección 2.2: un campo magnético cambiante produce una tensión). Si el campo no cambiara, como con una pila, el secundario no tendría ninguna tensión. Por eso las redes eléctricas son de corriente alterna.
+
+**Relación entre las tensiones.** Cada vuelta de alambre, sea del primario o del secundario, "ve" el mismo campo cambiante, así que cada vuelta aporta la misma tensión. Por lo tanto la tensión es **proporcional al número de vueltas**:
+
+$$
+\frac{V_1}{N_1} = \frac{V_2}{N_2} \qquad\Longleftrightarrow\qquad \frac{V_1}{V_2} = \frac{N_1}{N_2}
+$$
+
+- Si $N_2 > N_1$, entonces $V_2 > V_1$: transformador **elevador**.
+- Si $N_2 < N_1$, entonces $V_2 < V_1$: transformador **reductor**.
+
+**Relación entre las corrientes.** Un transformador **ideal** no pierde energía: la potencia que entra por el primario es la misma que sale por el secundario. Veamos qué implica:
+
+<PasoAPaso titulo="Transformador ideal: P constante, así que I1/I2 = N2/N1" meta="La potencia no cambia; lo que sube en tensión baja en corriente.">
+<Paso expr="P_1 = P_2" inicio>
+Un transformador ideal no pierde energía: la potencia de entrada es igual a la de salida.
+</Paso>
+<Paso op="P = VI" opTexto="en cada lado" expr="V_1\,I_1 = V_2\,I_2">
+Escribimos cada potencia como voltaje por corriente (lección 2.0).
+</Paso>
+<Paso op="\div V_2 \text{ y } \div I_1" opTexto="en ambos lados" expr="\dfrac{V_1}{V_2} = \dfrac{I_2}{I_1}" herramienta="0.3">
+Queremos agrupar los voltajes de un lado y las corrientes del otro. Dividimos ambos lados entre $V_2$ (para pasar $V_2$ a la izquierda) y entre $I_1$ (para pasar $I_1$ a la derecha). Lo que se cancela: $\dfrac{V_1 I_1}{V_2 I_1} = \dfrac{V_1}{V_2}$ y $\dfrac{V_2 I_2}{V_2 I_1} = \dfrac{I_2}{I_1}$.
+</Paso>
+<Paso op="\dfrac{V_1}{V_2} = \dfrac{N_1}{N_2}" opTexto="usamos la relación de vueltas" expr="\boxed{\dfrac{I_2}{I_1} = \dfrac{N_1}{N_2} \qquad\text{o}\qquad \dfrac{I_1}{I_2} = \dfrac{N_2}{N_1}}">
+El lado izquierdo es el cociente de tensiones, que ya sabemos que es $\dfrac{N_1}{N_2}$. **Interpretación:** si el secundario tiene más vueltas ($N_2 > N_1$), su tensión es mayor y su corriente **menor**: un elevador de tensión es un reductor de corriente, y viceversa.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="¿Y los transformadores reales?">
+Los transformadores reales pierden algo de energía (en el cobre de las bobinas y en el hierro del núcleo), pero los grandes de las subestaciones son de los aparatos más eficientes que existen: más de **98 %**. Por eso, para casi todo cálculo de esta lección, **suponer transformador ideal** es una aproximación muy razonable.
+</Aside>
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Corriente de la línea" expr="I = \dfrac{P}{V}">A, con P en W y V en V</Formula>
+<Formula titulo="Pérdida en la línea" expr="P_{perd} = I^2 R = \dfrac{P^2 R}{V^2}">W; baja con V², sube con R</Formula>
+<Formula titulo="Fracción perdida" expr="\dfrac{P_{perd}}{P} = \dfrac{P\,R}{V^2}">Sin unidades; multiplícala por 100 para tener %</Formula>
+<Formula titulo="Transformador ideal (tensiones)" expr="\dfrac{V_1}{V_2} = \dfrac{N_1}{N_2}">Más vueltas, más tensión</Formula>
+<Formula titulo="Transformador ideal (potencia)" expr="V_1 I_1 = V_2 I_2 \;\Rightarrow\; \dfrac{I_1}{I_2} = \dfrac{N_2}{N_1}">Lo que sube en V, baja en I</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="400 kV a V (tensión de la red troncal)"
+  inicio="400|kV"
+  factores="1000|V|1|kV"
+  porques="Un kilovolt son 1000 volts. Ponemos «kV» abajo en el factor para que se tache con la de arriba."
+  calculo="400\times 1000\un{V}"
+  resultado="4\times 10^{5}\un{V}"
+/>
+
+<Conversor
+  titulo="100 MW a W (potencia de una planta)"
+  inicio="100|MW"
+  factores="1000000|W|1|MW"
+  porques="Un megawatt son un millón de watts ($10^6$). Ponemos «MW» abajo para que se tache."
+  calculo="100\times 10^{6}\un{W}"
+  resultado="1\times 10^{8}\un{W}"
+/>
+
+<Conversor
+  titulo="625 000 W a MW (pérdida en la línea del ejemplo 1)"
+  inicio="625000|W"
+  factores="1|MW|1000000|W"
+  porques="Un megawatt son $10^6$ watts. Ahora queremos MW, así que «MW» va arriba y «W» abajo para tachar la de arriba."
+  calculo="\dfrac{625\,000}{10^{6}}\un{MW}"
+  resultado="0.625\un{MW}"
+/>
+
+<Aside type="tip" title="Prefijos en transmisión">
+kilo (k) $=10^3$, mega (M) $=10^6$, giga (G) $=10^9$. En problemas de transmisión conviene pasar **todo a V, A, W y $\Omega$ antes de sustituir**. Más sobre prefijos en la herramienta 🧰 0.2.
+</Aside>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: ¿400 kV o 40 kV?
+
+Una planta de $P = 100$ MW manda su potencia por una línea de resistencia total $R = 10\ \Omega$ (valor ilustrativo). Calcula la corriente y la potencia perdida si la línea opera a $400$ kV, y compárala con una a $40$ kV.
+
+<PasoAPaso titulo="Pérdidas a 400 kV">
+<Paso expr="P = 100\un{MW} = 1\times 10^{8}\un{W},\quad V = 400\un{kV} = 4\times 10^{5}\un{V},\quad R = 10\un{\Omega}" inicio>
+Primero pasamos todo a unidades base (sección 4).
+</Paso>
+<Paso op="I = \dfrac{P}{V}" opTexto="corriente en la línea" expr="I = \dfrac{1\times 10^{8}\un{W}}{4\times 10^{5}\un{V}}" herramienta="0.1">
+Usamos la corriente $I = P/V$ de la deducción de 3.2.
+</Paso>
+<Paso op="\dfrac{10^{8}}{10^{5}} = 10^{3}" opTexto="restamos exponentes" expr="I = \dfrac{1}{4}\times 10^{3} = \boxed{250\un{A}}" herramienta="0.1">
+En la división de potencias de 10 se **restan los exponentes**: $10^{8-5} = 10^3$. Y $\dfrac{1}{4} = 0.25$, así que $0.25\times 10^3 = 250$.
+</Paso>
+<Paso op="P_{perd} = I^2 R" expr="P_{perd} = (250\un{A})^2\,(10\un{\Omega}) = 62\,500\times 10" herramienta="0.5">
+$250^2 = 62\,500$. Multiplicamos por $R = 10$.
+</Paso>
+<Paso op="\times" expr="\boxed{P_{perd} = 625\,000\un{W} = 0.625\un{MW}}">
+Eso es $\dfrac{0.625}{100} = 0.00625 = \boxed{0.625\,\%}$ de la potencia. **Casi todo llega.**
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Lo mismo a 40 kV (diez veces menos tensión)">
+<Paso expr="V = 40\un{kV} = 4\times 10^{4}\un{V}" inicio>
+Ahora la tensión es diez veces menor. La potencia y la resistencia no cambian.
+</Paso>
+<Paso op="I = \dfrac{P}{V}" expr="I = \dfrac{1\times 10^{8}}{4\times 10^{4}} = \boxed{2500\un{A}}" herramienta="0.1">
+Diez veces menos tensión: la corriente es diez veces **mayor**.
+</Paso>
+<Paso op="P_{perd} = I^2 R" expr="P_{perd} = (2500)^2\,(10) = 6\,250\,000\times 10 = \boxed{62\,500\,000\un{W} = 62.5\un{MW}}" herramienta="0.5">
+$2500^2 = 6\,250\,000$.
+</Paso>
+<Paso op="\dfrac{62.5}{100}" opTexto="fracción perdida" expr="\dfrac{P_{perd}}{P} = 0.625 = \boxed{62.5\,\%}">
+**Se perdería casi dos tercios de la energía como calor**, ¡$100$ veces más que a 400 kV! Eso es lo que predijiste en la pregunta detonadora. Y a 4 kV la fórmula daría una pérdida de $6\,250$ MW: mucho más que la potencia transmitida, o sea que **no se puede**.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: El transformador de poste
+
+Un transformador de poste baja la tensión de distribución de $V_1 = 13\,200$ V (13.2 kV) a $V_2 = 127$ V. Una casa consume $5000$ W. Calcula la relación de vueltas $N_1/N_2$ y las corrientes en el secundario y en el primario. (Simplificamos: los transformadores de poste reales entregan 127 V y 220 V.)
+
+<PasoAPaso titulo="Un transformador reductor">
+<Paso expr="\dfrac{N_1}{N_2} = \dfrac{V_1}{V_2}" inicio>
+De la relación del transformador ideal (3.4): $\dfrac{V_1}{V_2} = \dfrac{N_1}{N_2}$.
+</Paso>
+<Paso op="\text{sustituimos}" expr="\dfrac{N_1}{N_2} = \dfrac{13\,200\un{V}}{127\un{V}} \approx \boxed{103.9}">
+$13\,200 \div 127 \approx 103.94$. El primario tiene unas **104 veces más vueltas** que el secundario (si el secundario tiene 100 vueltas, el primario tendría unas $10\,400$).
+</Paso>
+<Paso op="I_2 = \dfrac{P}{V_2}" opTexto="corriente que pide la casa" expr="I_2 = \dfrac{5000\un{W}}{127\un{V}} \approx \boxed{39.4\un{A}}" herramienta="0.3">
+En el secundario está conectada la casa: usamos $P = V_2 I_2$ y despejamos $I_2$.
+</Paso>
+<Paso op="P_1 = P_2 \;\Rightarrow\; I_1 = \dfrac{P}{V_1}" opTexto="potencia constante" expr="I_1 = \dfrac{5000\un{W}}{13\,200\un{V}} \approx \boxed{0.379\un{A}}" herramienta="0.3">
+Por la conservación de la potencia en el transformador ideal, el primario toma la misma potencia de 5000 W, pero a $13.2$ kV, así que la corriente es muy pequeña.
+</Paso>
+<Paso op="\dfrac{I_2}{I_1}" opTexto="comprobación" expr="\dfrac{39.4}{0.379} \approx 104 \approx \dfrac{N_1}{N_2}\;\checkmark" herramienta="0.4">
+Comprobamos con la relación de corrientes: $\dfrac{I_2}{I_1} = \dfrac{N_1}{N_2}$ (sección 3.4). Coincide. Por eso los cables que llegan a los postes pueden ser delgados, y los de tu casa, gruesos.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: El elevador de la planta
+
+La planta del ejemplo 1 genera $100$ MW a $V_1 = 20$ kV (valor ilustrativo) y se eleva a $V_2 = 400$ kV. ¿Cuál es la relación de vueltas y las corrientes en cada lado?
+
+<PasoAPaso titulo="Transformador elevador">
+<Paso op="\dfrac{N_2}{N_1} = \dfrac{V_2}{V_1}" expr="\dfrac{N_2}{N_1} = \dfrac{400\un{kV}}{20\un{kV}} = \boxed{20}" inicio herramienta="0.4">
+El secundario tiene $20$ veces más vueltas que el primario. Los kV se tachan, así que no hace falta convertir.
+</Paso>
+<Paso op="I_1 = \dfrac{P}{V_1}" expr="I_1 = \dfrac{1\times 10^{8}\un{W}}{2\times 10^{4}\un{V}} = \boxed{5000\un{A}}" herramienta="0.1">
+En el lado de la planta, a $20$ kV, circulan $5000$ A (en conductores de gran tamaño).
+</Paso>
+<Paso op="I_2 = \dfrac{P}{V_2}" expr="I_2 = \dfrac{1\times 10^{8}\un{W}}{4\times 10^{5}\un{V}} = \boxed{250\un{A}}" herramienta="0.1">
+En la línea, a $400$ kV, la corriente es $20$ veces menor, y es la que usamos en el ejemplo 1.
+</Paso>
+<Paso op="\dfrac{I_1}{I_2} = 20 = \dfrac{N_2}{N_1}" expr="\checkmark" >
+La corriente bajó exactamente el mismo factor en que subió la tensión: la potencia no cambió.
+</Paso>
+</PasoAPaso>
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar V₂ de V₁/V₂ = N₁/N₂">
+<Paso expr="\dfrac{V_1}{V_2} = \dfrac{N_1}{N_2}" inicio>
+La incógnita $V_2$ está en un denominador.
+</Paso>
+<Paso op="\times V_2" opTexto="en ambos lados" expr="V_1 = \dfrac{N_1}{N_2}\,\cam{V_2}" herramienta="0.3">
+Multiplicamos ambos lados por $V_2$ para bajarla del denominador: a la izquierda, $\dfrac{V_1}{V_2}V_2 = V_1$.
+</Paso>
+<Paso op="\times N_2" opTexto="en ambos lados" expr="V_1\,\cam{N_2} = N_1\,V_2" herramienta="0.3">
+Ahora $N_2$ está dividiendo a la derecha. Multiplicamos ambos lados por $N_2$.
+</Paso>
+<Paso op="\div N_1" opTexto="en ambos lados" expr="\boxed{V_2 = V_1\,\dfrac{N_2}{N_1}}" herramienta="0.3">
+$V_2$ está multiplicada por $N_1$; dividimos ambos lados entre $N_1$. Es la relación "al derecho": la tensión de salida es la de entrada multiplicada por $N_2/N_1$.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar V de P_perd = P²R / V²" meta="¿A qué tensión hay que transmitir para perder una cantidad dada?">
+<Paso expr="P_{perd} = \dfrac{P^2 R}{V^2}" inicio>
+La incógnita $V$ está elevada al cuadrado y en el denominador.
+</Paso>
+<Paso op="\times V^2" opTexto="en ambos lados" expr="P_{perd}\,\cam{V^2} = P^2 R" herramienta="0.3">
+Subimos $V^2$ multiplicando ambos lados por $V^2$.
+</Paso>
+<Paso op="\div P_{perd}" opTexto="en ambos lados" expr="V^2 = \dfrac{P^2 R}{\cam{P_{perd}}}" herramienta="0.3">
+$V^2$ está multiplicada por $P_{perd}$; dividimos entre $P_{perd}$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{V = \sqrt{\dfrac{P^2 R}{P_{perd}}}}" herramienta="0.5">
+Lo contrario de elevar al cuadrado es la raíz cuadrada (sólo la positiva: una tensión de línea tiene que ser positiva).
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Usar MW y kV sin convertir** antes de sustituir. Siempre a W y V. Un error de factor $10^3$ o $10^6$.
+2. **Pensar que a más tensión hay más pérdidas.** Para la misma potencia es al revés: $P_{perd} \propto 1/V^2$.
+3. **Calcular las pérdidas con $I = V/R$** de la línea. Esa $V$ es la tensión **de la línea** respecto a tierra, **no** la caída de tensión sobre el cable. La corriente se obtiene de $I = P/V$.
+4. **Olvidar el cuadrado** de la corriente en $P_{perd} = I^2R$, o elevar al cuadrado también la resistencia.
+5. **Pensar que el transformador "gana" potencia** porque sube la tensión. La potencia se mantiene ($V_1I_1 = V_2I_2$).
+6. **Invertir la relación de vueltas:** el devanado con **más vueltas** tiene **más tensión**, y **menos corriente**.
+7. **Usar transformador con corriente directa** (una pila): no funciona, porque no hay campo magnético cambiante.
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="Corriente en una línea de transmisión"
+  nivel="básico"
+  vars="P=10:100:10; V=100:400:50"
+  enunciado="Una línea transmite [[P]] MW a una tensión de [[V]] kV. ¿Cuál es la corriente en la línea, en amperes?"
+  respuesta="P*1000/V"
+  unidad="\text{A}"
+  pistas="Usa $P = VI$ y despeja $I = \dfrac{P}{V}$. || Primero convierte a unidades base: $P$ en W (multiplica los MW por $10^6$) y $V$ en V (multiplica los kV por $10^3$)."
+  solucion="Convertimos: $P = [[P]]\times 10^6\un{W}$ y $V = [[V]]\times 10^3\un{V}$. || $I = \dfrac{P}{V} = \dfrac{[[P]]\times 10^{6}}{[[V]]\times 10^{3}} = \dfrac{[[P]]}{[[V]]}\times 10^{3}$. || $I \approx [[= P*1000/V]]\un{A}$."
+  errores="P/V :: Dividiste los MW entre los kV sin convertir: te falta el factor $10^3$ (de $10^6/10^3$). || V/P*1000 :: Invertiste el cociente: $I = P/V$."
+/>
+
+<Ejercicio
+  titulo="Calor perdido en los cables"
+  nivel="básico"
+  vars="I=50:500:50; R=1:10:1"
+  enunciado="Por una línea de [[R]] Ω circula una corriente de [[I]] A. ¿Cuánta potencia se pierde como calor en los cables? Da la respuesta en kW."
+  respuesta="I**2*R/1000"
+  unidad="\text{kW}"
+  pistas="La potencia perdida es $P_{perd} = I^2 R$. || Eleva al cuadrado **sólo la corriente**, multiplica por $R$ y al final convierte de W a kW dividiendo entre 1000."
+  solucion="$P_{perd} = I^2 R = ([[I]])^2\,([[R]]) = [[= I**2|0]]\times [[R]] = [[= I**2*R|0]]\un{W}$. || En kW: $\dfrac{[[= I**2*R|0]]}{1000} \approx [[= I**2*R/1000]]\un{kW}$."
+  errores="I*R/1000 :: No elevaste la corriente al cuadrado. || I*R**2/1000 :: Elevaste al cuadrado la resistencia en lugar de la corriente: es $I^2R$."
+/>
+
+<Ejercicio
+  titulo="Un transformador de cargador"
+  nivel="intermedio"
+  vars="V1=127; N1=800:1600:100; N2=20:60:5"
+  enunciado="El primario de un transformador tiene [[N1]] vueltas y el secundario [[N2]] vueltas. Si el primario se conecta a [[V1]] V (corriente alterna), ¿qué tensión hay en el secundario? (Transformador ideal.)"
+  respuesta="V1*N2/N1"
+  unidad="\text{V}"
+  pistas="La tensión es proporcional al número de vueltas: $\dfrac{V_1}{V_2} = \dfrac{N_1}{N_2}$. || Despeja $V_2$: multiplica ambos lados por $V_2$ y por $N_2$, y divide entre $N_1$. Queda $V_2 = V_1\,\dfrac{N_2}{N_1}$."
+  solucion="Despejamos: $V_2 = V_1\,\dfrac{N_2}{N_1}$. || $V_2 = ([[V1]])\,\dfrac{[[N2]]}{[[N1]]} \approx [[= V1*N2/N1]]\un{V}$. || Es un transformador **reductor**: $N_2 < N_1$."
+  errores="V1*N1/N2 :: Invertiste la relación de vueltas. El devanado con menos vueltas tiene menos tensión: $V_2 = V_1 N_2/N_1$. || N2/N1 :: Olvidaste multiplicar por $V_1$."
+/>
+
+<Ejercicio
+  titulo="¿A qué tensión transmitir?"
+  nivel="reto"
+  vars="P=20:100:10; R=5:20:5"
+  enunciado="Se quiere transmitir [[P]] MW por una línea de [[R]] Ω y que se pierda como máximo el 1 % de la potencia. ¿Cuál es la tensión mínima de transmisión, en kV?"
+  respuesta="sqrt(P*1e6*R/0.01)/1000"
+  unidad="\text{kV}"
+  pistas="Pérdida permitida: $P_{perd} = 0.01\,P$. Usa $P_{perd} = \dfrac{P^2 R}{V^2}$. || Sustituye: $\dfrac{P^2 R}{V^2} = 0.01\,P$. Despeja $V^2$: se cancela una $P$ y queda $V^2 = \dfrac{P\,R}{0.01}$. || Saca la raíz cuadrada con $P$ en watts y al final divide entre 1000 para pasar de V a kV."
+  solucion="Condición: $\dfrac{P^2 R}{V^2} = 0.01\,P$. || Despejamos: $V^2 = \dfrac{P\,R}{0.01}$, así que $V = \sqrt{\dfrac{P\,R}{0.01}}$. || Con $P = [[P]]\times 10^{6}\un{W}$ y $R = [[R]]\un{\Omega}$: $V = \sqrt{\dfrac{([[P]]\times 10^{6})([[R]])}{0.01}} \approx [[= sqrt(P*1e6*R/0.01)]]\un{V}$. || $V \approx [[= sqrt(P*1e6*R/0.01)/1000]]\un{kV}$."
+  errores="P*1e6*R/0.01/1000 :: Olvidaste sacar la raíz cuadrada. || sqrt(P*R/0.01)/1000 :: No convertiste la potencia de MW a W ($\times 10^6$). || sqrt(P*1e6*R*0.01)/1000 :: Dividiste entre 0.01 en el lugar equivocado: $V^2 = PR/0.01$."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Describir el camino de la electricidad desde una planta hasta tu casa (elevador, línea, subestación, poste).
+- [ ] Explicar por qué se usa alta tensión en la transmisión, usando $P_{perd} = I^2R$.
+- [ ] Deducir $P_{perd} = P^2R/V^2$ a partir de $P = VI$ y $P_{perd} = I^2R$.
+- [ ] Calcular corriente y pérdida en una línea, convirtiendo MW, kV y kW con los factores de conversión.
+- [ ] Usar $V_1/V_2 = N_1/N_2$ y decir cuándo un transformador es elevador o reductor.
+- [ ] Explicar por qué, en un transformador ideal, la corriente baja cuando la tensión sube.
+- [ ] Explicar por qué un transformador no funciona con una pila.
+
+**Siguiente:** en la **2.2 (Ley de Faraday)** verás por qué un campo magnético cambiante produce una tensión: el principio del **generador** de la planta y del **transformador** de esta lección.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica 1: el transformador de timbre.** Material: un transformador pequeño de 127 V a 12 V (los de timbre o los de cargadores viejos), un multímetro, un foco o LED de baja tensión. **El primario se conecta a la red: lo hace el asesor, con el aparato aislado y sin tocar terminales.**
+
+1. Mide $V_1$ (red) y $V_2$ (salida) con el multímetro en modo de corriente alterna. Calcula $V_1/V_2$ y compáralo con la relación $N_1/N_2$ indicada o estimada (si el fabricante no la da, es una buena conjetura).
+2. Conecta una pila de 9 V en el primario (**sólo en un circuito de baja tensión, no en el de la red**) y mide $V_2$: debe salir cero. Es la prueba de que sólo funciona con corriente alterna.
+
+**Práctica 2: pérdidas en una "línea".** Con una fuente de bajo voltaje (por ejemplo 12 V), un foco de 12 V y cable delgado de varios metros: mide el voltaje en el foco con cable corto y con cable largo (más resistencia). Compara el brillo y el voltaje. Discute: ¿qué pasaría si lo mismo se hiciera con una línea a alta tensión? (Las pérdidas serían mucho menores.)
+
+**Variables a controlar (1.12):** la misma fuente, el mismo foco, y sólo cambiar la longitud (la resistencia) del cable.
+
+**Preguntas de cierre:** ¿Por qué los cables de una línea de alta tensión van tan altos y con aisladores grandes? (Para evitar chispas hacia tierra y hacia las torres.) ¿Por qué hay "zumbido" cerca de un transformador grande? (El núcleo vibra a 120 Hz, el doble de la frecuencia de la red, por un efecto magnético sobre el hierro.)
+
+**Para quien va adelantado:** que calcule, con la fórmula de la fracción perdida, qué pasaría con $200$ MW sobre la misma línea de $10\ \Omega$ a $400$ kV. ($P_{perd} = 2.5$ MW, o $1.25\,\%$: al duplicar la potencia, la **fracción** se duplica y la pérdida total se cuadruplica.)
+
+</NotaAsesor>

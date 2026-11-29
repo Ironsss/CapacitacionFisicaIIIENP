@@ -1,0 +1,198 @@
+---
+/** Línea de transmisión: pérdidas I²R a baja y a alta tensión, con transformadores elevador y reductor. */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-linea>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">De la planta a la ciudad: ¿cuánto se pierde en el camino?</h4>
+  </header>
+
+  <div class="sim-lienzo" style="margin-top:.7rem">
+    <canvas data-canvas aria-label="Esquema de una planta, transformador elevador, línea de transmisión, transformador reductor y ciudad, con barras que comparan la potencia perdida a baja y a alta tensión"></canvas>
+    <div class="sim-leyenda">
+      <span><i style="background:#1c7ed6"></i> Corriente en la línea</span>
+      <span><i style="background:#e8590c"></i> Calor perdido en los cables</span>
+      <span><i style="background:#2f9e44"></i> Potencia que llega</span>
+    </div>
+  </div>
+
+  <div class="sim-panel" style="margin-top:.7rem">
+    <label class="sim-slider">
+      <span><span><Fragment set:html={M(String.raw`Potencia que sale de la planta $P$`)} /></span> <output data-out="P"></output></span>
+      <input type="range" min="10" max="500" step="10" value="100" data-in="P" />
+    </label>
+    <label class="sim-slider">
+      <span><span><Fragment set:html={M(String.raw`Resistencia total de la línea $R$`)} /></span> <output data-out="R"></output></span>
+      <input type="range" min="1" max="20" step="1" value="10" data-in="R" />
+    </label>
+    <label class="sim-slider" data-fila-v>
+      <span><span><Fragment set:html={M(String.raw`Tensión de la línea $V$ (con elevador)`)} /></span> <output data-out="V"></output></span>
+      <input type="range" min="20" max="500" step="10" value="400" data-in="V" />
+    </label>
+    <div class="sim-toggles">
+      <label><input type="checkbox" checked data-trafo /> Usar transformadores</label>
+    </div>
+    <div class="sim-botones">
+      <button type="button" class="btn" data-ir="400">400 kV</button>
+      <button type="button" class="btn" data-ir="230">230 kV</button>
+      <button type="button" class="btn" data-ir="100">100 kV</button>
+      <button type="button" class="btn" data-ir="20">20 kV (sin elevar)</button>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-linea]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const inP = q<HTMLInputElement>('[data-in="P"]');
+    const inR = q<HTMLInputElement>('[data-in="R"]');
+    const inV = q<HTMLInputElement>('[data-in="V"]');
+    const trafo = q<HTMLInputElement>('[data-trafo]');
+    let st: ReturnType<typeof lienzo> | null = null;
+    let fase = 0, giro = 0, visible = true;
+
+    const VGEN = 20; // kV, tensión a la que genera la planta (valor ilustrativo)
+    // Fracción de la potencia que se pierde: f = P R / V² (P en W, V en V)
+    const calc = (V_kV: number) => {
+      const P = parseFloat(inP.value), R = parseFloat(inR.value);
+      const I = (P * 1e6) / (V_kV * 1e3); // A
+      const perd = (I * I * R) / 1e6; // MW
+      const frac = perd / P;
+      return { P, R, V: V_kV, I, perd, frac, imposible: frac >= 1, llega: Math.max(0, P - perd) };
+    };
+    const actual = () => calc(trafo.checked ? parseFloat(inV.value) : VGEN);
+
+    function dibujar() {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      const a = actual(), b = calc(VGEN);
+      ctx.clearRect(0, 0, w, h);
+      const yl = 70; // altura de la línea
+      const xP = Math.max(30, w * 0.07), xE = w * 0.22, xR = w * 0.78, xC = w - Math.max(34, w * 0.07);
+      const fs = w < 460 ? 10 : 12;
+
+      // Planta: caja con turbina que gira
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 2; ctx.fillStyle = col.tenue;
+      ctx.fillRect(xP - 24, yl - 24, 48, 48); ctx.strokeRect(xP - 24, yl - 24, 48, 48);
+      ctx.save(); ctx.translate(xP, yl); ctx.rotate(giro); ctx.strokeStyle = col.acento; ctx.lineWidth = 3;
+      for (let i = 0; i < 3; i++) { ctx.rotate((2 * Math.PI) / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -16); ctx.stroke(); }
+      ctx.restore();
+      texto(ctx, 'Planta', xP, yl + 42, col.texto, { tam: fs, alinear: 'center', peso: 700 });
+      texto(ctx, `${VGEN} kV`, xP, yl + 55, col.medio, { tam: fs - 1, alinear: 'center' });
+
+      // Transformador (núcleo y bobinas; atenuado si no se usa)
+      const trafoIcono = (x: number, nIzq: number, nDer: number, activo: boolean, nombre: string) => {
+        ctx.globalAlpha = activo ? 1 : 0.3;
+        ctx.strokeStyle = col.texto; ctx.lineWidth = 2; ctx.strokeRect(x - 12, yl - 24, 24, 48);
+        ctx.fillStyle = col.acento;
+        for (let i = 0; i < nIzq; i++) { ctx.beginPath(); ctx.arc(x - 12, yl - 20 + (40 * i) / Math.max(1, nIzq - 1) * (nIzq > 1 ? 1 : 0.5), 3.4, 0, 2 * Math.PI); ctx.fill(); }
+        for (let i = 0; i < nDer; i++) { ctx.beginPath(); ctx.arc(x + 12, yl - 20 + (40 * i) / Math.max(1, nDer - 1) * (nDer > 1 ? 1 : 0.5), 3.4, 0, 2 * Math.PI); ctx.fill(); }
+        texto(ctx, nombre, x, yl + 42, col.texto, { tam: fs, alinear: 'center', peso: 700 });
+        ctx.globalAlpha = 1;
+      };
+      trafoIcono(xE, 2, 6, trafo.checked, 'Elevador');
+      trafoIcono(xR, 6, 2, trafo.checked, 'Reductor');
+
+      // Ciudad: tres casitas
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 2; ctx.fillStyle = col.tenue;
+      [[-14, 18], [0, 26], [14, 18]].forEach(([dx, al]) => {
+        ctx.fillRect(xC + dx - 6, yl + 20 - al, 12, al); ctx.strokeRect(xC + dx - 6, yl + 20 - al, 12, al);
+      });
+      texto(ctx, 'Ciudad', xC, yl + 42, col.texto, { tam: fs, alinear: 'center', peso: 700 });
+      texto(ctx, '127 V', xC, yl + 55, col.medio, { tam: fs - 1, alinear: 'center' });
+
+      // Cables cortos planta-elevador y reductor-ciudad
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(xP + 24, yl); ctx.lineTo(xE - 12, yl); ctx.moveTo(xR + 12, yl); ctx.lineTo(xC - 24, yl); ctx.stroke();
+
+      // Línea de transmisión: calor, cable, torres y cargas
+      const x1 = xE + 12, x2 = xR - 12, Ln = x2 - x1;
+      const f = Math.min(1, a.frac);
+      const calor = Math.sqrt(f); // sqrt para que 1 % ya se note
+      if (calor > 0.01) {
+        const g = ctx.createLinearGradient(0, yl - 4 - 18 * calor, 0, yl + 4 + 18 * calor);
+        g.addColorStop(0, 'rgba(232,89,12,0)'); g.addColorStop(0.5, `rgba(232,89,12,${0.25 + 0.6 * calor})`); g.addColorStop(1, 'rgba(232,89,12,0)');
+        ctx.fillStyle = g; ctx.fillRect(x1, yl - 4 - 18 * calor, Ln, 8 + 36 * calor);
+      }
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(x1, yl); ctx.lineTo(x2, yl); ctx.stroke();
+      ctx.strokeStyle = col.medio; ctx.lineWidth = 2;
+      [0.2, 0.5, 0.8].forEach((u) => {
+        const x = x1 + u * Ln;
+        ctx.beginPath(); ctx.moveTo(x - 9, yl + 26); ctx.lineTo(x, yl - 8); ctx.lineTo(x + 9, yl + 26);
+        ctx.moveTo(x - 10, yl - 2); ctx.lineTo(x + 10, yl - 2); ctx.stroke();
+      });
+      ctx.fillStyle = col.v;
+      const nPuntos = 28;
+      for (let i = 0; i < nPuntos; i++) {
+        const x = x1 + ((((i / nPuntos) * Ln + fase) % Ln) + Ln) % Ln;
+        ctx.beginPath(); ctx.arc(x, yl, 2.8, 0, 2 * Math.PI); ctx.fill();
+      }
+      texto(ctx, a.imposible ? `${numTex(a.V, 3)} kV: ¡la línea no aguanta!` : `Línea a ${numTex(a.V, 3)} kV`, (x1 + x2) / 2, yl - 36, col.texto, { tam: fs, alinear: 'center', peso: 700 });
+
+      // Barras comparativas
+      const mx = 14, bw = w - 2 * mx, bh = 20;
+      const barra = (y: number, r: ReturnType<typeof calc>, titulo: string) => {
+        texto(ctx, titulo, mx, y - 6, col.texto, { tam: fs, peso: 700 });
+        const fr = Math.min(1, r.frac);
+        ctx.fillStyle = col.ok; ctx.fillRect(mx, y, bw * (1 - fr), bh);
+        ctx.fillStyle = col.a; ctx.fillRect(mx + bw * (1 - fr), y, bw * fr, bh);
+        ctx.strokeStyle = col.texto; ctx.lineWidth = 1.5; ctx.strokeRect(mx, y, bw, bh);
+        const pct = r.imposible ? 'imposible: se pierde todo' : `llega ${numTex(r.llega, 3)} MW · se pierde ${numTex(r.perd, 3)} MW (${numTex(r.frac * 100, 3)} %)`;
+        texto(ctx, pct, mx + bw / 2, y + bh + 14, col.medio, { tam: fs - 1, alinear: 'center' });
+      };
+      barra(h - 112, a, trafo.checked ? `Con tu tensión (${numTex(a.V, 3)} kV)` : `Sin transformadores (${VGEN} kV)`);
+      barra(h - 56, b, `Comparación: sin elevar (${VGEN} kV)`);
+    }
+
+    function calcular() {
+      const a = actual();
+      q('[data-out="P"]').textContent = `${a.P.toFixed(0)} MW`;
+      q('[data-out="R"]').textContent = `${a.R.toFixed(0)} Ω`;
+      q('[data-out="V"]').textContent = `${parseFloat(inV.value).toFixed(0)} kV`;
+      q<HTMLElement>('[data-fila-v]').style.opacity = trafo.checked ? '1' : '0.4';
+      inV.disabled = !trafo.checked;
+      const n = (x: number) => numTex(x, 3);
+      const filas = [
+        `\\dfrac{N_2}{N_1} = \\dfrac{V_2}{V_1} = \\dfrac{${n(a.V)}\\un{kV}}{${n(VGEN)}\\un{kV}} = ${n(a.V / VGEN)}`,
+        `I = \\dfrac{P}{V} = \\dfrac{${n(a.P)}\\times10^{6}\\un{W}}{${n(a.V)}\\times10^{3}\\un{V}} = ${n(a.I)}\\un{A}`,
+        `P_{perd} = I^2 R = (${n(a.I)})^2(${n(a.R)}) = ${n(a.perd * 1e6)}\\un{W} = ${n(a.perd)}\\un{MW}`,
+        `\\dfrac{P_{perd}}{P} = ${n(a.frac * 100)}\\,\\%\\qquad\\left(\\text{también } \\dfrac{PR}{V^2}\\right)`,
+      ];
+      q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('')
+        + (a.imposible ? `<div class="calc-texto"><strong style="color:#e03131">La fórmula da más pérdida que potencia generada: en la realidad la corriente se limitaría y la planta no podría entregar esa potencia a esa tensión.</strong></div>` : '');
+    }
+
+    st = lienzo(canvas, (w) => (w < 460 ? 330 : 310), () => dibujar());
+    [inP, inR, inV, trafo].forEach((el) => el.addEventListener('input', () => { calcular(); dibujar(); }));
+    raiz.querySelectorAll<HTMLButtonElement>('[data-ir]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.ir === '20') { trafo.checked = false; } else { trafo.checked = true; inV.value = b.dataset.ir!; }
+      calcular(); dibujar();
+    }));
+
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
+    let ultimo = 0;
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - (ultimo || t)) / 1000); ultimo = t;
+      if (visible) {
+        const a = actual();
+        // Velocidad de las cargas: crece con la corriente, pero saturada para que siempre se vea
+        fase += (30 + 110 * Math.min(1, a.I / 6000)) * dt;
+        giro += 2 * dt;
+        dibujar();
+      }
+      requestAnimationFrame(bucle);
+    };
+    calcular();
+    requestAnimationFrame(bucle);
+  });
+</script>
