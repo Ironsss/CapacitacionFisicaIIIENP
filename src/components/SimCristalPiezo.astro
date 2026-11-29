@@ -1,0 +1,172 @@
+---
+/** Demo visual: un cristal piezoeléctrico que se comprime y genera tensión. Gráfica cualitativa. */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-piezo>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación (demo visual)</span>
+    <h4 class="sim-titulo">Un cristal que se comprime y genera tensión</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas-cristal aria-label="Cristal piezoeléctrico entre dos placas; se comprime con la fuerza y aparecen cargas positivas y negativas en las caras"></canvas>
+      <div class="sim-leyenda">
+        <span><i style="background:#e03131"></i> fuerza sobre el cristal</span>
+        <span><i style="background:#e8590c"></i> tensión eléctrica (cargas en las caras)</span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <label class="sim-slider">
+        <span><span>Fuerza aplicada (negativa = estirar)</span> <output data-out="F"></output></span>
+        <input type="range" min="-100" max="300" step="10" value="0" data-in="F" />
+      </label>
+      <div class="sim-botones">
+        <button type="button" class="btn btn-prim" data-btn="golpe">🔨 Dar un golpe</button>
+        <button type="button" class="btn" data-btn="pausa">⏸ Pausa</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-lienzo" style="margin-top:.8rem">
+    <canvas data-canvas-grafica aria-label="Gráfica cualitativa de la tensión eléctrica del cristal en los últimos segundos"></canvas>
+  </div>
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+  <p class="piezo-nota">
+    <Fragment set:html={M(String.raw`Gráfica cualitativa: la forma es la correcta (un cambio de fuerza produce un pico de tensión que se va apagando porque la carga se fuga), pero los valores son una estimación. Se usó $d \approx 2.3$ pC/N (cuarzo) y $C \approx 4$ pF, un disco de 1 cm² y 1 mm de grosor; el tiempo de fuga ($\approx 1.5$ s) se escogió para que se alcance a ver.`)} />
+  </p>
+</section>
+
+<script>
+  import { tex } from '../lib/tex';
+  import { lienzo, colores, flecha, texto, ejes } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-piezo]').forEach((raiz) => {
+    const cC = raiz.querySelector<HTMLCanvasElement>('[data-canvas-cristal]')!;
+    const cG = raiz.querySelector<HTMLCanvasElement>('[data-canvas-grafica]')!;
+    const slider = raiz.querySelector<HTMLInputElement>('[data-in="F"]')!;
+    const D_PIEZO = 2.3e-12, CAP = 3.98e-12, TAU = 1.5, K = (D_PIEZO / CAP); // V por newton
+    const VENT = 6; // segundos de historial
+    let F = 0, V = 0, golpe = 0, pausa = false, visible = true;
+    let hist: { t: number; V: number }[] = [];
+    let reloj = 0;
+    let stC: ReturnType<typeof lienzo> | null = null;
+    let stG: ReturnType<typeof lienzo> | null = null;
+
+    const objetivo = () => (golpe > 0 ? 300 : parseFloat(slider.value));
+
+    const dibujarCristal = () => {
+      if (!stC) return;
+      const { ctx, w, h } = stC;
+      const col = colores(raiz);
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, base = h - 24;
+      const ancho = Math.min(150, w * 0.5);
+      const alto0 = Math.min(110, h * 0.42);
+      // deformación exagerada (la real es de nanómetros): compresión hasta 30 %
+      const alto = alto0 * (1 - 0.3 * (F / 300));
+      const top = base - alto;
+      // cristal
+      ctx.fillStyle = col.acento; ctx.globalAlpha = 0.3;
+      ctx.fillRect(cx - ancho / 2, top, ancho, alto); ctx.globalAlpha = 1;
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 2;
+      ctx.strokeRect(cx - ancho / 2, top, ancho, alto);
+      // placas
+      ctx.fillStyle = col.medio;
+      ctx.fillRect(cx - ancho / 2 - 8, top - 8, ancho + 16, 8);
+      ctx.fillRect(cx - ancho / 2 - 8, base, ancho + 16, 8);
+      // fuerza
+      const largoF = (F / 300) * 70;
+      if (Math.abs(largoF) > 2) {
+        if (F > 0) flecha(ctx, cx, top - 12 - largoF, 0, largoF, '#e03131', 4);
+        else flecha(ctx, cx, top - 12, 0, largoF, '#e03131', 4);
+      }
+      // cargas: signo según V, cantidad según |V|
+      const n = Math.min(6, Math.round(Math.abs(V) / 30));
+      const signoArriba = V >= 0 ? '+' : '−';
+      const signoAbajo = V >= 0 ? '−' : '+';
+      for (let i = 0; i < n; i++) {
+        const x = cx - ancho / 2 + ((i + 0.5) * ancho) / 6;
+        texto(ctx, signoArriba, x, top + 18, '#e8590c', { tam: 18, peso: 800, alinear: 'center' });
+        texto(ctx, signoAbajo, x, base - 6, '#e8590c', { tam: 18, peso: 800, alinear: 'center' });
+      }
+      texto(ctx, 'cristal', cx + ancho / 2 + 14, (top + base) / 2, col.texto, { tam: 12 });
+      texto(ctx, `deformación exagerada`, 8, 16, col.medio, { tam: 11 });
+    };
+
+    const dibujarGrafica = () => {
+      if (!stG) return;
+      const { ctx, w, h } = stG;
+      const col = colores(raiz);
+      ctx.clearRect(0, 0, w, h);
+      const { X, Y } = ejes(ctx, w, h, { x0: -VENT, x1: 0, y0: -250, y1: 250 }, col, { x: 'tiempo (s), hoy = 0', y: 'tensión (V, estimada)' }, { x: 6, y: 4 });
+      // cero
+      ctx.strokeStyle = col.medio; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(X(-VENT), Y(0)); ctx.lineTo(X(0), Y(0)); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = '#e8590c'; ctx.lineWidth = 2.5; ctx.beginPath();
+      let ini = true;
+      for (const p of hist) {
+        const x = p.t - reloj;
+        if (x < -VENT) continue;
+        const y = Math.max(-250, Math.min(250, p.V));
+        if (ini) { ctx.moveTo(X(x), Y(y)); ini = false; } else ctx.lineTo(X(x), Y(y));
+      }
+      ctx.stroke();
+    };
+
+    const calcular = () => {
+      const Q = D_PIEZO * F;
+      raiz.querySelector<HTMLOutputElement>('[data-out="F"]')!.textContent = `${parseFloat(slider.value).toFixed(0)} N`;
+      const filas = [
+        `Q = d\\,F = (2.3\\times 10^{-12}\\un{C/N})(${F.toFixed(0)}\\un{N}) = ${(Q * 1e12).toFixed(0)}\\un{pC}`,
+        `V_{\\text{sin fuga}} = \\dfrac{Q}{C} = \\dfrac{${(Q * 1e12).toFixed(0)}\\times 10^{-12}}{4\\times 10^{-12}} \\approx ${(Q / CAP).toFixed(0)}\\un{V}\\quad(\\text{estimación})`,
+        `V_{\\text{ahora}} \\approx \\cam{${V.toFixed(0)}\\un{V}}`,
+      ];
+      raiz.querySelector('[data-calc]')!.innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+    };
+
+    stC = lienzo(cC, (w) => Math.max(220, Math.min(280, w * 0.6)), () => dibujarCristal());
+    stG = lienzo(cG, (w) => Math.max(200, Math.min(260, w * 0.45)), () => dibujarGrafica());
+    slider.addEventListener('input', () => { calcular(); });
+    raiz.querySelector<HTMLButtonElement>('[data-btn="golpe"]')!.addEventListener('click', () => { golpe = 0.12; });
+    raiz.querySelector<HTMLButtonElement>('[data-btn="pausa"]')!.addEventListener('click', (e) => {
+      pausa = !pausa; (e.currentTarget as HTMLButtonElement).textContent = pausa ? '▶ Reanudar' : '⏸ Pausa';
+    });
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(cC);
+
+    let ultimo = 0, cuenta = 0;
+    const bucle = (t: number) => {
+      const dtTotal = Math.min(0.05, (t - (ultimo || t)) / 1000);
+      ultimo = t;
+      if (visible && !pausa) {
+        // pasos pequeños para que el golpe breve no se pierda
+        const pasos = 4, dt = dtTotal / pasos;
+        for (let i = 0; i < pasos; i++) {
+          const Fobj = objetivo();
+          const Fnuevo = F + (Fobj - F) * Math.min(1, dt / 0.03);
+          V += K * (Fnuevo - F) - (V / TAU) * dt;
+          F = Fnuevo;
+          reloj += dt;
+          if (golpe > 0) golpe -= dt;
+          hist.push({ t: reloj, V });
+        }
+        while (hist.length && hist[0].t < reloj - VENT - 0.5) hist.shift();
+        cuenta = (cuenta + 1) % 6; // KaTeX es lento: el panel se actualiza cada 6 cuadros
+        if (cuenta === 0) calcular();
+        dibujarCristal();
+        dibujarGrafica();
+      }
+      requestAnimationFrame(bucle);
+    };
+    calcular();
+    dibujarCristal();
+    dibujarGrafica();
+    requestAnimationFrame(bucle);
+  });
+</script>
+
+<style>
+  .piezo-nota { font-size: 0.88rem; margin-top: 0.6rem !important; }
+</style>

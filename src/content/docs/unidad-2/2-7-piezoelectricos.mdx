@@ -1,0 +1,378 @@
+---
+title: 2.7 Materiales piezoeléctricos
+description: Efecto piezoeléctrico directo e inverso, el cristal de cuarzo de los relojes a 32 768 Hz y la energía (pequeña) que se puede recuperar de los pasos, con demo visual y ejercicios autocalificables.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import Formula from '../../../components/Formula.astro';
+import SimCristalPiezo from '../../../components/SimCristalPiezo.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Explicar qué es el efecto piezoeléctrico directo e inverso con ejemplos de la vida diaria.
+- Estimar el orden de magnitud de la carga y la tensión que produce un cristal al apretarlo.
+- Explicar por qué un reloj de cuarzo usa $32\,768 = 2^{15}$ Hz y cómo se llega a un tic por segundo.
+- Dar una opinión informada (con números) sobre la energía que se puede recuperar de los pasos de la gente.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Conversión de unidades (0.2), despejes (0.3), potencias y raíces (0.5), proporcionalidad (0.6) y notación científica (0.1). En los pasos de las deducciones hay un enlace 🧰 a la herramienta que se usa.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (1 a 2 sesiones de 50 min)">
+
+**Programa:** contenido conceptual 2.7 (materiales piezoeléctricos) y los procedimentales de estimación de órdenes de magnitud, análisis de datos y uso crítico de la información.
+
+**Sesión 1:** pregunta detonadora y predicción (10 min) → demo visual del cristal (10 min) → modelo de efecto directo e inverso y estimación de la carga (25 min) → cierre (5 min).
+**Sesión 2 (opcional):** cristal de cuarzo y $2^{15}$ (15 min) → debate "¿pisadas que alumbran una calle?" con la estimación de la sección 5 (20 min) → ejercicios (15 min).
+
+**Preconcepciones frecuentes:**
+- "El cristal produce electricidad continua mientras lo aprietas." Un cristal sólo da tensión **mientras cambia** la fuerza; si la fuerza se queda fija, la carga se fuga y la tensión baja a cero.
+- "Más tensión significa más energía." Un chispazo de miles de volts puede llevar una energía diminuta, porque la carga es minúscula.
+- "Las banquetas piezoeléctricas resolverían el problema de la energía de una ciudad." Con los números de esta lección se ve que no.
+
+**Pregunta para diagnosticar:** "¿Cómo hace chispa un encendedor sin pila?" Muchos creen que hay una pila escondida o que el pedernal da la chispa. En el encendedor de chispa eléctrico es un cristal.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+Aprietas el botón de un encendedor de cocina y salta una chispa **sin pilas ni cables**. Tu reloj de pulsera de cuarzo da la hora durante años con una pila diminuta. En algunas ciudades hay banquetas "que generan electricidad cuando las pisas". ¿Qué tienen en común todas estas cosas? Un material que convierte **fuerza en electricidad** (y al revés).
+
+<Predice
+  pregunta="Tienes un cristal piezoeléctrico con dos terminales conectadas a un voltímetro muy sensible. Lo aprietas con la mano y lo mantienes apretado, con la misma fuerza, durante varios segundos. ¿Qué mide el voltímetro?"
+  opciones="Una tensión constante durante todo el tiempo que lo mantengo apretado. || Un pico de tensión cuando empiezo a apretar, que luego se va apagando aunque siga apretando. || Nada: un cristal no produce tensión eléctrica."
+  correcta={1}
+>
+
+El cristal produce una carga eléctrica **cuando se deforma**, y esa carga se fuga poco a poco por el aire, por el voltímetro y por el propio material. Así que el voltímetro marca un **pico** al empezar a apretar, que se va apagando. Al **soltar**, aparece un pico de signo contrario.
+
+Es lo que verás en la gráfica de la simulación de abajo.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimCristalPiezo />
+
+**Retos de exploración** (haz uno a la vez):
+
+1. Pon la fuerza en $200$ N de golpe y **no la muevas**. ¿Cómo cambia la tensión con el tiempo? ¿Se queda en el mismo valor?
+2. Con el control en $0$ N, presiona **🔨 Dar un golpe** varias veces. ¿Cómo es la forma de cada pico? ¿Qué pasa con los signos $+$ y $-$ de las caras al terminar el golpe?
+3. Pon la fuerza en $100$ N y compara el pico con el que obtienes con $200$ N. ¿Cuántas veces más grande es? (Es una proporcionalidad, 🧰 0.6.)
+4. Lleva la fuerza a valores **negativos** (estirar el cristal). ¿Qué pasa con el signo de las cargas?
+
+<Aside type="note" title="Qué es cualitativo en esta demo">
+La **forma** de la gráfica (pico al cambiar la fuerza y decaimiento después) es correcta. Los **valores** son una estimación para un cristal de cuarzo pequeño y el tiempo de decaimiento se escogió para que se vea. La compresión del cristal está exagerada: en la realidad es de unos nanómetros.
+</Aside>
+
+## 3. Las ideas clave
+
+### 3.1 Qué es un material piezoeléctrico
+
+En algunos cristales, como el **cuarzo**, ciertas cerámicas (por ejemplo, las de **PZT**, zirconato titanato de plomo) y algunos polímeros (como el PVDF), los iones positivos y negativos están acomodados de forma que, **al deformar el material, sus "centros" de carga se desplazan** y aparece una diferencia de carga entre dos caras opuestas. La palabra viene del griego *piezein*, "apretar".
+
+- **Efecto directo:** fuerza (deformación) $\Rightarrow$ carga y tensión eléctrica.
+- **Efecto inverso:** tensión eléctrica aplicada $\Rightarrow$ el cristal se deforma, un poquito.
+
+Es una transformación de energía **reversible**: mecánica $\leftrightarrow$ eléctrica (en el sentido de la lección <a href="../2-4-transformaciones-energia/">2.4</a>).
+
+| Dispositivo | Efecto | Qué ocurre |
+| --- | --- | --- |
+| Encendedor de chispa | Directo | Un martillito golpea el cristal y la tensión alta salta como chispa |
+| Micrófono de contacto, sensor de golpeteo del motor | Directo | La vibración se vuelve señal eléctrica |
+| Zumbador de alarma | Inverso | Una señal eléctrica hace vibrar el disco y suena |
+| Ultrasonido médico | Ambos | El cristal emite el ultrasonido (inverso) y recibe el eco (directo) |
+| Reloj de cuarzo | Ambos | El cristal vibra a una frecuencia muy estable y "avisa" cada ciclo |
+
+### 3.2 ¿Cuánta carga y cuánta tensión? Un orden de magnitud
+
+Para fuerzas pequeñas, la carga que aparece es **proporcional a la fuerza**:
+
+$$
+Q = d\,F
+$$
+
+donde $d$ es el **coeficiente piezoeléctrico** del material. Para el cuarzo, $d \approx 2.3\ \text{pC/N}$ (un picocoulomb es $10^{-12}$ C). Para cerámicas de PZT, $d$ es del orden de cientos de pC/N, es decir, mucho mayor, y por eso se usan más en dispositivos que producen energía o señal.
+
+Esa carga se acumula en las caras del cristal, que forman un **capacitor** de capacitancia $C$. La tensión es
+
+$$
+V = \frac{Q}{C}
+$$
+
+<PasoAPaso titulo="Tensión de un cristal en función de la fuerza" meta="Juntamos las dos fórmulas para ver cómo depende V de F.">
+<Paso expr="Q = d\,F" inicio>
+La carga producida es proporcional a la fuerza que deforma el cristal.
+</Paso>
+<Paso expr="V = \dfrac{Q}{C}">
+La tensión en un capacitor es la carga entre la capacitancia.
+</Paso>
+<Paso op="Q = d\,F" opTexto="sustituimos" expr="V = \dfrac{\cam{d\,F}}{C}">
+Donde dice $Q$, escribimos $d\,F$.
+</Paso>
+<Paso op="\text{reacomodar}" expr="\boxed{V = \cam{\dfrac{d}{C}}\,F}" herramienta="0.4">
+Separamos la constante del material y la geometría, $\dfrac{d}{C}$, de la fuerza $F$. Es una relación del tipo $V = kF$: si la fuerza se duplica, la tensión se duplica (🧰 0.6). Es la recta que ves en la simulación en cuanto cambias la fuerza.
+</Paso>
+</PasoAPaso>
+
+**¿Cuánto vale $C$?** Un disco de cuarzo forma un capacitor de placas paralelas: $C = \dfrac{\varepsilon_0\,\varepsilon_r\,A}{h}$, con $\varepsilon_0 = 8.85\times 10^{-12}$ F/m, $\varepsilon_r \approx 4.5$ para el cuarzo (valor típico), $A$ el área de las caras y $h$ el grosor.
+
+**Ojo con la energía:** ni la tensión ni la carga son lo que importa para la energía, sino el **producto**. Si te enseñan "miles de volts", pregunta cuánta carga hay detrás.
+
+### 3.3 El reloj de cuarzo
+
+Un cristal de cuarzo cortado con la forma de un diapasón diminuto **vibra** a una frecuencia muy precisa cuando se le aplica una tensión (efecto inverso), y esa vibración vuelve a generar una tensión (efecto directo) que el circuito usa para mantenerla. Es un oscilador muy estable (típicamente, un reloj de cuarzo común se desvía unos segundos al mes).
+
+La frecuencia que se usa casi siempre es
+
+$$
+f = 32\,768\ \text{Hz} = 2^{15}\ \text{Hz}
+$$
+
+¿Por qué ese número tan raro? Porque es una **potencia de 2**: los circuitos digitales saben dividir una frecuencia **entre 2** con un circuito muy sencillo (un biestable). Si se dividen entre 2 quince veces seguidas, se llega justo a $1$ Hz, un pulso por segundo, que es lo que mueve el segundero.
+
+<PasoAPaso titulo="De 32 768 Hz a 1 Hz" meta="Cada etapa divide la frecuencia entre 2. ¿Cuántas etapas hacen falta?">
+<Paso expr="f_n = \dfrac{f_0}{2^n}" inicio>
+Después de $n$ divisiones entre 2, la frecuencia inicial $f_0$ queda dividida entre $2\cdot 2\cdots 2 = 2^n$.
+</Paso>
+<Paso op="f_n = 1\ \text{Hz}" opTexto="queremos un pulso por segundo" expr="1 = \dfrac{32\,768}{2^n}">
+Fijamos la frecuencia final en $1$ Hz y ponemos el valor de $f_0$.
+</Paso>
+<Paso op="\times 2^n" opTexto="en ambos lados" expr="2^n = 32\,768" herramienta="0.3">
+$2^n$ está dividiendo; la operación inversa es multiplicar ambos lados por $2^n$.
+</Paso>
+<Paso op="\text{dividir entre 2 repetidamente}" expr="32\,768 \to 16\,384 \to 8192 \to 4096 \to 2048 \to 1024 \to 512 \to 256 \to 128 \to 64 \to 32 \to 16 \to 8 \to 4 \to 2 \to 1">
+Dividimos $32\,768$ entre 2 hasta llegar a 1. Contando las flechas, son **15 divisiones**.
+</Paso>
+<Paso op="2^{10}\cdot 2^{5} = 2^{15}" opTexto="comprobación con exponentes" expr="\boxed{2^{15} = 1024\times 32 = 32\,768 \;\Rightarrow\; n = 15}" herramienta="0.5">
+Al multiplicar potencias de la misma base se **suman** los exponentes: $2^{10}\cdot 2^5 = 2^{15}$. Y $2^{10} = 1024$, $2^5 = 32$, y $1024\times 32 = 32\,768$ $\checkmark$. Así que $n = 15$.
+</Paso>
+</PasoAPaso>
+
+### 3.4 Energía recuperable de los pasos: sea honesto con los números
+
+Al caminar, cada paso aplica una fuerza del orden del peso de la persona sobre el piso. La idea de las baldosas piezoeléctricas es recuperar una parte del trabajo de cada paso. Veamos de qué tamaño es esa energía.
+
+El trabajo de una fuerza es $W = F\,d$, con $d$ el desplazamiento del piso al pisar. Una persona de $70$ kg ejerce una fuerza de unos $700$ N, y suponemos que la baldosa se hunde unos $5$ mm.
+
+<Aside type="caution" title="Estimación, no medición">
+El hundimiento ($5$ mm) y el aprovechamiento ($1\,\%$) son **suposiciones razonables para hacer un cálculo de orden de magnitud**, no datos de una baldosa en particular. Los fabricantes hablan de valores distintos; los resultados de un dispositivo real deben medirse.
+</Aside>
+
+La conclusión que sacaremos en el ejemplo 3 es poco espectacular: **la energía por paso es pequeña**, del orden de milijoules a decenas de milijoules. Sirve para alimentar sensores, una luz indicadora o un contador de pasos, pero no para alumbrar una calle.
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Efecto directo (carga)" expr="Q = d\,F">C; $d$ del cuarzo $\approx 2.3$ pC/N</Formula>
+<Formula titulo="Tensión del cristal" expr="V = \dfrac{Q}{C} = \dfrac{d}{C}\,F">V; proporcional a $F$ mientras ésta cambia</Formula>
+<Formula titulo="Capacitor de placas paralelas" expr="C = \dfrac{\varepsilon_0\,\varepsilon_r\,A}{h}">F; $\varepsilon_0 = 8.85\times 10^{-12}$ F/m</Formula>
+<Formula titulo="Divisor de frecuencia" expr="f_n = \dfrac{f_0}{2^n}">$f_0 = 2^{15} = 32\,768$ Hz; $n = 15$ da 1 Hz</Formula>
+<Formula titulo="Trabajo mecánico" expr="W = F\,d">J; fuerza por desplazamiento</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="5 mm a m (hundimiento de una baldosa)"
+  inicio="5|mm"
+  factores="1|m|1000|mm"
+  porques="Un metro son 1000 milímetros. Queremos que se tachen los mm, así que «mm» va abajo."
+  calculo="\dfrac{5}{1000}\un{m}"
+  resultado="0.005\un{m}"
+/>
+
+<Conversor
+  titulo="9 kV a V (la tensión de una chispa)"
+  inicio="9|kV"
+  factores="1000|V|1|kV"
+  porques="Un kilovolt son 1000 volts. Se tacha el «kV»."
+  calculo="9\times 1000\un{V}"
+  resultado="9000\un{V}"
+/>
+
+<Conversor
+  titulo="350 J a W·h (de joules a una unidad de pila)"
+  inicio="350|J"
+  factores="1|W s|1|J :: 1|h|3600|s"
+  porques="Un joule es un watt por segundo; se tachan los J. || Una hora son 3600 s; se tachan los segundos y queda W·h."
+  calculo="\dfrac{350}{3600}\un{W\,h}"
+  resultado="0.097\un{W\,h}"
+/>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: Tensión de un disco de cuarzo (estimación)
+
+Un disco de cuarzo de $1$ cm² de área y $1$ mm de grosor se aprieta con una fuerza de $100$ N. Estima la carga y la tensión. Usa $d = 2.3$ pC/N, $\varepsilon_r = 4.5$ y $\varepsilon_0 = 8.85\times 10^{-12}$ F/m.
+
+<PasoAPaso titulo="Carga y tensión de un disco de cuarzo (orden de magnitud)">
+<Paso expr="Q = d\,F = (2.3\un{pC/N})(100\un{N}) = \cam{230\un{pC}}" inicio herramienta="0.1">
+$2.3\times 100 = 230$ pC, es decir, $2.3\times 10^{-10}$ C. Es una carga muy pequeña: una fracción de milmillonésima de coulomb.
+</Paso>
+<Paso op="1\ \text{cm}^2 = 10^{-4}\ \text{m}^2,\; 1\ \text{mm} = 10^{-3}\ \text{m}" opTexto="a unidades del SI" expr="A = \cam{1\times 10^{-4}}\un{m^2},\qquad h = \cam{1\times 10^{-3}}\un{m}" herramienta="0.2">
+$1\ \text{cm} = 10^{-2}$ m, así que $1\ \text{cm}^2 = (10^{-2})^2 = 10^{-4}$ m².
+</Paso>
+<Paso op="C = \dfrac{\varepsilon_0\varepsilon_r A}{h}" opTexto="capacitor de placas paralelas" expr="C = \dfrac{(8.85\times 10^{-12})(4.5)(1\times 10^{-4})}{1\times 10^{-3}}" herramienta="0.5">
+Sustituimos los datos. Los exponentes se suman arriba ($-12 + (-4) = -16$) y se restan abajo ($-16 - (-3) = -13$).
+</Paso>
+<Paso op="8.85\times 4.5 = 39.8" expr="C \approx \dfrac{39.8\times 10^{-16}}{10^{-3}} \approx \boxed{4.0\times 10^{-12}\un{F} = 4.0\un{pF}}" herramienta="0.1">
+$39.8\times 10^{-16} = 3.98\times 10^{-15}$, y al dividir entre $10^{-3}$ queda $3.98\times 10^{-12}$ F, es decir, unos $4$ pF.
+</Paso>
+<Paso op="V = \dfrac{Q}{C}" opTexto="tensión" expr="V = \dfrac{2.3\times 10^{-10}}{3.98\times 10^{-12}} \approx \boxed{58\un{V}}">
+$\dfrac{2.3}{3.98} = 0.578$ y $10^{-10}/10^{-12} = 10^2$, así que $V \approx 57.8$ V. **Estimación sin pérdidas:** en la práctica los cables y el voltímetro tienen su propia capacitancia y la carga se fuga, por eso la lectura real suele ser menor.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="¿Y la chispa del encendedor?">
+El aire seco se vuelve conductor con un campo de unos $3\times 10^{6}$ V/m, o sea, unos $3$ kV por cada milímetro. Para una chispa de 3 mm hace falta del orden de $9$ kV. El encendedor lo logra porque el martillito golpea **muy rápido** (la fuerza cambia en una fracción de milisegundo) y porque el cristal es de una cerámica con un $d$ mucho mayor que el del cuarzo, con una capacitancia pequeña. La tensión es enorme, pero la **energía** de la chispa es diminuta: lo que importa es la carga, que es muy pequeña.
+</Aside>
+
+### Ejemplo 2: El reloj de cuarzo
+
+Un reloj de cuarzo usa un cristal de $32\,768$ Hz. ¿Cuántos ciclos del cristal ocurren en una hora? ¿Cuánto vale el periodo de un ciclo?
+
+<PasoAPaso titulo="Ciclos y periodo de un cristal de reloj">
+<Paso expr="t = 1\ \text{h} = 3600\un{s}" inicio herramienta="0.2">
+Una hora son $60\times 60 = 3600$ s.
+</Paso>
+<Paso op="N = f\,t" opTexto="ciclos = frecuencia × tiempo" expr="N = (32\,768\un{Hz})(3600\un{s})">
+Un hertz es un ciclo por segundo, así que $\text{Hz}\times\text{s}$ da ciclos. Esta fórmula es la misma de la lección 1.2 ($f = \text{vueltas}/\text{tiempo}$) despejada.
+</Paso>
+<Paso op="32\,768\times 3600" expr="N \approx \boxed{1.18\times 10^{8}\ \text{ciclos}}" herramienta="0.1">
+$32\,768\times 3600 = 117\,964\,800 \approx 1.18\times 10^8$. **Más de cien millones de ciclos cada hora**, y el reloj los cuenta todos.
+</Paso>
+<Paso op="T = \dfrac{1}{f}" opTexto="periodo" expr="T = \dfrac{1}{32\,768\un{Hz}} \approx \boxed{3.05\times 10^{-5}\un{s} = 30.5\un{\mu s}}" herramienta="0.1">
+Un ciclo dura unos $30$ microsegundos. Dividir entre 2 quince veces multiplica el periodo por $2^{15} = 32\,768$ y da $T = 1$ s. $\checkmark$
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: ¿Cuánta energía da un paso? (estimación)
+
+Una persona de $70$ kg pisa una baldosa piezoeléctrica que se hunde $5$ mm. Suponemos (estimación) que se recupera el $1\,\%$ del trabajo del paso. ¿Cuánta energía se obtiene por paso, y por $10\,000$ pasos en un día en una estación muy concurrida (caso hipotético)?
+
+<PasoAPaso titulo="Energía recuperable de los pasos">
+<Paso op="F = m g" opTexto="fuerza sobre la baldosa" expr="F = (70\un{kg})(9.8\un{m/s^2}) \approx \cam{690\un{N}}" inicio>
+Es el peso de la persona: $70\times 9.8 = 686\ \text{N}$. Redondeamos a unos $700$ N para la estimación.
+</Paso>
+<Paso op="W = F\,d" opTexto="trabajo del paso" expr="W \approx (700\un{N})(0.005\un{m}) = \boxed{3.5\un{J}}">
+Es una **cota superior**: la mayor parte de ese trabajo se disipa en la propia baldosa y el piso.
+</Paso>
+<Paso op="\times 0.01" opTexto="aprovechamiento supuesto del 1 %" expr="E_{\text{paso}} = (0.01)(3.5\un{J}) = \boxed{0.035\un{J} = 35\un{mJ}}" herramienta="0.1">
+Un $1\,\%$ es $\dfrac{1}{100} = 0.01$. Treinta y cinco milijoules por paso. Si alguien pisa una vez por segundo, es una potencia de $35$ mW: suficiente para un LED indicador, no para algo más.
+</Paso>
+<Paso op="\times 10\,000" opTexto="diez mil pasos" expr="E_{\text{día}} = (10\,000)(0.035\un{J}) = \cam{350\un{J}}">
+Una estación muy concurrida, sobre una sola baldosa, caso hipotético.
+</Paso>
+<Paso op="\dfrac{350}{3600}" opTexto="J a W·h (sección 4)" expr="E_{\text{día}} \approx \boxed{0.097\un{W\,h}}" herramienta="0.2">
+Menos de una décima de watt-hora. La batería de un celular almacena unos $15$ W·h, así que el día completo de esa baldosa carga menos del $1\,\%$ (exactamente, $0.097/15 \approx 0.65\,\%$) de un celular. Pasar a 5 % cambiaría el número por un factor de 5, no su carácter.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="Entonces, ¿para qué sirven?">
+Para lo que **necesita poca energía y no tiene cable**: sensores de presión, contadores de pasos, detectores de golpe o vibración y encendedores. Para alimentar una calle o un edificio, la energía recuperable de los pasos es órdenes de magnitud insuficiente; allí conviene mirar fuentes como las de la lección <a href="../2-6-tipos-energia/">2.6</a>.
+</Aside>
+
+## 6. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Pensar que la tensión del cristal se mantiene mientras sigues apretando.** Cambia con la fuerza y se fuga.
+2. **Confundir carga con tensión.** $Q$ se mide en coulombs y $V$ en volts: $V = Q/C$.
+3. **Dejar unidades prefijadas sin convertir** (pC, pF, mm, cm²) antes de usar la fórmula. 1 pC $= 10^{-12}$ C, 1 pF $= 10^{-12}$ F.
+4. **Confundir $\text{cm}^2$ con $\text{cm}$** al pasar a metros: $1\ \text{cm}^2 = 10^{-4}\ \text{m}^2$, no $10^{-2}$.
+5. **Dividir entre 2 mal:** $2^{15}$ no es $2\times 15 = 30$.
+6. **Creer que mucha tensión significa mucha energía.** Hay que ver la carga.
+7. **Usar la estimación de la energía por paso como si fuera un dato medido.** Es un orden de magnitud con suposiciones declaradas.
+8. **Ignorar el efecto inverso:** el mismo cristal que genera tensión al apretarlo se deforma si le aplicas tensión.
+
+</Aside>
+
+## 7. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="Carga de un cristal de cuarzo"
+  nivel="básico"
+  vars="F=50:300:10"
+  enunciado="Un cristal de cuarzo ($d = 2.3$ pC/N) se aprieta con una fuerza de [[F]] N. ¿Qué carga aparece en sus caras? Da la respuesta en picocoulombs (pC)."
+  respuesta="2.3*F"
+  unidad="\text{pC}"
+  pistas="El efecto directo dice que la carga es proporcional a la fuerza: $Q = d\,F$. || Multiplica $d = 2.3$ pC/N por la fuerza en newtons; los newtons se tachan y queda pC."
+  solucion="$Q = d\,F = (2.3\un{pC/N})([[F]]\un{N})$. || $Q \approx [[= 2.3*F]]\un{pC}$."
+  errores="2.3/F :: Dividiste en vez de multiplicar: $Q = dF$. || 2.3*F*1e-12 :: Esa es la respuesta en coulombs; la pedimos en pC."
+/>
+
+<Ejercicio
+  titulo="Tensión de un cristal"
+  nivel="básico"
+  vars="F=50:300:50; C=2:8:1"
+  enunciado="Un cristal de cuarzo ($d = 2.3$ pC/N) con una capacitancia de [[C]] pF se aprieta con [[F]] N. ¿Qué tensión aparece (sin considerar fugas)?"
+  respuesta="2.3*F/C"
+  unidad="\text{V}"
+  pistas="Primero la carga: $Q = d\,F$ en pC. || Luego $V = \dfrac{Q}{C}$. Como $\dfrac{\text{pC}}{\text{pF}} = \text{V}$, no hace falta pasar a coulombs ni a farads."
+  solucion="$Q = (2.3)([[F]]) = [[= 2.3*F]]\un{pC}$. || $V = \dfrac{Q}{C} = \dfrac{[[= 2.3*F]]\un{pC}}{[[C]]\un{pF}}$. || $V \approx [[= 2.3*F/C]]\un{V}$."
+  errores="2.3*F*C :: Multiplicaste por $C$; la tensión es $Q/C$: a más capacitancia, menos tensión. || 2.3*F :: Olvidaste dividir entre la capacitancia."
+/>
+
+<Ejercicio
+  titulo="Dividiendo la frecuencia del cristal"
+  nivel="intermedio"
+  vars="k=3:14:1"
+  enunciado="La frecuencia de un cristal de reloj, $32\,768$ Hz, se divide entre 2 un total de [[k]] veces seguidas. ¿Qué frecuencia queda?"
+  respuesta="32768/2**k"
+  unidad="\text{Hz}"
+  pistas="Cada división entre 2 reduce la frecuencia a la mitad. || Después de $k$ divisiones queda dividida entre $2^k$: $f = \dfrac{32\,768}{2^k}$."
+  solucion="$f = \dfrac{32\,768}{2^{[[k]]}} = \dfrac{32\,768}{[[= 2**k | 0]]}$. || $f = [[= 32768/2**k]]\un{Hz}$."
+  errores="32768/(2*k) :: $2k$ no es lo mismo que $2^k$: son $k$ divisiones sucesivas entre 2. || 32768-2*k :: Restaste en vez de dividir."
+/>
+
+<Ejercicio
+  titulo="¿Cuántos pasos para un minuto de luz?"
+  nivel="reto"
+  vars="m=60:80:5; d=3:6:1; e=1:5:1"
+  enunciado="Una persona de [[m]] kg pisa una baldosa que se hunde [[d]] mm, y se aprovecha el [[e]] % del trabajo del paso (estimación). Para que un LED de 5 W brille un minuto hacen falta 300 J. ¿Cuántos pasos se necesitan? Usa $g = 9.8$ m/s²."
+  respuesta="300/(m*9.8*(d/1000)*(e/100))"
+  unidad="\text{pasos}"
+  pistas="La fuerza es el peso: $F = m g$. El desplazamiento es $d$ en metros (divide los mm entre 1000). || La energía aprovechada por paso es $E_1 = F\,d\cdot\dfrac{e}{100}$. || El número de pasos es la energía total entre la energía de un paso: $N = \dfrac{300}{E_1}$."
+  solucion="$F = m g = ([[m]])(9.8) = [[= m*9.8 | 4]]\un{N}$ y $d = \dfrac{[[d]]}{1000} = [[= d/1000 | 3]]\un{m}$. || $E_1 = F\,d\cdot\dfrac{[[e]]}{100} = ([[= m*9.8 | 4]])([[= d/1000 | 3]])([[= e/100 | 3]]) \approx [[= m*9.8*(d/1000)*(e/100) | 4]]\un{J}$. || $N = \dfrac{300}{E_1} \approx [[= 300/(m*9.8*(d/1000)*(e/100)) | 3]]$ pasos. Decenas de miles: es mucho para un solo minuto de luz."
+  errores="300/(m*9.8*d*(e/100)) :: Usaste los milímetros sin pasarlos a metros. || 300/(m*9.8*(d/1000)) :: Olvidaste el porcentaje aprovechado: sólo se recupera una fracción del trabajo. || m*9.8*(d/1000)*(e/100)/300 :: Invertiste la división: los pasos son la energía total entre la energía de un paso."
+/>
+
+## 8. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Explicar con tus palabras el efecto piezoeléctrico directo y el inverso, con un ejemplo de cada uno.
+- [ ] Explicar por qué la tensión del cristal sólo aparece mientras **cambia** la fuerza.
+- [ ] Calcular $Q = dF$ y $V = Q/C$, cuidando los prefijos (pC, pF).
+- [ ] Verificar que $2^{15} = 32\,768$ y explicar por qué quince divisiones entre 2 dan 1 Hz.
+- [ ] Hacer una estimación de la energía por paso, **declarando** tus suposiciones, y sacar una conclusión honesta.
+- [ ] Decir para qué sí sirven los piezoeléctricos y para qué no.
+
+**Siguiente:** en la **2.8 (Superconductores)** verás un material que en vez de convertir energía **no la pierde** al transportar corriente, y en la **2.9** revisaremos cuánta energía de verdad podemos obtener de cada fuente.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: el disco zumbador como generador.** Material: un disco piezoeléctrico de zumbador (de los de $2$ a $4$ cm, baratos), un multímetro con escala de tensión de CD y CA (o un LED y cuatro diodos), una regla y un martillito de goma.
+
+1. Conecta el multímetro a los dos terminales del disco (el metálico y la cara cerámica). Con el disco sobre la mesa, golpéalo suavemente con el dedo y observa el **pico** de tensión en la pantalla (la escala de CA o mV puede ser más sensible). Anota cuánto tiempo tarda en desaparecer.
+2. Repite con golpes de distinta intensidad (deja caer una bolita de distinta altura). Mide el pico en cada caso y grafica el pico contra la altura (🧰 0.9). ¿La relación es lineal? Comenta con tus compañeros qué pasa con la tensión cuando la fuerza es mayor, y por qué el pico es más grande cuanto más **rápido** cambia la fuerza.
+3. **Efecto inverso:** conecta el mismo disco a un generador de señales o a un circuito zumbador (con la ayuda del asesor) y escucha cómo vibra.
+
+**Variables a controlar:** el mismo disco, la misma altura de caída, la misma superficie, y el mismo multímetro y escala. Medir varias veces y promediar.
+
+**Seguridad:** no armes dispositivos con tensión alta ni desarmes encendedores sin supervisión; una chispa piezoeléctrica no es peligrosa, pero conviene no apuntarla a personas ni a materiales inflamables.
+
+**Preguntas de cierre:** ¿Por qué un micrófono piezoeléctrico no puede medir una presión que se queda quieta? ¿Por qué un reloj de cuarzo necesita pila si el cristal genera electricidad? (El cristal no es una fuente de energía: sólo marca el ritmo; la energía que lo mantiene vibrando viene de la pila.)
+
+**Para quien va adelantado:** con los números del ejemplo 3 y suponiendo $1$ paso por segundo, ¿cuántas baldosas pisadas a la vez harían falta para alimentar una bombilla de $10$ W? ($35$ mW por baldosa; $10/0.035 \approx 286$ baldosas pisadas **cada segundo**. Y eso sin contar las pérdidas del circuito.)
+
+</NotaAsesor>
