@@ -107,7 +107,7 @@ const escena: FabricaEscena = ({ THREE, scene, camera, controls, paleta, textura
   scene.add(pelota);
   const aV = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 1.3, new THREE.Color(paleta.azul).getHex(), 0.3, 0.18);
   scene.add(aV);
-  const letraV = etiqueta('v', paleta.azul, 1.2);
+  const letraV = etiqueta('v', paleta.azul, 2.2);
   scene.add(letraV);
 
   const w = 0.7; // rad/s del carrusel
