@@ -1,0 +1,209 @@
+---
+/** Lanzamiento horizontal desde r0 = 2R: la rapidez decide si queda en órbita, cae o escapa. Barras de energía. */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-lanz>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Lanzamiento: ¿órbita, caída o escape?</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas aria-label="Trayectoria de un objeto lanzado horizontalmente desde el doble del radio de un planeta, con barras de energía cinética, potencial y total"></canvas>
+      <div class="sim-leyenda">
+        <span><i style="background:#1c7ed6"></i> <Fragment set:html={M(String.raw`$E_c$ (cinética)`)} /></span>
+        <span><i style="background:#e8590c"></i> <Fragment set:html={M(String.raw`$E_p$ (potencial, negativa)`)} /></span>
+        <span><i style="background:var(--sl-color-accent)"></i> <Fragment set:html={M(String.raw`$E = E_c + E_p$ (total)`)} /></span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <fieldset class="sim-grupo">
+        <legend>Planeta (sólo cambian las cifras)</legend>
+        <label><input type="radio" name="planeta-lanz" value="T" checked data-pl /> Tierra</label>
+        <label><input type="radio" name="planeta-lanz" value="L" data-pl /> Luna</label>
+        <label><input type="radio" name="planeta-lanz" value="M" data-pl /> Marte</label>
+      </fieldset>
+
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Rapidez inicial, como fracción de $v_{orb}$`)} /></span> <output data-out="k"></output></span>
+        <input type="range" min="0.3" max="1.6" step="0.01" value="1" data-in="k" />
+      </label>
+
+      <div class="sim-botones">
+        <button type="button" class="btn btn-prim" data-btn="lanzar">🚀 Lanzar</button>
+        <button type="button" class="btn" data-btn="orb"><Fragment set:html={M(String.raw`$v_{orb}$`)} /></button>
+        <button type="button" class="btn" data-btn="esc"><Fragment set:html={M(String.raw`$v_{e}$`)} /></button>
+        <button type="button" class="btn" data-btn="pausa">⏸ Pausa</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto } from '../lib/lienzo';
+
+  const PLANETAS: Record<string, { n: string; GM: number; R: number }> = {
+    T: { n: 'la Tierra', GM: 6.674e-11 * 5.972e24, R: 6.371e6 },
+    L: { n: 'la Luna', GM: 6.674e-11 * 7.348e22, R: 1.737e6 },
+    M: { n: 'Marte', GM: 6.674e-11 * 6.417e23, R: 3.39e6 },
+  };
+  const RP = 0.5; // radio del planeta en unidades de r0 (r0 = 2R)
+  const VISTA = 2.6; // semiancho de la vista, en unidades de r0
+  const R_FIN = 25; // si E >= 0 y pasa de aquí, se da por escapado
+
+  document.querySelectorAll<HTMLElement>('[data-sim-lanz]').forEach((raiz) => {
+    const canvas = raiz.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const inK = raiz.querySelector<HTMLInputElement>('[data-in="k"]')!;
+    const btnPausa = raiz.querySelector<HTMLButtonElement>('[data-btn="pausa"]')!;
+
+    type Estado = 'vuela' | 'choque' | 'escapa';
+    let st: ReturnType<typeof lienzo> | null = null;
+    let planeta = 'T';
+    let pausa = false;
+    let visible = true;
+    // Unidades: GM = 1, r0 = 1 (la rapidez circular en r0 vale 1). Eje y hacia abajo (como la pantalla).
+    let s = { x: 0, y: -1, vx: 1, vy: 0, estado: 'vuela' as Estado, rastro: [] as { x: number; y: number }[] };
+
+    const k = () => parseFloat(inK.value);
+    const lanzar = () => {
+      s = { x: 0, y: -1, vx: k(), vy: 0, estado: 'vuela', rastro: [{ x: 0, y: -1 }] };
+      dibujar();
+    };
+
+    const acel = (x: number, y: number) => {
+      const r3 = Math.pow(x * x + y * y, 1.5);
+      return [-x / r3, -y / r3];
+    };
+
+    const paso = () => {
+      if (s.estado !== 'vuela') return;
+      const r = Math.hypot(s.x, s.y);
+      const dt = Math.min(0.05, 0.008 * Math.pow(r, 1.5)); // paso más fino cerca del planeta
+      for (let i = 0; i < 4; i++) {
+        let [ax, ay] = acel(s.x, s.y);
+        s.vx += (ax * dt) / 2; s.vy += (ay * dt) / 2;
+        s.x += s.vx * dt; s.y += s.vy * dt;
+        [ax, ay] = acel(s.x, s.y);
+        s.vx += (ax * dt) / 2; s.vy += (ay * dt) / 2;
+        const rr = Math.hypot(s.x, s.y);
+        if (rr <= RP) { s.estado = 'choque'; break; }
+        const E = 0.5 * (s.vx * s.vx + s.vy * s.vy) - 1 / rr;
+        if (E >= 0 && rr > R_FIN) { s.estado = 'escapa'; break; }
+      }
+      const ult = s.rastro[s.rastro.length - 1];
+      if (Math.hypot(s.x - ult.x, s.y - ult.y) > 0.02 * Math.max(1, Math.hypot(s.x, s.y))) {
+        s.rastro.push({ x: s.x, y: s.y });
+        if (s.rastro.length > 900) s.rastro.shift();
+      }
+    };
+
+    const dibujar = () => {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      ctx.clearRect(0, 0, w, h);
+      const ancho = w >= 520;
+      const oh = ancho ? h : h * 0.68; // alto del área de órbita
+      const ow = ancho ? h : w;
+      const cx = ow / 2, cy = oh / 2;
+      const esc = (Math.min(ow, oh) / 2 - 6) / VISTA;
+
+      // Planeta
+      ctx.fillStyle = col.tenue; ctx.beginPath(); ctx.arc(cx, cy, RP * esc, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = col.medio; ctx.lineWidth = 1.5; ctx.stroke();
+      texto(ctx, 'planeta', cx, cy + 4, col.texto, { tam: 12, alinear: 'center' });
+      // Órbita circular de referencia (r0)
+      ctx.setLineDash([4, 6]); ctx.strokeStyle = col.medio; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, esc, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+      texto(ctx, 'órbita circular de referencia', 8, 16, col.medio, { tam: 11 });
+
+      // Rastro
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, ow, oh); ctx.clip();
+      ctx.strokeStyle = col.acento; ctx.lineWidth = 2; ctx.beginPath();
+      s.rastro.forEach((p, i) => (i ? ctx.lineTo(cx + p.x * esc, cy + p.y * esc) : ctx.moveTo(cx + p.x * esc, cy + p.y * esc)));
+      ctx.stroke();
+      // Objeto
+      ctx.fillStyle = s.estado === 'choque' ? col.mal : col.acento;
+      ctx.beginPath(); ctx.arc(cx + s.x * esc, cy + s.y * esc, 6, 0, 2 * Math.PI); ctx.fill();
+      ctx.restore();
+
+      const r = Math.hypot(s.x, s.y);
+      const v2 = s.vx * s.vx + s.vy * s.vy;
+      const Ec = 0.5 * v2, Ep = -1 / r, E = Ec + Ep;
+      const msg = s.estado === 'choque' ? '💥 Chocó con el planeta' : s.estado === 'escapa' ? '🚀 Escapó: no regresa' : '';
+      if (msg) texto(ctx, msg, 8, oh - 10, s.estado === 'choque' ? col.mal : col.ok, { tam: 14, peso: 700 });
+
+      // Barras de energía
+      const bx = ancho ? ow + 12 : 8, by = ancho ? 10 : oh + 6;
+      const bw = ancho ? w - ow - 20 : w - 16, bh = ancho ? h - 20 : h - oh - 12;
+      const y0v = -2.2, y1v = 2.4;
+      const top = by + 18, bot = by + bh - 18;
+      const Y = (v: number) => bot - ((v - y0v) / (y1v - y0v)) * (bot - top);
+      texto(ctx, 'Energía/masa (en GM/r₀)', bx, by + 10, col.texto, { tam: 11, peso: 600 });
+      ctx.strokeStyle = col.medio; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(bx, Y(0)); ctx.lineTo(bx + bw, Y(0)); ctx.stroke();
+      texto(ctx, '0', bx + bw, Y(0) - 3, col.medio, { tam: 10, alinear: 'right' });
+      const ancho1 = Math.min(56, bw / 4);
+      const sep = bw / 3;
+      [['Ec', Ec, col.v], ['Ep', Ep, col.a], ['E', E, col.acento]].forEach(([n, v, c], i) => {
+        const val = Math.max(y0v, Math.min(y1v, v as number));
+        const x = bx + sep * i + (sep - ancho1) / 2;
+        ctx.fillStyle = c as string;
+        ctx.fillRect(x, Math.min(Y(0), Y(val)), ancho1, Math.max(1, Math.abs(Y(val) - Y(0))));
+        texto(ctx, n as string, x + ancho1 / 2, bot + 13, col.texto, { tam: 12, alinear: 'center', peso: 700 });
+        const vTxt = (v as number).toFixed(2);
+        const ty = (v as number) >= 0 ? Y(val) - 4 : Y(val) + 12;
+        texto(ctx, vTxt, x + ancho1 / 2, ty, col.texto, { tam: 11, alinear: 'center' });
+      });
+    };
+
+    const calcular = () => {
+      const P = PLANETAS[planeta];
+      const kk = k();
+      const r0 = 2 * P.R;
+      const vc = Math.sqrt(P.GM / r0), ve = Math.SQRT2 * vc, v0 = kk * vc;
+      const Em = 0.5 * v0 * v0 - P.GM / r0; // J/kg
+      raiz.querySelector('[data-out="k"]')!.textContent = `${kk.toFixed(2)} · ${(v0 / 1000).toFixed(2)} km/s`;
+      const n = (x: number) => numTex(x, 3);
+      const veredicto = kk >= Math.SQRT2 - 1e-9
+        ? `E \\ge 0 \\;\\Rightarrow\\; \\text{escapa}`
+        : kk < Math.sqrt(2 / 3) ? `E < 0,\\ \\text{pero el perigeo queda dentro del planeta} \\;\\Rightarrow\\; \\text{choca}`
+        : `E < 0 \\;\\Rightarrow\\; \\text{queda ligado (órbita elíptica o circular)}`;
+      const filas = [
+        `r_0 = 2R = ${n(r0)}\\un{m}\\qquad v_{orb} = \\sqrt{\\dfrac{GM}{r_0}} = ${n(vc)}\\un{m/s}`,
+        `v_e = \\sqrt{2}\\,v_{orb} = ${n(ve)}\\un{m/s}`,
+        `v_0 = ${kk.toFixed(2)}\\,v_{orb} = ${n(v0)}\\un{m/s}`,
+        `\\dfrac{E}{m} = \\tfrac12 v_0^2 - \\dfrac{GM}{r_0} = ${n(Em / 1e6)}\\un{MJ/kg}`,
+        veredicto,
+      ];
+      raiz.querySelector('[data-calc]')!.innerHTML =
+        filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('') +
+        `<div class="calc-texto">Cifras para ${P.n}. La forma de la trayectoria es la misma en los tres: sólo depende del cociente $v_0/v_{orb}$.</div>`.replace(/\$([^$]+)\$/g, (_m, l) => tex(l));
+    };
+
+    // Eventos
+    inK.addEventListener('input', () => { calcular(); lanzar(); });
+    raiz.querySelectorAll<HTMLInputElement>('[data-pl]').forEach((el) => el.addEventListener('change', () => { planeta = el.value; calcular(); }));
+    raiz.querySelector('[data-btn="lanzar"]')!.addEventListener('click', lanzar);
+    raiz.querySelector('[data-btn="orb"]')!.addEventListener('click', () => { inK.value = '1'; calcular(); lanzar(); });
+    raiz.querySelector('[data-btn="esc"]')!.addEventListener('click', () => { inK.value = '1.42'; calcular(); lanzar(); });
+    btnPausa.addEventListener('click', () => { pausa = !pausa; btnPausa.textContent = pausa ? '▶ Reanudar' : '⏸ Pausa'; });
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
+
+    st = lienzo(canvas, (w) => (w >= 520 ? Math.min(380, w * 0.55) : Math.round(w * 1.25)), () => dibujar());
+    calcular();
+    lanzar();
+    const bucle = () => {
+      if (visible && !pausa) { paso(); dibujar(); }
+      requestAnimationFrame(bucle);
+    };
+    requestAnimationFrame(bucle);
+  });
+</script>

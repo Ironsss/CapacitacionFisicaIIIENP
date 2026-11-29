@@ -1,0 +1,517 @@
+---
+title: 1.6 Energía de enlace y velocidad de escape
+description: Energía total de una órbita circular, por qué es negativa, velocidad de escape y la razón entre escape y órbita, con simulación de lanzamiento y ejercicios autocalificables.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimLanzamientoEnergia from '../../../components/SimLanzamientoEnergia.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Explicar qué significa que la energía total de un satélite sea **negativa** (está «enlazado» al planeta).
+- Deducir paso a paso $E = -\dfrac{GMm}{2r}$ a partir de $E_c + E_p$.
+- Deducir la velocidad de escape $v_e = \sqrt{\dfrac{2GM}{R}}$ y calcularla para la Tierra, la Luna y Marte.
+- Demostrar por qué $v_e = \sqrt{2}\,v_{orb}$ y usar la energía para decidir si un objeto queda en órbita, cae o escapa.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Despejes (0.3), fracciones (0.4), potencias y raíces (0.5), notación científica (0.1) y conversión de unidades (0.2). En cada paso de las deducciones hay un enlace 🧰 a la herramienta que se usa. Además necesitas $F_g = F_c$ de las lecciones [1.2](../1-2-mcu/) y [1.5](../1-5-gravitacion-universal/).
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** energía en el movimiento de satélites: energía cinética y potencial gravitacional, energía total de una órbita y velocidad de escape.
+
+**Sesión 1:** pregunta detonadora y predicción (10 min) → simulación de lanzamiento con registro de qué rapidez separa «cae», «órbita» y «escapa» (15 min) → deducción de $E = -GMm/2r$ (25 min).
+**Sesión 2:** deducción de $v_e$ y de $v_e = \sqrt{2}\,v_{orb}$ (15 min) → ejemplos de la ISS y de los tres cuerpos (15 min) → ejercicios en parejas (15 min) → cierre y puente a satélites naturales (5 min).
+
+**Preconcepciones frecuentes:**
+- «La velocidad de escape es la que necesita un cohete para subir hasta el espacio.» Es la rapidez **inicial** para no volver *si ya no hay empuje*; un cohete real sube despacio y sigue quemando combustible.
+- «Energía negativa no existe.» El signo depende de dónde se elige el cero: aquí $E_p = 0$ **muy lejos** del planeta, así que cerca de él es negativa.
+- «La velocidad de escape depende de la masa del objeto.» No: $m$ se cancela.
+- «Si escapa, deja de sentir la gravedad.» La gravedad nunca llega a cero: sólo que la rapidez alcanza para que la distancia crezca sin límite.
+
+**Pregunta para diagnosticar:** «Si le doy a un satélite el doble de su rapidez orbital, ¿escapa?» (Sí, porque $2 > \sqrt{2}$.) Si dudan, la sección 3.5 se vuelve imprescindible.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+Un satélite como la ISS viaja a unos **7.7 km/s** y no cae ni se va: da vueltas. Pero imagina que, de pronto, prendes los motores y lo aceleras. ¿Cuánto más rápido tendría que ir para **abandonar la Tierra para siempre**? ¿El doble? ¿Diez veces más?
+
+Y al revés: un objeto lanzado desde el suelo con 5 km/s no llega a ninguna órbita, pero uno lanzado con 11.2 km/s se aleja sin regresar. ¿Qué tiene de especial ese número?
+
+La respuesta no sale de las fuerzas, sino de la **energía**: ahí es donde el problema se vuelve sencillo.
+
+<Predice
+  pregunta="La velocidad de escape desde la superficie de la Tierra es 11.2 km/s, y la rapidez de un satélite que roza la superficie (órbita rasante) es 7.9 km/s. ¿Cuántas veces mayor es la de escape que la de órbita?"
+  opciones="El doble: 2 veces. || Raíz de 2: unas 1.41 veces. || Son iguales; sólo cambia la dirección."
+  correcta={1}
+>
+
+$\dfrac{11.2}{7.9} \approx 1.42$, y eso **no** es casualidad: es $\sqrt{2} \approx 1.414$. Al final de la sección 3.5 lo demostrarás con unos pocos pasos de álgebra. La idea: para estar *en órbita* hay que tener una energía total negativa; para *escapar* basta con que sea **cero**. Y de «negativa» a «cero» sólo se necesita un poco más de rapidez, no el doble.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+Un objeto sale **horizontalmente** desde una distancia $r_0 = 2R$ del centro del planeta (a una altura igual al radio). Tú eliges con qué rapidez, medida como fracción de la rapidez orbital circular $v_{orb}$ en ese punto.
+
+<SimLanzamientoEnergia />
+
+**Retos de exploración** (anota lo que veas con cada valor):
+
+1. Con $1.00\,v_{orb}$ la trayectoria es un círculo. Fíjate en las barras: $E_c$, $E_p$ y $E$ **no cambian** mientras el objeto da vueltas. ¿Cuál de las tres es negativa? ¿Cuánto vale $E$ comparada con $E_c$?
+2. Baja la rapidez a $0.90$ y luego a $0.70$. La órbita se vuelve una elipse y el objeto se acerca y se aleja. ¿Qué pasa con $E_c$ cuando está cerca del planeta? ¿Y con $E_p$? ¿Y con $E$?
+3. Encuentra con el control deslizante la rapidez mínima (con paso de $0.01$) con la que el objeto **ya no choca**. Debe quedar cerca de $0.82\,v_{orb}$. ¿Sale distinto para la Luna o para Marte? (Observa cómo cambian las cifras en km/s, pero **no** la fracción.)
+4. Sube desde $1.00$ hasta $1.40$. La elipse se estira más y más. ¿Cuánto vale $E$ cuando el objeto ya casi no regresa?
+5. Pulsa el botón $v_e$ (pone $1.42\,v_{orb}$, apenas arriba de $\sqrt{2}$). ¿Qué pasa con la barra $E$? ¿Regresa el objeto?
+
+<Aside type="note" title="Qué enseña la simulación y qué no">
+En el modelo sólo actúa el planeta (nada de atmósfera, de Sol ni de otros cuerpos) y el lanzamiento es **instantáneo**: no hay cohete empujando. Es la idealización estándar de este tema.
+</Aside>
+
+## 3. Las ideas clave
+
+### 3.1 Energía cinética de un satélite
+
+Un satélite de masa $m$ con rapidez $v$ tiene la energía cinética de toda la vida:
+
+$$
+E_c = \tfrac{1}{2}\,m\,v^2
+$$
+
+Es siempre positiva (o cero): ninguna rapidez, elevada al cuadrado, da un número negativo.
+
+### 3.2 Energía potencial gravitacional
+
+Cerca del suelo usabas $E_p = mgh$, que supone $g$ constante. Pero ya sabes (lección 1.5) que la gravedad **disminuye con la distancia**: $F_g = \dfrac{GMm}{r^2}$. Para distancias grandes hace falta una fórmula mejor:
+
+$$
+E_p = -\frac{G\,M\,m}{r}
+$$
+
+Aquí $r$ es la distancia **al centro** del planeta y se escoge el cero de energía potencial **infinitamente lejos** ($r \to \infty$ da $E_p \to 0$). Todo lo que está a una distancia finita queda *por debajo* de ese cero, y por eso $E_p$ es negativa.
+
+<Aside type="note" title="De dónde sale (y qué no vamos a demostrar)">
+Esta fórmula se obtiene calculando el trabajo de la gravedad al traer el objeto desde el infinito hasta $r$, y eso requiere una integral, que está fuera del programa. Lo que sí podemos hacer es **comprobar que es coherente** con lo que ya sabías:
+</Aside>
+
+<PasoAPaso titulo="Comprobación: cerca del suelo, E_p = −GMm/r da mgh" meta="Subimos de la superficie (r = R) a una altura pequeña h (r = R + h) y comparamos el aumento de energía potencial con mgh.">
+<Paso expr="\Delta E_p = \left(-\dfrac{GMm}{R+h}\right) - \left(-\dfrac{GMm}{R}\right)" inicio>
+El cambio de energía potencial es «final menos inicial». Los dos términos llevan signo menos.
+</Paso>
+<Paso op="\text{factor común } GMm" expr="\Delta E_p = GMm\left(\dfrac{1}{R} - \dfrac{1}{R+h}\right)" herramienta="0.4">
+Quitamos los signos menos reacomodando: $-\dfrac{1}{R+h} + \dfrac{1}{R} = \dfrac{1}{R} - \dfrac{1}{R+h}$.
+</Paso>
+<Paso op="\text{denominador común}" expr="\Delta E_p = GMm\,\dfrac{(R+h) - R}{R\,(R+h)} = \dfrac{GMm\,h}{R\,(R+h)}" herramienta="0.4">
+Restamos fracciones llevándolas al denominador común $R(R+h)$. En el numerador, $(R+h) - R = h$.
+</Paso>
+<Paso op="R + h \approx R" opTexto="(h es muy pequeña frente a R)" expr="\Delta E_p \approx \dfrac{GMm\,h}{R^2} = m\left(\dfrac{GM}{R^2}\right)h" herramienta="0.5">
+Si subes unos metros, $R + h$ es prácticamente $R$. Entonces en el denominador queda $R\cdot R = R^2$. Sacamos $m$ como factor.
+</Paso>
+<Paso op="g = \dfrac{GM}{R^2}" opTexto="(lección 1.5)" expr="\boxed{\Delta E_p \approx m\,g\,h}\;\checkmark">
+Reconocemos la aceleración de la gravedad en la superficie. La fórmula grande contiene a la pequeña como caso particular: sólo vale $mgh$ si $h \ll R$.
+</Paso>
+</PasoAPaso>
+
+### 3.3 Energía total y «estar enlazado»
+
+La **energía mecánica total** es la suma:
+
+$$
+E = E_c + E_p = \tfrac12 m v^2 - \frac{GMm}{r}
+$$
+
+En la simulación viste que, sin motores ni fricción, **$E$ se conserva**: lo que $E_c$ gana, $E_p$ lo pierde, y al revés. Y el signo de $E$ cuenta una historia:
+
+| Energía total | Significado | Trayectoria |
+| --- | --- | --- |
+| $E < 0$ | El objeto está **enlazado**: no alcanza para irse | Elipse (o círculo) |
+| $E = 0$ | Justo en el límite | Parábola: llega al infinito con rapidez cero |
+| $E > 0$ | Sobra energía | Hipérbola: llega al infinito con rapidez aún |
+
+A $\;|E|\;$ de una órbita se le llama **energía de enlace**: es lo que hay que **ganar** para llegar a $E = 0$ y poder escapar.
+
+<Predice
+  titulo="El signo de la energía"
+  pregunta="Un satélite da vueltas estables a la Tierra. Su energía total $E$ es..."
+  opciones="Positiva: se mueve y por eso tiene energía. || Cero: la gravedad compensa exactamente su movimiento. || Negativa: está enlazado a la Tierra."
+  correcta={2}
+>
+
+**Negativa.** Un satélite en órbita (circular o elíptica) siempre queda atrapado, y eso es justo lo que significa $E < 0$. Que se mueva sólo dice que $E_c > 0$; pero $E_p$ es negativa y *más grande en valor absoluto* que $E_c$. En la siguiente deducción verás cuánto exactamente.
+
+</Predice>
+
+### 3.4 Energía total de una órbita circular
+
+Para un círculo hay una relación especial entre $v$ y $r$, que viene de $F_g = F_c$ (lección 1.5). Vamos a usarla para escribir $E$ **sólo con $r$**.
+
+<PasoAPaso titulo="Deducción: de F_g = F_c a E = −GMm/2r" meta="Primero la energía cinética orbital, luego sumamos la potencial.">
+<Paso expr="F_g = F_c" inicio>
+Un satélite en órbita circular se mantiene en su círculo porque la gravedad hace de fuerza centrípeta (lección 1.5).
+</Paso>
+<Paso op="F_g = \dfrac{GMm}{r^2},\; F_c = \dfrac{mv^2}{r}" opTexto="sustituimos" expr="\dfrac{GMm}{r^2} = \dfrac{m\,v^2}{r}">
+A la izquierda, la ley de gravitación; a la derecha, la fuerza centrípeta de la lección 1.2.
+</Paso>
+<Paso op="\div m" opTexto="en ambos lados" expr="\dfrac{GM}{r^2} = \dfrac{v^2}{r}" herramienta="0.3">
+La masa del satélite aparece en los dos lados multiplicando, así que se cancela. Por eso la órbita **no depende de $m$**.
+</Paso>
+<Paso op="\times r" opTexto="en ambos lados" expr="\dfrac{GM}{r} = v^2" herramienta="0.3">
+Para dejar $v^2$ sola, multiplicamos por $r$. A la izquierda, $\dfrac{GM}{r^2}\cdot r = \dfrac{GM}{r}$ (se cancela una $r$).
+</Paso>
+<Paso op="\times \tfrac{1}{2}\, m" opTexto="en ambos lados" expr="\cam{\tfrac12 m v^2} = \dfrac{GMm}{2r}" herramienta="0.4">
+Multiplicamos ambos lados por $\tfrac12 m$. Del lado izquierdo aparece justo $E_c = \tfrac12 mv^2$. Del derecho: $\dfrac{GM}{r}\cdot\dfrac{m}{2} = \dfrac{GMm}{2r}$.
+</Paso>
+<Paso op="E_c = \tfrac12 m v^2" opTexto="reconocemos" expr="\boxed{E_c = \dfrac{GMm}{2r}}">
+**Resultado parcial:** la energía cinética de un satélite en órbita circular. Fíjate que es **exactamente la mitad** del valor absoluto de $E_p = -\dfrac{GMm}{r}$.
+</Paso>
+<Paso op="E = E_c + E_p" opTexto="sumamos" expr="E = \dfrac{GMm}{2r} - \dfrac{GMm}{r}">
+Sustituimos la cinética que acabamos de deducir y la potencial de la sección 3.2.
+</Paso>
+<Paso op="\dfrac{GMm}{r} = \dfrac{2\,GMm}{2r}" opTexto="denominador común" expr="E = \dfrac{GMm}{2r} - \cam{\dfrac{2\,GMm}{2r}}" herramienta="0.4">
+Para restar fracciones necesitan el mismo denominador. Multiplicamos arriba y abajo de la segunda por 2.
+</Paso>
+<Paso op="\text{restar numeradores}" expr="E = \dfrac{GMm - 2\,GMm}{2r} = \dfrac{-\,GMm}{2r}" herramienta="0.4">
+Con denominador igual, se restan los numeradores: $1\,GMm - 2\,GMm = -1\,GMm$.
+</Paso>
+<Paso op="\text{ordenar}" expr="\boxed{E = -\dfrac{GMm}{2r}}">
+**Resultado final.** Es **negativa**, como anticipamos. Además: $E = -E_c$ y $E_p = 2E$. A mayor órbita (mayor $r$), la energía total es *menos* negativa, o sea más cercana a poder escapar.
+</Paso>
+</PasoAPaso>
+
+<Aside type="caution" title="Esta fórmula es sólo para órbitas circulares">
+$E = -\dfrac{GMm}{2r}$ usa $v^2 = GM/r$, que sólo vale en un círculo. Para una elipse, $r$ cambia y la energía total es $-\dfrac{GMm}{2a}$, con $a$ el semieje mayor (lección 1.3). Para **cualquier** trayectoria siempre vale la forma general $E = \tfrac12 mv^2 - \dfrac{GMm}{r}$.
+</Aside>
+
+Y si conoces $E$ y quieres el radio de la órbita:
+
+<PasoAPaso titulo="Despejar r de E = −GMm/2r">
+<Paso expr="E = -\dfrac{GMm}{2r}" inicio>
+La incógnita $r$ está en el denominador.
+</Paso>
+<Paso op="\times 2r" opTexto="en ambos lados" expr="2\,r\,E = -GMm" herramienta="0.3">
+Multiplicamos por $2r$ para subir la $r$. Del lado derecho se cancela el denominador $2r$.
+</Paso>
+<Paso op="\div 2E" opTexto="en ambos lados" expr="\boxed{r = -\dfrac{GMm}{2E}}" herramienta="0.3">
+$r$ está multiplicada por $2E$; lo contrario es dividir entre $2E$. Como $E$ es negativa, el signo menos hace que $r$ salga positiva.
+</Paso>
+</PasoAPaso>
+
+### 3.5 Velocidad de escape
+
+**Escapar** es llegar infinitamente lejos. El caso límite es llegar con rapidez **cero**: justo ahí $E_c = 0$ y $E_p = 0$, así que **$E = 0$**. Como $E$ se conserva, el objeto debe tener $E = 0$ desde el principio. Lanzamos desde la superficie, $r = R$:
+
+<PasoAPaso titulo="Deducción: v_e = √(2GM/R)" meta="Imponemos E = 0 en el punto de lanzamiento, a una distancia R del centro del planeta.">
+<Paso expr="E = \tfrac12 m v^2 - \dfrac{GMm}{R} = 0" inicio>
+La energía total es cero (el caso límite). La rapidez que cumple esto se llamará $v_e$.
+</Paso>
+<Paso op="+\dfrac{GMm}{R}" opTexto="en ambos lados" expr="\tfrac12 m v_e^2 = \dfrac{GMm}{R}" herramienta="0.3">
+Pasamos el término negativo al otro lado sumándolo (la operación inversa de restar). La energía cinética de lanzamiento iguala a la «energía de enlace» en la superficie.
+</Paso>
+<Paso op="\div m" opTexto="en ambos lados" expr="\tfrac12 v_e^2 = \dfrac{GM}{R}" herramienta="0.3">
+La masa del objeto se cancela: **la velocidad de escape no depende de cuánto pesa lo que lanzas**. Una canica y un cohete necesitan la misma rapidez.
+</Paso>
+<Paso op="\times 2" opTexto="en ambos lados" expr="v_e^2 = \dfrac{2\,GM}{R}" herramienta="0.3">
+El $\tfrac12$ multiplica a $v_e^2$; lo contrario es multiplicar por 2.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{v_e = \sqrt{\dfrac{2\,G\,M}{R}}}" herramienta="0.5">
+Lo contrario de elevar al cuadrado es la raíz cuadrada; tomamos la positiva porque es una rapidez. Mismas unidades que la 1.2: $\sqrt{\text{N m}^2/\text{kg}^2 \cdot \text{kg}/\text{m}} = \sqrt{\text{m}^2/\text{s}^2} = \text{m/s}$ $\checkmark$.
+</Paso>
+</PasoAPaso>
+
+La velocidad de escape depende de **la masa $M$ y el radio $R$ del cuerpo desde el que se lanza**, y de nada más. Y si lanzas desde una órbita, o desde una altura, simplemente cambias $R$ por la distancia $r$ al centro.
+
+Ahora, ¿por qué es $\sqrt{2}$ veces la rapidez orbital? Compara con la rapidez de una órbita circular rasante, $v_{orb}$, que sale de $v^2 = GM/R$ (la deducción de la sección 3.4):
+
+<PasoAPaso titulo="Por qué v_e = √2 · v_orb" meta="Comparamos las dos rapideces en el mismo radio R.">
+<Paso expr="v_{orb} = \sqrt{\dfrac{GM}{R}}, \qquad v_e = \sqrt{\dfrac{2\,GM}{R}}" inicio>
+Las dos fórmulas, evaluadas a la misma distancia $R$.
+</Paso>
+<Paso op="\sqrt{ab} = \sqrt{a}\,\sqrt{b}" expr="v_e = \sqrt{2}\cdot\sqrt{\dfrac{GM}{R}}" herramienta="0.5">
+La raíz de un producto es el producto de las raíces: separamos el $2$ del resto. Esto es válido porque los dos factores son positivos.
+</Paso>
+<Paso op="\sqrt{GM/R} = v_{orb}" opTexto="reconocemos" expr="\boxed{v_e = \sqrt{2}\;v_{orb} \approx 1.41\,v_{orb}}">
+Lo que queda dentro de la segunda raíz es justo $v_{orb}$. **Interpretación en energía:** la órbita circular rasante tiene $E = -E_c$ (negativa). Duplicar la energía cinética ($v$ sube por $\sqrt{2}$, porque $E_c \propto v^2$) la lleva a $E_c + E_p = 0$. Es decir: *sólo hay que duplicar $E_c$, no la rapidez*.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="Lo que el modelo simplifica">
+- Ignora la atmósfera (en la Tierra, el aire frena el objeto).
+- Ignora la rotación del planeta, que en realidad *ayuda* si lanzas hacia el este. En Cabo Cañaveral se aprovecha; la base de lanzamiento de la ESA en la Guayana Francesa está cerca del ecuador por la misma razón.
+- Supone un lanzamiento «de golpe». Un cohete real sube con empuje constante durante minutos y no necesita alcanzar $v_e$ en la superficie: puede ganar la energía poco a poco.
+- Cuenta sólo la atracción de **un** cuerpo (el Sol y la Luna también atraen).
+- $v_e$ vale para **cualquier dirección** de lanzamiento (siempre que no choque con el planeta): la energía no distingue direcciones.
+</Aside>
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Energía cinética orbital" expr="E_c = \dfrac{GMm}{2r}">Sólo en órbita circular</Formula>
+<Formula titulo="Energía potencial gravitacional" expr="E_p = -\dfrac{GMm}{r}">Cero en $r \to \infty$; $r$ al centro</Formula>
+<Formula titulo="Energía total, órbita circular" expr="E = -\dfrac{GMm}{2r} = -E_c">Negativa: sistema enlazado</Formula>
+<Formula titulo="Energía total, caso general" expr="E = \tfrac12 mv^2 - \dfrac{GMm}{r}">Se conserva sin fricción ni motores</Formula>
+<Formula titulo="Rapidez orbital" expr="v_{orb} = \sqrt{\dfrac{GM}{r}}">m/s</Formula>
+<Formula titulo="Velocidad de escape" expr="v_e = \sqrt{\dfrac{2GM}{R}} = \sqrt{2}\,v_{orb}">Sin importar la masa del objeto</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="11.19 km/s a km/h (escape desde la Tierra)"
+  inicio="11.19|km|s"
+  factores="3600|s|1|h"
+  porques="Una hora son 3600 segundos. Como en la cantidad original los segundos están abajo (km/s), ponemos «s» **arriba** del factor para que se tachen, y «h» abajo."
+  calculo="11.19\times 3600\un{km/h}"
+  resultado="4.03\times 10^{4}\un{km/h}"
+/>
+
+<Conversor
+  titulo="400 km a m (altura de la ISS)"
+  inicio="400|km"
+  factores="1000|m|1|km"
+  porques="Un kilómetro son 1000 metros. Los km originales van arriba, así que en el factor «km» va abajo."
+  calculo="400\times 1000\un{m}"
+  resultado="4\times 10^{5}\un{m}"
+/>
+
+<Aside type="tip" title="¿Y la energía?">
+Las energías de órbitas son enormes y se dan en **gigajoules** ($1\text{ GJ} = 10^9\text{ J}$) o terajoules. Para sentir qué tan grande es, recuerda que un kilowatt-hora son $3.6\times 10^{6}$ J.
+</Aside>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: ¿Cuánta energía tiene la ISS?
+
+**Datos:** altura $h = 400$ km, $R_T = 6371$ km, masa de la estación $m \approx 4.2\times 10^{5}$ kg (unas 420 toneladas, valor aproximado), $G = 6.674\times 10^{-11}$ N·m²/kg², $M_T = 5.972\times 10^{24}$ kg.
+
+<PasoAPaso titulo="Energías cinética, potencial y total de la ISS">
+<Paso expr="r = R_T + h = 6371 + 400 = 6771\un{km} = 6.771\times 10^{6}\un{m}" inicio herramienta="0.2">
+Igual que en la lección 1.2: el radio se mide desde el **centro** de la Tierra y en metros.
+</Paso>
+<Paso op="G M_T" opTexto="producto de constantes" expr="G M_T = (6.674\times 10^{-11})(5.972\times 10^{24}) = 3.986\times 10^{14}\un{m^3/s^2}" herramienta="0.1">
+Multiplicamos las mantisas ($6.674\times 5.972 = 39.86$) y sumamos los exponentes ($-11 + 24 = 13$): $39.86\times 10^{13} = 3.986\times 10^{14}$.
+</Paso>
+<Paso op="v^2 = \dfrac{GM}{r}" opTexto="(sección 3.4)" expr="v^2 = \dfrac{3.986\times 10^{14}}{6.771\times 10^{6}} = 5.886\times 10^{7}\un{m^2/s^2}" herramienta="0.1">
+Dividimos mantisas ($3.986 / 6.771 = 0.5887$) y restamos exponentes ($14 - 6 = 8$): $0.5887\times 10^{8} = 5.886\times 10^{7}$.
+</Paso>
+<Paso op="v = \sqrt{v^2}" expr="v \approx 7672\un{m/s}\approx 7.67\un{km/s}" herramienta="0.5">
+Es casi lo que sacamos en la lección 1.2 a partir del periodo (7.65 km/s). La pequeña diferencia viene de los datos redondeados.
+</Paso>
+<Paso op="E_c = \tfrac12 m v^2" expr="E_c = \tfrac12\,(4.2\times 10^{5})(5.886\times 10^{7}) \approx \cam{1.24\times 10^{13}\un{J}}" herramienta="0.1">
+Multiplicamos $\tfrac12 \times 4.2 \times 5.886 = 12.36$ y sumamos exponentes ($5 + 7 = 12$): $12.36\times 10^{12} = 1.236\times 10^{13}$ J.
+</Paso>
+<Paso op="E_p = -2\,E_c" opTexto="(sección 3.4: $E_p = 2E$ y $E = -E_c$)" expr="E_p = -\dfrac{GMm}{r} \approx -2.47\times 10^{13}\un{J}">
+Como $E_p = -\dfrac{GMm}{r}$ es el doble de $E_c$ en valor absoluto, basta duplicar: $-2 \times 1.236\times 10^{13} = -2.47\times 10^{13}$ J.
+</Paso>
+<Paso op="E = E_c + E_p" expr="E = 1.24\times 10^{13} - 2.47\times 10^{13} = \boxed{-1.24\times 10^{13}\un{J}}">
+Suma con signos: $1.236 - 2.472 = -1.236$ (en unidades de $10^{13}$). Coincide con $-E_c$, como predice $E = -\dfrac{GMm}{2r}$ $\checkmark$.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="¿Qué significa ese −1.24×10¹³ J?">
+Es la **energía de enlace** de la estación: para que la ISS se fuera de la Tierra para siempre habría que **darle** $1.24\times 10^{13}$ J, es decir, unos $3.4\times 10^{6}$ kWh ($1.236\times 10^{13} / 3.6\times 10^{6} \approx 3.4\times 10^{6}$). Para comparar: una central nuclear como Laguna Verde, del orden de $1.5$ GW, produce $1.5\times 10^{6}$ kWh cada hora; toda su producción de unas dos horas y cuarto.
+</Aside>
+
+### Ejemplo 2: Velocidad de escape de la Tierra, la Luna y Marte
+
+**Datos (SI):** $G = 6.674\times 10^{-11}$, $M_T = 5.972\times 10^{24}$ kg, $R_T = 6.371\times 10^{6}$ m.
+
+<PasoAPaso titulo="Velocidad de escape de la Tierra">
+<Paso expr="v_e = \sqrt{\dfrac{2\,G\,M_T}{R_T}}" inicio>
+La fórmula de la sección 3.5.
+</Paso>
+<Paso op="2\,G M_T = 2\,(3.986\times 10^{14})" opTexto="usamos G·M de antes" expr="v_e = \sqrt{\dfrac{7.972\times 10^{14}\un{m^3/s^2}}{6.371\times 10^{6}\un{m}}}" herramienta="0.1">
+Duplicamos el producto $GM_T$ del ejemplo anterior.
+</Paso>
+<Paso op="\div" opTexto="mantisas y exponentes por separado" expr="v_e = \sqrt{1.251\times 10^{8}\un{m^2/s^2}}" herramienta="0.1">
+$7.972 / 6.371 = 1.251$ y $10^{14-6} = 10^{8}$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" expr="v_e = \boxed{1.119\times 10^{4}\un{m/s} \approx 11.19\un{km/s}}" herramienta="0.5">
+Raíz de $10^8$ es $10^4$ (la mitad del exponente) y $\sqrt{1.251} = 1.119$. En km/h son unos 40 300 (sección 4), más de 30 veces la rapidez de un avión comercial.
+</Paso>
+<Paso op="v_e \big/ v_{orb}" opTexto="comprobación" expr="v_{orb} = \sqrt{\dfrac{GM_T}{R_T}} = 7.91\un{km/s} \;\Rightarrow\; \dfrac{11.19}{7.91} = 1.41 \approx \sqrt{2}\;\checkmark">
+Con la misma $GM/R$ pero sin el 2 dentro de la raíz. La razón sale $\sqrt{2}$, como demostramos.
+</Paso>
+</PasoAPaso>
+
+Con la misma fórmula para otros cuerpos (datos: Luna, $M = 7.348\times 10^{22}$ kg y $R = 1.737\times 10^{6}$ m; Marte, $M = 6.417\times 10^{23}$ kg y $R = 3.390\times 10^{6}$ m):
+
+| Cuerpo | $M$ (kg) | $R$ (m) | $v_e$ | $v_{orb}$ rasante |
+| --- | --- | --- | --- | --- |
+| Tierra | $5.972\times 10^{24}$ | $6.371\times 10^{6}$ | $11.19$ km/s | $7.91$ km/s |
+| Marte | $6.417\times 10^{23}$ | $3.390\times 10^{6}$ | $5.03$ km/s | $3.55$ km/s |
+| Luna | $7.348\times 10^{22}$ | $1.737\times 10^{6}$ | $2.38$ km/s | $1.68$ km/s |
+
+La Luna es unas 80 veces menos masiva que la Tierra y 3.7 veces más chica; el efecto neto es que **escapar de ella cuesta casi 5 veces menos rapidez** (11.19 / 2.38 ≈ 4.7). Es una de las razones por las que la Luna no retiene atmósfera (la temperatura también influye).
+
+### Ejemplo 3: ¿Cuánta rapidez extra necesita la ISS para escapar?
+
+Ya tenemos $v_{orb} = 7672$ m/s a $r = 6.771\times 10^{6}$ m.
+
+<PasoAPaso titulo="Rapidez extra para escapar desde la órbita de la ISS">
+<Paso expr="v_e(r) = \sqrt{2}\;v_{orb}" inicio>
+Evaluada a la distancia $r$ de la ISS en lugar de $R$: la misma deducción, con $r$ en lugar de $R$.
+</Paso>
+<Paso op="\sqrt{2} = 1.4142" expr="v_e(r) = 1.4142\,(7672) \approx 10\,850\un{m/s}" herramienta="0.5">
+Multiplicamos la rapidez orbital por $\sqrt{2} \approx 1.4142$.
+</Paso>
+<Paso op="\Delta v = v_e - v_{orb}" expr="\Delta v = 10\,850 - 7672 = \boxed{3178\un{m/s} \approx 3.2\un{km/s}}">
+**Cuidado con lo que pide el problema**: no preguntan la rapidez *total* de escape, sino *cuánta más* hace falta. Equivale a $(\sqrt{2} - 1)\,v_{orb} = 0.4142\,v_{orb}$: sólo un 41 % más.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="Desde más arriba, escapar es más fácil">
+El satélite geoestacionario de **Mexsat** orbita a unos $4.22\times 10^{7}$ m del centro de la Tierra (lección 1.5). Allí $v_{orb} \approx 3.07$ km/s y $v_e \approx 4.35$ km/s: sólo necesita $1.27$ km/s más. Es mucho menos que los $3.18$ km/s de la ISS. En general: cuanto más alta la órbita, menos energía de enlace (menos negativa es $E$) y menos hay que ganar para escapar.
+</Aside>
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar M de v_e = √(2GM/R)">
+<Paso expr="v_e = \sqrt{\dfrac{2\,G\,M}{R}}" inicio>
+Queremos la masa del planeta a partir de su radio y su velocidad de escape. $M$ está dentro de una raíz.
+</Paso>
+<Paso op="(\;)^2" opTexto="elevar al cuadrado ambos lados" expr="v_e^{\,2} = \dfrac{2\,G\,M}{R}" herramienta="0.5">
+Lo contrario de la raíz cuadrada es elevar al cuadrado. Se hace en **los dos lados**.
+</Paso>
+<Paso op="\times R" opTexto="en ambos lados" expr="v_e^{\,2}\,\cam{R} = 2\,G\,M" herramienta="0.3">
+$R$ está dividiendo; la subimos multiplicando.
+</Paso>
+<Paso op="\div 2G" opTexto="en ambos lados" expr="\boxed{M = \dfrac{v_e^{\,2}\,R}{\cam{2\,G}}}" herramienta="0.3">
+$M$ está multiplicada por $2G$; dividimos entre $2G$ (el 2 **y** la $G$).
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar v de la conservación de la energía">
+<Paso expr="\tfrac12 m v^2 - \dfrac{GMm}{r} = E" inicio>
+Si conoces la energía total $E$ de un objeto y su distancia $r$, ¿qué rapidez tiene?
+</Paso>
+<Paso op="+\dfrac{GMm}{r}" opTexto="en ambos lados" expr="\tfrac12 m v^2 = E + \dfrac{GMm}{r}" herramienta="0.3">
+Pasamos el término de la potencial al otro lado sumándolo.
+</Paso>
+<Paso op="\times \dfrac{2}{m}" opTexto="en ambos lados" expr="v^2 = \dfrac{2}{m}\left(E + \dfrac{GMm}{r}\right)" herramienta="0.3">
+Multiplicar por $\dfrac{2}{m}$ cancela el $\tfrac12$ y la $m$ de la izquierda.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" expr="\boxed{v = \sqrt{\dfrac{2E}{m} + \dfrac{2GM}{r}}}" herramienta="0.5">
+Distribuimos el $\dfrac{2}{m}$ y sacamos raíz. Con $E = 0$ da $v_e = \sqrt{2GM/r}$, y con $E < 0$ la raíz sólo existe si $\dfrac{2GM}{r} \ge -\dfrac{2E}{m}$: hay una distancia máxima que el objeto puede alcanzar.
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Olvidar el 2 en $E = -\dfrac{GMm}{2r}$** (o poner $-\dfrac{GMm}{r}$, que es $E_p$, no $E$).
+2. **Cambiar el signo**: la energía total de un satélite en órbita es **negativa**. Un resultado positivo para una órbita debe hacerte sospechar.
+3. **Usar la altura en vez de la distancia al centro**: $r = R + h$, no $h$ (el mismo error de la lección 1.2).
+4. **Confundir $v_e$ con $v_{orb}$**: $v_e = \sqrt{2}\,v_{orb}$, no el doble.
+5. **Olvidar la raíz** en $v_e = \sqrt{2GM/R}$, o dejar fuera el 2 y calcular la rapidez orbital.
+6. **Creer que $v_e$ depende de la masa del objeto**: la masa se cancela.
+7. **Pedir la rapidez *extra* y dar la rapidez *total***: lee si el problema pide $v_e$ o $v_e - v_{orb}$.
+8. **Usar $mgh$ a distancias grandes**: sólo funciona si $h \ll R$ (g casi constante).
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**. Puedes escribir las respuestas con notación científica, por ejemplo $1.2\times 10^{13}$.
+
+<Ejercicio
+  titulo="La mitad es la cinética"
+  nivel="básico"
+  vars="Ec=2:20:1"
+  enunciado="Un satélite en órbita circular alrededor de la Tierra tiene una energía cinética de [[Ec]] GJ. ¿Cuál es su energía **total**, en GJ?"
+  respuesta="-Ec"
+  unidad="\text{GJ}"
+  pistas="En una órbita circular, $E_c = \dfrac{GMm}{2r}$ y $E = -\dfrac{GMm}{2r}$. ¿Qué relación hay entre las dos? || La energía total es igual a $-E_c$. Mantén el signo menos."
+  solucion="En una órbita circular, $E_c = \dfrac{GMm}{2r}$ y $E = -\dfrac{GMm}{2r}$, así que $E = -E_c$. || $E = -[[Ec]]\un{GJ}$. || (La potencial sería $E_p = 2E = -[[= 2*Ec|0]]\un{GJ}$; la suma $[[Ec]] - [[= 2*Ec|0]] = -[[Ec]]$ $\checkmark$)."
+  errores="-2*Ec :: Esa es la energía **potencial** $E_p$, no la total. Falta sumarle la cinética. || 2*Ec :: Esa es $|E_p|$. La total es $E_c + E_p$, y es negativa."
+/>
+
+<Ejercicio
+  titulo="Energía de un satélite"
+  nivel="básico"
+  vars="m=200:1000:50; r=7000:12000:500"
+  enunciado="Un satélite de [[m]] kg describe una órbita circular a [[r]] km del **centro** de la Tierra. ¿Cuál es su energía total, en joules? (Usa $G = 6.674\times 10^{-11}$ N·m²/kg² y $M_T = 5.972\times 10^{24}$ kg)."
+  respuesta="-6.674e-11*5.972e24*m/(2*r*1000)"
+  unidad="\text{J}"
+  pistas="Usa $E = -\dfrac{GMm}{2r}$ y convierte $r$ a metros antes de sustituir. || $GM_T = 3.986\times 10^{14}$ m³/s². Multiplica por $m$, divide entre $2r$ (en metros) y pon el signo menos."
+  solucion="Convertimos: $r = [[r]]\un{km} = [[= r*1000|0]]\un{m}$. || $E = -\dfrac{GMm}{2r} = -\dfrac{(6.674\times 10^{-11})(5.972\times 10^{24})([[m]])}{2\,([[= r*1000|0]])}$. || $E \approx [[= -6.674e-11*5.972e24*m/(2*r*1000)]]\un{J}$."
+  errores="-6.674e-11*5.972e24*m/(r*1000) :: Ése es $E_p = -\dfrac{GMm}{r}$. La energía total lleva un 2 en el denominador. || 6.674e-11*5.972e24*m/(2*r*1000) :: El signo: la energía total de una órbita es negativa. || -6.674e-11*5.972e24*m/(2*r) :: No convertiste $r$ de km a metros."
+/>
+
+<Ejercicio
+  titulo="Escapar de un planeta chico"
+  nivel="intermedio"
+  vars="M=3:60:3; R=2000:9000:500"
+  enunciado="Un planeta tiene una masa de [[M]]$\times 10^{23}$ kg y un radio de [[R]] km. ¿Cuál es su velocidad de escape en m/s? ($G = 6.674\times 10^{-11}$ N·m²/kg²)"
+  respuesta="sqrt(2*6.674e-11*M*1e23/(R*1000))"
+  unidad="\text{m/s}"
+  pistas="Usa $v_e = \sqrt{\dfrac{2GM}{R}}$. Pasa $M$ a kg (× $10^{23}$) y $R$ a metros (× 1000). || Primero calcula todo lo que va dentro de la raíz, $\dfrac{2GM}{R}$; **después** saca la raíz."
+  solucion="$M = [[M]]\times 10^{23}\un{kg}$ y $R = [[= R*1000|0]]\un{m}$. || $v_e^2 = \dfrac{2GM}{R} = \dfrac{2\,(6.674\times 10^{-11})([[M]]\times 10^{23})}{[[= R*1000|0]]} \approx [[= 2*6.674e-11*M*1e23/(R*1000)]]\un{m^2/s^2}$. || $v_e = \sqrt{v_e^2} \approx [[= sqrt(2*6.674e-11*M*1e23/(R*1000))]]\un{m/s}$."
+  errores="2*6.674e-11*M*1e23/(R*1000) :: Te faltó sacar la raíz cuadrada. || sqrt(6.674e-11*M*1e23/(R*1000)) :: Esa es la rapidez **orbital** rasante; para escapar falta el factor 2 dentro de la raíz (o $\sqrt{2}$ por fuera). || sqrt(2*6.674e-11*M*1e23/R) :: No convertiste el radio a metros."
+/>
+
+<Ejercicio
+  titulo="Rapidez extra desde una órbita baja"
+  nivel="intermedio"
+  vars="h=200:2000:100"
+  enunciado="Un satélite da vueltas en una órbita circular a [[h]] km de altura sobre la superficie de la Tierra. ¿Cuánta rapidez **adicional** (en m/s) necesita para escapar de la gravedad terrestre? ($R_T = 6371$ km, $G M_T = 3.986\times 10^{14}$ m³/s²)"
+  respuesta="(sqrt(2)-1)*sqrt(3.986e14/((6371+h)*1000))"
+  unidad="\text{m/s}"
+  pistas="El radio de la órbita es $r = R_T + h$, medido desde el centro de la Tierra y en metros. || La rapidez orbital es $v_{orb} = \sqrt{GM/r}$ y la de escape es $\sqrt{2}\,v_{orb}$. Te piden la **diferencia**: $\Delta v = (\sqrt{2} - 1)\,v_{orb}$."
+  solucion="$r = [[= 6371 + h|0]]\un{km} = [[= (6371+h)*1000|0]]\un{m}$. || $v_{orb} = \sqrt{\dfrac{3.986\times 10^{14}}{[[= (6371+h)*1000|0]]}} \approx [[= sqrt(3.986e14/((6371+h)*1000))]]\un{m/s}$. || $\Delta v = (\sqrt{2} - 1)\,v_{orb} = 0.4142\,v_{orb} \approx [[= (sqrt(2)-1)*sqrt(3.986e14/((6371+h)*1000))]]\un{m/s}$."
+  errores="sqrt(2)*sqrt(3.986e14/((6371+h)*1000)) :: Calculaste la rapidez **total** de escape. El problema pide la adicional: réstale la rapidez orbital. || (sqrt(2)-1)*sqrt(3.986e14/(h*1000)) :: Usaste sólo la altura. El radio se mide desde el centro de la Tierra: $r = R_T + h$. || sqrt(3.986e14/((6371+h)*1000)) :: Esa es la rapidez orbital; la diferencia con la de escape es $(\sqrt{2} - 1)\,v_{orb}$."
+/>
+
+<Ejercicio
+  titulo="Lanzamiento vertical desde la Luna"
+  nivel="reto"
+  vars="v=1000:2200:200"
+  enunciado="Desde la superficie de la Luna se lanza un objeto verticalmente hacia arriba a [[v]] m/s. Sin atmósfera, ¿a qué **altura máxima sobre la superficie** llega, en km? ($G M_L = 4.904\times 10^{12}$ m³/s², $R_L = 1.737\times 10^{6}$ m. Esa rapidez es menor que la de escape, 2376 m/s)."
+  respuesta="(1/(1/1.737e6 - v**2/(2*4.904e12)) - 1.737e6)/1000"
+  unidad="\text{km}"
+  pistas="Usa la conservación de la energía por unidad de masa: en el punto más alto, $v = 0$. Entonces $\tfrac12 v^2 - \dfrac{GM}{R} = -\dfrac{GM}{r_{max}}$. || Despeja $\dfrac{1}{r_{max}} = \dfrac{1}{R} - \dfrac{v^2}{2GM}$, invierte la fracción para obtener $r_{max}$ y **resta $R$** para tener la altura sobre el suelo."
+  solucion="Conservación de la energía (por unidad de masa): $\tfrac12 v^2 - \dfrac{GM}{R} = -\dfrac{GM}{r_{max}}$. || Dividimos entre $-GM$: $\dfrac{1}{r_{max}} = \dfrac{1}{R} - \dfrac{v^2}{2GM}$. || $\dfrac{1}{R} = [[= 1/1.737e6]]\un{1/m}$ y $\dfrac{v^2}{2GM} = [[= v**2/(2*4.904e12)]]\un{1/m}$. || $r_{max} = \dfrac{1}{\,[[= 1/1.737e6 - v**2/(2*4.904e12)]]\,} \approx [[= 1/(1/1.737e6 - v**2/(2*4.904e12))]]\un{m}$ (desde el centro). || Altura: $h = r_{max} - R \approx [[= (1/(1/1.737e6 - v**2/(2*4.904e12)) - 1.737e6)/1000]]\un{km}$."
+  errores="v**2/(2*1.625)/1000 :: Usaste $h = \dfrac{v^2}{2g}$ con $g$ constante. A estas alturas la gravedad ya cambió: hay que usar $E_p = -GMm/r$. || 1/(1/1.737e6 - v**2/(2*4.904e12))/1000 :: Ese $r_{max}$ está medido desde el **centro** de la Luna; te piden la altura sobre la superficie: resta $R_L$."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Explicar por qué la energía total de un satélite en órbita es **negativa** y qué significa «enlazado».
+- [ ] Escribir $E_c$, $E_p$ y $E$ de una órbita circular y decir cómo se relacionan entre sí ($E = -E_c$, $E_p = 2E$).
+- [ ] Deducir $E = -\dfrac{GMm}{2r}$ a partir de $F_g = F_c$ y $E_p = -\dfrac{GMm}{r}$.
+- [ ] Deducir $v_e = \sqrt{\dfrac{2GM}{R}}$ imponiendo $E = 0$.
+- [ ] Demostrar que $v_e = \sqrt{2}\,v_{orb}$ y decir qué quiere decir en términos de energía.
+- [ ] Decidir, dados $v$ y $r$, si un objeto queda en órbita (elíptica o circular), escapa o choca.
+- [ ] Calcular $v_e$ para un cuerpo dado ($M$, $R$) y distinguir la rapidez total de la adicional.
+
+**Siguiente:** en la **1.7 (Satélites naturales)** aplicamos lo de las lecciones anteriores a la Luna: su periodo, su rapidez orbital y el papel que juega en las mareas.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: la energía de un balín que baja una rampa.** Material: una canaleta curva o una regla con ranura, un balín, cinta métrica, papel carbón y una mesa.
+
+1. Coloca la rampa con su extremo inferior horizontal en el borde de la mesa. Mide la altura $h$ desde donde sueltas el balín hasta la mesa y la altura $H$ de la mesa al piso.
+2. Suelta el balín y mide el alcance horizontal $x$ en el piso (marca con papel carbón; repite 5 veces y promedia).
+3. Calcula la rapidez de salida con el vuelo: el tiempo de caída es $t = \sqrt{2H/g}$ y $v = x/t$. Compárala con la que predice la energía **sin pérdidas**: $v = \sqrt{2gh}$.
+4. Discute: la medida sale menor. ¿Adónde se fue la energía? (Fricción y, sobre todo, el balín **gira**: un balín macizo que rueda sin deslizar tiene $v = \sqrt{\tfrac{10}{7}gh}$, o sea un 85 % de $\sqrt{2gh}$.)
+
+**Idea para conectar:** esto es conservación de energía $E_p \to E_c$ con $g$ constante. La clase de hoy es lo mismo pero con $E_p = -GMm/r$, porque $g$ ya no es constante.
+
+**Variables a controlar:** misma posición de suelta, mismo balín, superficie limpia y misma persona midiendo.
+
+**Preguntas de cierre:** ¿por qué la velocidad de escape no depende de la masa del cohete? (Porque en $E = 0$ la masa se cancela). Si un planeta tuviera el doble de masa pero el mismo radio, ¿cuántas veces mayor sería $v_e$? (Un factor $\sqrt{2} \approx 1.41$).
+
+**Para quien va adelantado:** que calcule el radio al que tendría que comprimirse la Tierra para que su velocidad de escape fuera $c = 3.00\times 10^{8}$ m/s ($R = 2GM/c^2 \approx 8.9$ mm; es la idea de un agujero negro, aunque la descripción correcta requiere relatividad general).
+
+</NotaAsesor>

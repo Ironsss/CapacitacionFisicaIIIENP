@@ -1,0 +1,195 @@
+---
+/** Sistema Tierra-Luna visto desde el polo norte: distancia ajustable, periodo, fases y protuberancias de marea. */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-tl>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Tierra y Luna: distancia, periodo, fases y mareas</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas aria-label="Vista desde arriba de la Tierra y la Luna, con la dirección del Sol, las protuberancias de marea y la fase de la Luna"></canvas>
+      <div class="sim-leyenda">
+        <span><i style="background:#f2c94c"></i> Sol (muy lejos, de ese lado)</span>
+        <span><i style="background:#1c7ed6"></i> protuberancias de marea (exageradas)</span>
+        <span><i style="background:#e03131"></i> punto fijo en la cara lunar que mira a la Tierra</span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Distancia $r$ (hipotética)`)} /></span> <output data-out="d"></output></span>
+        <input type="range" min="3" max="8" step="0.001" value="3.844" data-in="d" />
+      </label>
+      <label class="sim-slider">
+        <span><span>Rapidez de la animación</span> <output data-out="v"></output></span>
+        <input type="range" min="1" max="15" step="0.5" value="3" data-in="v" />
+      </label>
+
+      <div class="sim-toggles">
+        <label><input type="checkbox" checked data-ver="mareas" /> Mareas</label>
+        <label><input type="checkbox" checked data-ver="cara" /> Cara fija</label>
+        <label><input type="checkbox" checked data-ver="orbita" /> Órbita</label>
+      </div>
+
+      <div class="sim-botones">
+        <button type="button" class="btn" data-btn="pausa">⏸ Pausa</button>
+        <button type="button" class="btn" data-btn="real">🌙 Distancia real</button>
+        <button type="button" class="btn" data-btn="reset">↺ Reiniciar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto } from '../lib/lienzo';
+
+  const GM = 6.674e-11 * 5.972e24; // m³/s²
+  const D_REAL = 3.844; // ×10⁸ m
+  const ANIO = 365.25; // días
+
+  document.querySelectorAll<HTMLElement>('[data-sim-tl]').forEach((raiz) => {
+    const canvas = raiz.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const inD = raiz.querySelector<HTMLInputElement>('[data-in="d"]')!;
+    const inV = raiz.querySelector<HTMLInputElement>('[data-in="v"]')!;
+    const ver = (k: string) => raiz.querySelector<HTMLInputElement>(`[data-ver="${k}"]`)!.checked;
+    const btnPausa = raiz.querySelector<HTMLButtonElement>('[data-btn="pausa"]')!;
+
+    let st: ReturnType<typeof lienzo> | null = null;
+    let t = 0; // días transcurridos
+    let phi = 0; // ángulo de la Luna alrededor de la Tierra (rad)
+    let pausa = false;
+    let visible = true;
+    let ultimo = 0;
+
+    // Periodo sideral (días) con T = 2π√(r³/GM), r en 10⁸ m
+    const periodo = (d: number) => (2 * Math.PI * Math.sqrt(Math.pow(d * 1e8, 3) / GM)) / 86400;
+    const TAU = 2 * Math.PI;
+
+    const fase = (psi: number) => {
+      const g = ((psi * 180) / Math.PI + 360) % 360;
+      const nombres = ['Luna nueva', 'Creciente', 'Cuarto creciente', 'Gibosa creciente', 'Luna llena', 'Gibosa menguante', 'Cuarto menguante', 'Menguante'];
+      return nombres[Math.floor(((g + 22.5) % 360) / 45)];
+    };
+
+    const dibujar = () => {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      const d = parseFloat(inD.value);
+      const ths = (TAU * t) / ANIO; // dirección del Sol (se mueve ~1° por día en el marco de la Tierra)
+      const psi = phi - ths; // elongación: 0 = luna nueva
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = h / 2, med = Math.min(w, h) / 2;
+      const rOrb = (d / 8) * 0.78 * med;
+
+      if (ver('orbita')) {
+        ctx.setLineDash([4, 6]); ctx.strokeStyle = col.medio; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(cx, cy, rOrb, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+      }
+
+      // Sol: punto en el borde y flecha de luz hacia la Tierra
+      const sx = cx + Math.cos(ths) * med * 0.93, sy = cy + Math.sin(ths) * med * 0.93;
+      ctx.fillStyle = '#f2c94c'; ctx.beginPath(); ctx.arc(sx, sy, 9, 0, TAU); ctx.fill();
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1; ctx.stroke();
+      ctx.strokeStyle = '#f2c94c'; ctx.lineWidth = 2;
+      for (const o of [-1, 0, 1]) {
+        const px = -Math.sin(ths) * o * 16, py = Math.cos(ths) * o * 16;
+        ctx.beginPath(); ctx.moveTo(sx - Math.cos(ths) * 16 + px, sy - Math.sin(ths) * 16 + py); ctx.lineTo(sx - Math.cos(ths) * 44 + px, sy - Math.sin(ths) * 44 + py); ctx.stroke();
+      }
+
+      // Luna: posición y dirección
+      const mx = cx + Math.cos(phi) * rOrb, my = cy + Math.sin(phi) * rOrb;
+
+      // Océanos con dos protuberancias (sobre la línea Tierra-Luna). Exageradas: ∝ 1/r³.
+      const s = Math.pow(D_REAL / d, 3);
+      const aElip = 18 + (ver('mareas') ? Math.min(10, 4 * s) : 0);
+      ctx.fillStyle = '#74c0fc'; ctx.globalAlpha = 0.65;
+      ctx.beginPath(); ctx.ellipse(cx, cy, aElip, 18, phi, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.fillStyle = col.ok; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, TAU); ctx.fill();
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1; ctx.stroke();
+      texto(ctx, 'Tierra', cx, cy + 34, col.texto, { tam: 11, alinear: 'center' });
+
+      // Luna: mitad oscura y mitad iluminada (la que mira al Sol)
+      const RL = 9;
+      ctx.fillStyle = col.medio; ctx.beginPath(); ctx.arc(mx, my, RL, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#f8f0b6'; ctx.beginPath(); ctx.arc(mx, my, RL, ths - Math.PI / 2, ths + Math.PI / 2); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx, my, RL, 0, TAU); ctx.stroke();
+      if (ver('cara')) {
+        // La cara visible siempre apunta a la Tierra: el punto está del lado de la Tierra (rotación sincronizada)
+        ctx.fillStyle = col.mal;
+        ctx.beginPath(); ctx.arc(mx + Math.cos(phi + Math.PI) * 5.5, my + Math.sin(phi + Math.PI) * 5.5, 2.6, 0, TAU); ctx.fill();
+      }
+      texto(ctx, 'Luna', mx + (mx > cx ? 13 : -13), my + 4, col.texto, { tam: 11, alinear: mx > cx ? 'left' : 'right' });
+
+      // Cómo se ve desde la Tierra (esquina)
+      const R = 20, ix = w - 56, iy = R + 24;
+      texto(ctx, "Vista desde la Tierra", w - 8, 14, col.texto, { tam: 11, alinear: "right", peso: 600 });
+      ctx.fillStyle = col.medio; ctx.beginPath(); ctx.arc(ix, iy, R, 0, TAU); ctx.fill();
+      const creciente = ((psi % TAU) + TAU) % TAU < Math.PI;
+      ctx.fillStyle = '#f8f0b6'; ctx.beginPath();
+      ctx.arc(ix, iy, R, creciente ? -Math.PI / 2 : Math.PI / 2, creciente ? Math.PI / 2 : (3 * Math.PI) / 2); ctx.closePath(); ctx.fill();
+      const c = Math.cos(psi);
+      ctx.fillStyle = c > 0 ? col.medio : '#f8f0b6';
+      ctx.beginPath(); ctx.ellipse(ix, iy, Math.max(0.5, R * Math.abs(c)), R, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(ix, iy, R, 0, TAU); ctx.stroke();
+      texto(ctx, fase(psi), ix, iy + R + 15, col.texto, { tam: 11, alinear: 'center' });
+    };
+
+    const calcular = () => {
+      const d = parseFloat(inD.value);
+      const r = d * 1e8;
+      const T = periodo(d);
+      const v = Math.sqrt(GM / r);
+      const s = Math.pow(D_REAL / d, 3);
+      raiz.querySelector('[data-out="d"]')!.textContent = `${d.toFixed(3)}×10⁸ m`;
+      raiz.querySelector('[data-out="v"]')!.textContent = `${parseFloat(inV.value).toFixed(1)} días/s`;
+      const n = (x: number) => numTex(x, 3);
+      const filas = [
+        `T = 2\\pi\\sqrt{\\dfrac{r^3}{GM}} = 2\\pi\\sqrt{\\dfrac{(${n(r)})^3}{${n(GM)}}} = ${n(T * 86400)}\\un{s} = ${n(T)}\\text{ días}`,
+        `v = \\sqrt{\\dfrac{GM}{r}} = ${n(v)}\\un{m/s}\\approx ${(v / 1000).toFixed(2)}\\un{km/s}`,
+        `\\dfrac{T^2}{r^3} = ${n(Math.pow(T * 86400, 2) / Math.pow(r, 3))}\\un{s^2/m^3}\\quad\\text{(siempre la misma: }4\\pi^2/GM\\text{)}`,
+        `\\text{Marea (relativa a la real)}\\;\\propto\\; \\dfrac{1}{r^3} \\;\\Rightarrow\\; \\left(\\dfrac{3.844}{${d.toFixed(3)}}\\right)^3 = ${n(s)}`,
+      ];
+      const ths = (TAU * t) / ANIO, psi = phi - ths;
+      const ilum = (1 - Math.cos(psi)) / 2;
+      raiz.querySelector('[data-calc]')!.innerHTML =
+        filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('') +
+        `<div class="calc-texto">Día <strong>${t.toFixed(1)}</strong> · fase: <strong>${fase(psi)}</strong> · iluminada: <strong>${(ilum * 100).toFixed(0)} %</strong> · el ciclo de fases tarda ${(1 / (1 / T - 1 / ANIO)).toFixed(1)} días con esta distancia.</div>`;
+    };
+
+    const reinicio = () => { t = 0; phi = 0; calcular(); dibujar(); };
+
+    inD.addEventListener('input', () => { calcular(); dibujar(); });
+    inV.addEventListener('input', calcular);
+    raiz.querySelectorAll<HTMLInputElement>('[data-ver]').forEach((el) => el.addEventListener('change', dibujar));
+    btnPausa.addEventListener('click', () => { pausa = !pausa; btnPausa.textContent = pausa ? '▶ Reanudar' : '⏸ Pausa'; });
+    raiz.querySelector('[data-btn="real"]')!.addEventListener('click', () => { inD.value = String(D_REAL); calcular(); dibujar(); });
+    raiz.querySelector('[data-btn="reset"]')!.addEventListener('click', reinicio);
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
+
+    st = lienzo(canvas, (w) => Math.round(Math.max(300, Math.min(420, w * 0.8))), () => dibujar());
+    calcular();
+    let acum = 0;
+    const bucle = (ahora: number) => {
+      const dt = Math.min(0.05, (ahora - (ultimo || ahora)) / 1000);
+      ultimo = ahora;
+      if (visible && !pausa) {
+        const dias = dt * parseFloat(inV.value);
+        t += dias;
+        phi = (phi + (TAU / periodo(parseFloat(inD.value))) * dias) % (TAU * 1000);
+        dibujar();
+        acum += dt;
+        if (acum > 0.15) { acum = 0; calcular(); } // el panel se refresca unas 6 veces por segundo
+      } else if (!visible) ultimo = 0;
+      requestAnimationFrame(bucle);
+    };
+    requestAnimationFrame(bucle);
+  });
+</script>
