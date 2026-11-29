@@ -7,9 +7,7 @@ import Formula from '../../components/Formula.astro';
 
 <button id="btn-imprimir" class="btn-imprimir" type="button">Imprimir formulario</button>
 
-<script is:inline>
-  document.getElementById('btn-imprimir').addEventListener('click', function () { window.print(); });
-</script>
+<script is:inline set:html="document.getElementById('btn-imprimir').addEventListener('click', () => window.print());"></script>
 
 Todas las fórmulas de las lecciones, agrupadas por unidad y tema; el título de cada grupo enlaza a la lección donde se deduce. Unidades en SI. Las fórmulas que se repiten en varias lecciones aparecen una sola vez.
 
