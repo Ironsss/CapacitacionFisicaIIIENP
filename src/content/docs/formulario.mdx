@@ -1,0 +1,313 @@
+---
+title: Formulario imprimible
+description: Todas las fórmulas de las unidades 0, 1 y 2 con sus unidades SI y las constantes del curso, listas para imprimir en una o dos hojas.
+---
+
+import Formula from '../../components/Formula.astro';
+
+<button id="btn-imprimir" class="btn-imprimir" type="button">Imprimir formulario</button>
+
+<script is:inline set:html="document.getElementById('btn-imprimir').addEventListener('click', () => window.print());"></script>
+
+Todas las fórmulas de las lecciones, agrupadas por unidad y tema; el título de cada grupo enlaza a la lección donde se deduce. Unidades en SI. Las fórmulas que se repiten en varias lecciones aparecen una sola vez.
+
+## Constantes y datos
+
+<div class="formulario">
+<Formula titulo="Constante de gravitación" expr="G = 6.674\times 10^{-11}\ \dfrac{\text{N}\cdot\text{m}^2}{\text{kg}^2}">lecciones 1.5 a 1.9</Formula>
+<Formula titulo="Gravedad en la superficie" expr="g = 9.8\un{m/s^2}">valor que usan los ejercicios (el cálculo da 9.82)</Formula>
+<Formula titulo="Masa de la Tierra" expr="M_T = 5.972\times 10^{24}\un{kg}">$GM_T = 3.986\times 10^{14}$ m³/s²</Formula>
+<Formula titulo="Radio de la Tierra" expr="R_T = 6.371\times 10^{6}\un{m}">$r = R_T + h$ para un satélite</Formula>
+<Formula titulo="Masa del Sol" expr="M_{\odot} = 1.989\times 10^{30}\un{kg}">kg</Formula>
+<Formula titulo="Masa de la Luna" expr="M_L = 7.348\times 10^{22}\un{kg}">kg</Formula>
+<Formula titulo="Distancia Tierra-Luna" expr="d = 3.844\times 10^{8}\un{m}">entre centros</Formula>
+<Formula titulo="Unidad astronómica" expr="1\text{ UA} = 1.496\times 10^{11}\text{ m}">distancia media Tierra-Sol</Formula>
+<Formula titulo="Velocidad de la luz" expr="c = 3.00\times 10^{8}\un{m/s}">en el vacío</Formula>
+<Formula titulo="Calor específico del agua" expr="c_{\text{agua}} = 4186\ \dfrac{\text{J}}{\text{kg}\cdot{}^\circ\text{C}}">1 cal = 4.186 J</Formula>
+<Formula titulo="Densidad del agua y del aire" expr="\rho_{\text{agua}} = 1000\ \dfrac{\text{kg}}{\text{m}^3},\quad \rho_{\text{aire}} = 1.225\ \dfrac{\text{kg}}{\text{m}^3}">presa (2.4) y viento (2.6)</Formula>
+<Formula titulo="Permitividad del vacío" expr="\varepsilon_0 = 8.85\times 10^{-12}\ \dfrac{\text{F}}{\text{m}}">lección 2.7</Formula>
+<Formula titulo="Conversiones útiles" expr="1\un{kWh} = 3.6\times 10^{6}\un{J},\quad 1\text{ año}\approx 3.156\times 10^{7}\un{s}">km/h ÷ 3.6 = m/s; rpm × 2π/60 = rad/s; 1 eV = 1.602×10⁻¹⁹ J</Formula>
+</div>
+
+## Unidad 0. Herramientas matemáticas
+
+### [0.1 Notación científica y potencias de 10](../unidad-0/0-1-notacion-cientifica/)
+
+<div class="formulario">
+<Formula titulo="Forma" expr="a\times 10^{n},\; 1\le a\lt 10">grande → n positivo; pequeño → n negativo</Formula>
+<Formula titulo="Multiplicar" expr="(a\cdot 10^m)(b\cdot 10^n) = ab\cdot 10^{m+n}">después normaliza</Formula>
+<Formula titulo="Dividir" expr="\dfrac{a\cdot 10^m}{b\cdot 10^n} = \dfrac{a}{b}\cdot 10^{m-n}">se restan los exponentes</Formula>
+<Formula titulo="Potencia" expr="(a\cdot 10^n)^k = a^k\cdot 10^{nk}">el exponente se multiplica</Formula>
+</div>
+
+### [0.3 Despejes - operaciones inversas](../unidad-0/0-3-despejes/)
+
+<div class="formulario">
+<Formula titulo="Regla de oro" expr="\text{lo mismo a ambos lados}">para que la igualdad se mantenga</Formula>
+<Formula titulo="Operaciones inversas" expr="+\leftrightarrow -\quad \times\leftrightarrow\div \quad x^2\leftrightarrow\sqrt{x}">x³ ↔ ∛x</Formula>
+<Formula titulo="Orden" expr="\text{última hecha} \to \text{primera deshecha}">como desenvolver un regalo</Formula>
+<Formula titulo="Incógnita abajo" expr="a = \dfrac{b}{x} \;\Rightarrow\; x = \dfrac{b}{a}">primero súbela multiplicando</Formula>
+</div>
+
+### [0.4 Fracciones y fracciones compuestas](../unidad-0/0-4-fracciones/)
+
+<div class="formulario">
+<Formula titulo="Multiplicar" expr="\dfrac{a}{b}\cdot\dfrac{c}{d} = \dfrac{ac}{bd}">arriba por arriba</Formula>
+<Formula titulo="Dividir (sándwich)" expr="\dfrac{a/b}{c/d} = \dfrac{ad}{bc}">extremos arriba, medios abajo</Formula>
+<Formula titulo="Sumar" expr="\dfrac{a}{b} + \dfrac{c}{d} = \dfrac{ad + bc}{bd}">mismo denominador primero</Formula>
+<Formula titulo="Simplificar" expr="\dfrac{a\,\cancel{k}}{b\,\cancel{k}} = \dfrac{a}{b}">sólo factores comunes</Formula>
+</div>
+
+### [0.5 Potencias y raíces](../unidad-0/0-5-potencias-raices/)
+
+<div class="formulario">
+<Formula titulo="Producto y cociente" expr="a^m a^n = a^{m+n},\quad \dfrac{a^m}{a^n} = a^{m-n}">misma base</Formula>
+<Formula titulo="Exponente cero y negativo" expr="a^0 = 1,\quad a^{-n} = \dfrac{1}{a^n}">negativo = va abajo</Formula>
+<Formula titulo="Productos" expr="(ab)^n = a^n b^n,\quad (a^m)^n = a^{mn}">en sumas, NO</Formula>
+<Formula titulo="Raíces" expr="\sqrt{x} = x^{1/2},\quad \sqrt[3]{x} = x^{1/3}">deshacen ² y ³</Formula>
+</div>
+
+### [0.6 Proporcionalidad](../unidad-0/0-6-proporcionalidad/)
+
+<div class="formulario">
+<Formula titulo="Regla general" expr="y\propto x^n,\; x\to kx \;\Rightarrow\; y\to k^n y">funciona con n negativo y fraccionario</Formula>
+<Formula titulo="Inverso del cuadrado" expr="y\propto\dfrac{1}{x^2}">doble → ¼; triple → 1/9</Formula>
+<Formula titulo="Cúbica" expr="y\propto x^3">doble → ×8</Formula>
+<Formula titulo="Kepler" expr="T\propto r^{3/2}">r × 4 → T × 8</Formula>
+</div>
+
+### [0.7 Ángulos, radianes y trigonometría](../unidad-0/0-7-angulos-trigonometria/)
+
+<div class="formulario">
+<Formula titulo="Radianes" expr="180^\circ = \pi\text{ rad}">θ = s/r</Formula>
+<Formula titulo="Componentes" expr="F_x = F\cos\theta,\; F_y = F\operatorname{sen}\theta">θ medido desde el eje x</Formula>
+<Formula titulo="Ángulo a partir de catetos" expr="\theta = \tan^{-1}\left(\dfrac{\text{op}}{\text{ady}}\right)">tecla tan⁻¹</Formula>
+<Formula titulo="Corriente alterna" expr="V = V_0\operatorname{sen}(\omega t)">ω = 2πf; calculadora en RAD</Formula>
+</div>
+
+### [0.8 Vectores y diagramas de cuerpo libre](../unidad-0/0-8-vectores/)
+
+<div class="formulario">
+<Formula titulo="Componentes" expr="A_x = A\cos\theta,\; A_y = A\operatorname{sen}\theta">θ desde el eje x</Formula>
+<Formula titulo="Suma" expr="R_x = A_x + B_x,\; R_y = A_y + B_y">x con x, y con y</Formula>
+<Formula titulo="Magnitud" expr="R = \sqrt{R_x^2 + R_y^2}">Pitágoras</Formula>
+<Formula titulo="Dirección" expr="\theta_R = \tan^{-1}\left(\dfrac{R_y}{R_x}\right)">ojo con el cuadrante</Formula>
+</div>
+
+### [0.9 Gráficas, pendiente y linealización](../unidad-0/0-9-graficas-linealizacion/)
+
+<div class="formulario">
+<Formula titulo="Recta" expr="y = mx + b">m pendiente, b ordenada al origen</Formula>
+<Formula titulo="Pendiente" expr="m = \dfrac{y_2 - y_1}{x_2 - x_1}">unidades de y entre unidades de x</Formula>
+<Formula titulo="Linealizar" expr="y\propto x^n \Rightarrow \text{graficar } y \text{ contra } x^n">si sale recta, la sospecha es correcta</Formula>
+<Formula titulo="Kepler" expr="T^2 = \dfrac{4\pi^2}{GM}\,a^3">la pendiente da la masa central</Formula>
+</div>
+
+### [0.10 Análisis dimensional y cifras significativas](../unidad-0/0-10-analisis-dimensional/)
+
+<div class="formulario">
+<Formula titulo="Newton" expr="\mathrm{N} = \mathrm{kg\,m/s^2}">de F = ma</Formula>
+<Formula titulo="Joule" expr="\mathrm{J} = \mathrm{N\,m} = \mathrm{kg\,m^2/s^2}">de W = Fd</Formula>
+<Formula titulo="Watt" expr="\mathrm{W} = \mathrm{J/s}">de P = W/t</Formula>
+<Formula titulo="Cifras al multiplicar" expr="\text{las del dato con menos}">redondea sólo al final</Formula>
+</div>
+
+## Unidad 1. Movimiento de satélites
+
+### [1.1 Sistemas de referencia](../unidad-1/1-1-sistemas-referencia/)
+
+<div class="formulario">
+<Formula titulo="MRU" expr="v = \dfrac{d}{t} \;\Rightarrow\; d = v\,t,\quad t = \dfrac{d}{v}">v constante en tamaño y dirección</Formula>
+<Formula titulo="Velocidades entre marcos" expr="v_{\text{respecto a las vías}} = V + u">Si u va en sentido contrario, u es negativa; sólo para rapideces mucho menores que c</Formula>
+<Formula titulo="Fuerza ficticia (marco acelerado)" expr="\vec F_{\text{ficticia}} = -\,m\,\vec a_{\text{marco}}">Apunta al revés de la aceleración del marco</Formula>
+<Formula titulo="Fuerza centrífuga (marco que gira)" expr="F_{\text{cf}} = m\,\omega^2 r = \dfrac{m v^2}{r}">N; hacia afuera; sólo existe en el marco que gira</Formula>
+</div>
+
+### [1.2 Movimiento circular uniforme](../unidad-1/1-2-mcu/)
+
+<div class="formulario">
+<Formula titulo="Frecuencia" expr="f = \dfrac{1}{T}">Hz = vueltas por segundo</Formula>
+<Formula titulo="Velocidad angular" expr="\omega = \dfrac{2\pi}{T} = 2\pi f">rad/s</Formula>
+<Formula titulo="Velocidad tangencial" expr="v = \dfrac{2\pi r}{T} = \omega r">m/s; con ω en rad/s</Formula>
+<Formula titulo="Aceleración centrípeta" expr="a_c = \dfrac{v^2}{r} = \omega^2 r">m/s², apunta al centro</Formula>
+<Formula titulo="Fuerza centrípeta" expr="F_c = m a_c = \dfrac{m v^2}{r}">N; es el papel de una fuerza real</Formula>
+<Formula titulo="Arco y ángulo" expr="s = \theta\, r">θ en radianes; 2π rad = 360°</Formula>
+</div>
+
+### [1.3 Leyes de Kepler](../unidad-1/1-3-leyes-kepler/)
+
+<div class="formulario">
+<Formula titulo="Excentricidad" expr="e = \dfrac{c}{a}">Sin unidades; $0 \le e < 1$; $c$ = distancia del centro a un foco</Formula>
+<Formula titulo="Perihelio y afelio" expr="r_p = a(1-e),\quad r_a = a(1+e)">$r_p + r_a = 2a$</Formula>
+<Formula titulo="Semieje menor" expr="b = a\sqrt{1 - e^2}">Pitágoras: $a^2 = b^2 + c^2$</Formula>
+<Formula titulo="Segunda ley (perihelio y afelio)" expr="r_p\,v_p = r_a\,v_a \;\Rightarrow\; \dfrac{v_p}{v_a} = \dfrac{1+e}{1-e}">Más cerca del Sol, más rápido</Formula>
+<Formula titulo="Tercera ley" expr="T^2 = k\,a^3">$k$ igual para los cuerpos que giran alrededor del mismo centro</Formula>
+<Formula titulo="Tercera ley, en años y UA" expr="T = a^{3/2},\quad a = T^{2/3}">Sólo alrededor del Sol; $T$ en años y $a$ en UA</Formula>
+<Formula titulo="Tercera ley, comparación" expr="T_2 = T_1\left(\dfrac{a_2}{a_1}\right)^{3/2}">No necesita $k$; el mismo centro</Formula>
+</div>
+
+### [1.4 Leyes de Newton](../unidad-1/1-4-leyes-newton/)
+
+<div class="formulario">
+<Formula titulo="Segunda ley" expr="\sum \vec F = m\,\vec a">N = kg·m/s²; la aceleración va con la fuerza neta</Formula>
+<Formula titulo="Peso" expr="P = m\,g">N; g = 9.8 m/s² cerca de la superficie terrestre</Formula>
+<Formula titulo="Tercera ley" expr="\vec F_{A\to B} = -\vec F_{B\to A}">Actúan en cuerpos distintos; no se cancelan</Formula>
+<Formula titulo="Cohete (en vertical)" expr="a = \dfrac{F}{m} - g">Con el eje hacia arriba</Formula>
+</div>
+
+### [1.5 Gravitación universal](../unidad-1/1-5-gravitacion-universal/)
+
+<div class="formulario">
+<Formula titulo="Ley de gravitación" expr="F = \dfrac{G\,M\,m}{r^2}">N; r entre centros; G = 6.674×10⁻¹¹ N·m²/kg²</Formula>
+<Formula titulo="Gravedad a una distancia r" expr="g = \dfrac{G\,M}{r^2}">m/s²; en la superficie r = R; a una altura h, r = R + h</Formula>
+<Formula titulo="Energía potencial gravitacional" expr="E_p = -\dfrac{G\,M\,m}{r}">J; cero en el infinito, siempre negativa</Formula>
+<Formula titulo="Rapidez orbital (circular)" expr="v = \sqrt{\dfrac{G\,M}{r}}">m/s; no depende de la masa del satélite</Formula>
+<Formula titulo="Tercera ley de Kepler" expr="T^2 = \dfrac{4\pi^2}{G\,M}\,r^3">s²; órbita circular de radio r</Formula>
+</div>
+
+### [1.6 Energía de enlace y velocidad de escape](../unidad-1/1-6-energia-enlace/)
+
+<div class="formulario">
+<Formula titulo="Energía cinética orbital" expr="E_c = \dfrac{GMm}{2r}">Sólo en órbita circular</Formula>
+<Formula titulo="Energía potencial gravitacional" expr="E_p = -\dfrac{GMm}{r}">Cero en $r \to \infty$; $r$ al centro</Formula>
+<Formula titulo="Energía total, órbita circular" expr="E = -\dfrac{GMm}{2r} = -E_c">Negativa: sistema enlazado</Formula>
+<Formula titulo="Energía total, caso general" expr="E = \tfrac12 mv^2 - \dfrac{GMm}{r}">Se conserva sin fricción ni motores</Formula>
+<Formula titulo="Rapidez orbital" expr="v_{orb} = \sqrt{\dfrac{GM}{r}}">m/s</Formula>
+<Formula titulo="Velocidad de escape" expr="v_e = \sqrt{\dfrac{2GM}{R}} = \sqrt{2}\,v_{orb}">Sin importar la masa del objeto</Formula>
+</div>
+
+### [1.7 Satélites naturales](../unidad-1/1-7-satelites-naturales/)
+
+<div class="formulario">
+<Formula titulo="Periodo orbital" expr="T = 2\pi\sqrt{\dfrac{r^3}{GM}}">$r$ al centro de $M$; en segundos</Formula>
+<Formula titulo="Tercera ley de Kepler" expr="\dfrac{T^2}{r^3} = \dfrac{4\pi^2}{GM}">Igual para todos los satélites del mismo cuerpo</Formula>
+<Formula titulo="Rapidez orbital" expr="v = \sqrt{\dfrac{GM}{r}} = \dfrac{2\pi r}{T}">m/s</Formula>
+<Formula titulo="Periodo sinódico" expr="\dfrac{1}{T_{\text{sin}}} = \dfrac{1}{T_{\text{sid}}} - \dfrac{1}{T_{\text{año}}}">Ciclo de fases (si ambos giran en el mismo sentido)</Formula>
+<Formula titulo="Aceleración de marea" expr="a_{\text{marea}} \approx \dfrac{2GM\,R_T}{d^3}">Aproximación para $R_T \ll d$</Formula>
+</div>
+
+### [1.8 Satélites artificiales](../unidad-1/1-8-satelites-artificiales/)
+
+<div class="formulario">
+<Formula titulo="Rapidez orbital" expr="v = \sqrt{\dfrac{GM_T}{r}}">m/s; $r = R_T + h$ desde el centro</Formula>
+<Formula titulo="Periodo orbital" expr="T = 2\pi\sqrt{\dfrac{r^3}{GM_T}}">s; tercera ley de Kepler</Formula>
+<Formula titulo="Tercera ley (forma cuadrada)" expr="T^2 = \dfrac{4\pi^2}{GM_T}\,r^3">sirve para $T^2/r^3$ constante</Formula>
+<Formula titulo="Radio de una órbita con periodo T" expr="r = \sqrt[3]{\dfrac{GM_T\,T^2}{4\pi^2}}">raíz cúbica; luego $h = r - R_T$</Formula>
+<Formula titulo="Órbita geoestacionaria" expr="T = 86\,164\text{ s}\;\Rightarrow\; r \approx 42\,163\text{ km},\; h \approx 35\,792\text{ km}">sólo sobre el ecuador</Formula>
+<Formula titulo="Aceleración del satélite" expr="a_c = \dfrac{GM_T}{r^2} = \dfrac{v^2}{r}">m/s²; apunta al centro</Formula>
+</div>
+
+### [1.9 El Sistema Solar](../unidad-1/1-9-sistema-solar/)
+
+<div class="formulario">
+<Formula titulo="Masa del cuerpo central" expr="M = \dfrac{4\pi^2 r^3}{G\,T^2}">kg; $r$ en m, $T$ en s</Formula>
+<Formula titulo="Tercera ley (Sistema Solar)" expr="T^2 = a^3">$T$ en años, $a$ en UA</Formula>
+<Formula titulo="Tercera ley (general)" expr="\dfrac{T^2}{a^3} = \dfrac{4\pi^2}{GM}">constante para el mismo cuerpo central</Formula>
+<Formula titulo="Unidad astronómica" expr="1\text{ UA} = 1.496\times 10^{11}\text{ m}">distancia media Tierra-Sol</Formula>
+<Formula titulo="Escala de una maqueta" expr="\text{tamaño en maqueta} = \text{tamaño real}\times\dfrac{D_{\text{maqueta}}}{D_{\text{real}}}">factor único para todo</Formula>
+</div>
+
+## Unidad 2. Generación de energía eléctrica
+
+### [2.0 Puente · Electricidad básica](../unidad-2/2-0-puente-electricidad/)
+
+<div class="formulario">
+<Formula titulo="Corriente" expr="I = \dfrac{q}{t}">A = C/s; sentido convencional del + al −</Formula>
+<Formula titulo="Voltaje" expr="V = \dfrac{E}{q}">V = J/C</Formula>
+<Formula titulo="Ley de Ohm" expr="V = I\,R">V = A·Ω; sólo para materiales óhmicos</Formula>
+<Formula titulo="Potencia eléctrica" expr="P = V\,I">W = V·A = J/s</Formula>
+<Formula titulo="Potencia con la resistencia" expr="P = I^2 R = \dfrac{V^2}{R}">Útil cuando no conoces V o I</Formula>
+<Formula titulo="Campo de un cable (curiosos)" expr="B = \dfrac{2\times10^{-7}\,I}{d}">T; cable largo y recto</Formula>
+</div>
+
+### [2.1 Plantas generadoras y transmisión](../unidad-2/2-1-plantas-transmision/)
+
+<div class="formulario">
+<Formula titulo="Corriente de la línea" expr="I = \dfrac{P}{V}">A, con P en W y V en V</Formula>
+<Formula titulo="Pérdida en la línea" expr="P_{perd} = I^2 R = \dfrac{P^2 R}{V^2}">W; baja con V², sube con R</Formula>
+<Formula titulo="Fracción perdida" expr="\dfrac{P_{perd}}{P} = \dfrac{P\,R}{V^2}">Sin unidades; multiplícala por 100 para tener %</Formula>
+<Formula titulo="Transformador ideal (tensiones)" expr="\dfrac{V_1}{V_2} = \dfrac{N_1}{N_2}">Más vueltas, más tensión</Formula>
+<Formula titulo="Transformador ideal (potencia)" expr="V_1 I_1 = V_2 I_2 \;\Rightarrow\; \dfrac{I_1}{I_2} = \dfrac{N_2}{N_1}">Lo que sube en V, baja en I</Formula>
+</div>
+
+### [2.2 Ley de Faraday e inducción electromagnética](../unidad-2/2-2-ley-faraday/)
+
+<div class="formulario">
+<Formula titulo="Flujo magnético" expr="\Phi = BA\cos\theta">Wb = T·m²; θ es el ángulo entre B y la normal de la espira</Formula>
+<Formula titulo="Ley de Faraday" expr="\varepsilon = -N\,\dfrac{\Delta\Phi}{\Delta t}">V; el signo menos es la ley de Lenz</Formula>
+<Formula titulo="Generador de espira" expr="\varepsilon = NBA\omega\sin\omega t">V; ω en rad/s</Formula>
+<Formula titulo="Fem máxima" expr="\varepsilon_{\max} = NBA\omega = 2\pi f\,NBA">V</Formula>
+<Formula titulo="Frecuencia angular" expr="\omega = 2\pi f = \dfrac{2\pi}{T}">60 Hz → 377 rad/s</Formula>
+<Formula titulo="Valor eficaz" expr="\varepsilon_{\text{ef}} = \dfrac{\varepsilon_{\max}}{\sqrt{2}}">127 V ↔ pico de 179.6 V</Formula>
+</div>
+
+### [2.3 Calor, trabajo y conservación de la energía](../unidad-2/2-3-calor-trabajo/)
+
+<div class="formulario">
+<Formula titulo="Trabajo" expr="W = Fd\cos\theta">J = N·m; θ entre la fuerza y el desplazamiento</Formula>
+<Formula titulo="Trabajo al levantar" expr="W = mgh">J; es la energía potencial que gana el objeto</Formula>
+<Formula titulo="Calor" expr="Q = mc\,\Delta T">J; c en J/(kg·°C)</Formula>
+<Formula titulo="Calor específico del agua" expr="c = 4186\ \dfrac{\text{J}}{\text{kg}\cdot{}^\circ\text{C}}">= 1 cal/(g·°C)</Formula>
+<Formula titulo="Caloría y joule" expr="1\text{ cal} = 4.186\text{ J}">1 Cal = 1 kcal = 4186 J</Formula>
+<Formula titulo="Primera ley" expr="\Delta U = Q - W">Q entra (+); W lo hace el sistema (+)</Formula>
+</div>
+
+### [2.4 Transformaciones de energía](../unidad-2/2-4-transformaciones-energia/)
+
+<div class="formulario">
+<Formula titulo="Energía cinética" expr="E_c = \dfrac{1}{2}\,m\,v^2">J; la rapidez va al cuadrado</Formula>
+<Formula titulo="Energía potencial gravitacional" expr="E_p = m\,g\,h">J; h desde el nivel cero que elijas</Formula>
+<Formula titulo="Conservación de la energía mecánica" expr="E_c + E_p = \text{constante}">Sin fricción; con fricción, la diferencia se vuelve calor</Formula>
+<Formula titulo="Rapidez de caída libre" expr="v = \sqrt{2\,g\,h}">No depende de la masa</Formula>
+<Formula titulo="Potencia" expr="P = \dfrac{E}{t}">W = J/s</Formula>
+<Formula titulo="Potencia de una presa" expr="P = \rho\,g\,Q\,h\,\eta">W; ρ = 1000 kg/m³, Q en m³/s, η como fracción</Formula>
+</div>
+
+### [2.5 Máquinas y eficiencia](../unidad-2/2-5-maquinas-eficiencia/)
+
+<div class="formulario">
+<Formula titulo="Eficiencia" expr="\eta = \dfrac{E_{\text{útil}}}{E_{\text{entrada}}} = \dfrac{P_{\text{útil}}}{P_{\text{entrada}}}">Sin unidades; $0<\eta<1$</Formula>
+<Formula titulo="Conservación de la energía en una máquina" expr="E_{\text{entrada}} = E_{\text{útil}} + E_{\text{pérdidas}}">Las pérdidas son calor en el ambiente</Formula>
+<Formula titulo="Máquina térmica" expr="\eta = \dfrac{W}{Q_c} = 1 - \dfrac{Q_f}{Q_c}">$W = Q_c - Q_f$</Formula>
+<Formula titulo="Límite de Carnot" expr="\eta_{\text{Carnot}} = 1 - \dfrac{T_f}{T_c}">¡Temperaturas en kelvin!</Formula>
+<Formula titulo="De °C a K" expr="T(\text{K}) = T(^\circ\text{C}) + 273.15">Se suma, no se multiplica</Formula>
+</div>
+
+### [2.6 Tipos de energía](../unidad-2/2-6-tipos-energia/)
+
+<div class="formulario">
+<Formula titulo="Potencia del viento" expr="P = \tfrac12\,\rho\,A\,v^3">W; $\rho = 1.225$ kg/m³; $A = \pi D^2/4$</Formula>
+<Formula titulo="Límite de Betz" expr="P_{\max} = \tfrac{16}{27}\cdot\tfrac12\rho A v^3 \approx 0.593\,\tfrac12\rho A v^3">Tope teórico; lo real es menor</Formula>
+<Formula titulo="Panel solar (de frente)" expr="P = G\,A\,\eta">W; $G \approx 1000$ W/m² es valor típico</Formula>
+<Formula titulo="Con ángulo de incidencia" expr="P = G\,A\,\eta\cos\theta">$\theta$ entre los rayos y la normal</Formula>
+<Formula titulo="Equivalencia masa-energía" expr="E = m\,c^2 \;\Rightarrow\; m = \dfrac{E}{c^2}">$c = 3.00\times 10^8$ m/s</Formula>
+<Formula titulo="Energía y potencia" expr="E = P\,t">J si $P$ en W y $t$ en s</Formula>
+</div>
+
+### [2.7 Materiales piezoeléctricos](../unidad-2/2-7-piezoelectricos/)
+
+<div class="formulario">
+<Formula titulo="Efecto directo (carga)" expr="Q = d\,F">C; $d$ del cuarzo $\approx 2.3$ pC/N</Formula>
+<Formula titulo="Tensión del cristal" expr="V = \dfrac{Q}{C} = \dfrac{d}{C}\,F">V; proporcional a $F$ mientras ésta cambia</Formula>
+<Formula titulo="Capacitor de placas paralelas" expr="C = \dfrac{\varepsilon_0\,\varepsilon_r\,A}{h}">F; $\varepsilon_0 = 8.85\times 10^{-12}$ F/m</Formula>
+<Formula titulo="Divisor de frecuencia" expr="f_n = \dfrac{f_0}{2^n}">$f_0 = 2^{15} = 32\,768$ Hz; $n = 15$ da 1 Hz</Formula>
+<Formula titulo="Trabajo mecánico" expr="W = F\,d">J; fuerza por desplazamiento</Formula>
+</div>
+
+### [2.8 Superconductores](../unidad-2/2-8-superconductores/)
+
+<div class="formulario">
+<Formula titulo="Superconductividad" expr="R = 0 \quad (T < T_c)">Con T en kelvin; cada material tiene su $T_c$</Formula>
+<Formula titulo="Celsius a kelvin" expr="T_K = T_C + 273.15">Es una suma, no una multiplicación</Formula>
+<Formula titulo="Potencia disipada" expr="P = I^2 R">W; con R = 0 es cero</Formula>
+<Formula titulo="Levitación (equilibrio)" expr="F_{\text{mag}} = m\,g">La fuerza magnética compensa el peso</Formula>
+</div>
+
+### [2.9 Sustentabilidad](../unidad-2/2-9-sustentabilidad/)
+
+<div class="formulario">
+<Formula titulo="kWh a joules" expr="1\un{kWh} = 3.6\times 10^{6}\un{J}">1000 W × 3600 s</Formula>
+<Formula titulo="Consumo del recibo" expr="C = L_{\text{actual}} - L_{\text{anterior}}">kWh</Formula>
+<Formula titulo="Costo de un aparato" expr="\text{costo} = P\,t\times\text{precio}">P en kW, t en h, precio en pesos/kWh</Formula>
+<Formula titulo="Emisiones asociadas" expr="m_{\text{CO}_2} = E\,f">f en kg/kWh; orden de magnitud</Formula>
+</div>
