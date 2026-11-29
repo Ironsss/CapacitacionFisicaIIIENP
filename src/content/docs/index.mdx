@@ -17,6 +17,8 @@ hero:
 ---
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import logo from '../../assets/cognitgar-logo.png';
 
 ## El curso
 
@@ -51,3 +53,20 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 <LinkCard title="Empieza por la Unidad 0" description="Las 10 herramientas matemáticas: de la notación científica a pesar el Sol con una gráfica." href="unidad-0/" />
 <LinkCard title="Lección modelo: 1.2 Movimiento circular uniforme" description="¿Qué tan rápido va la Estación Espacial? Simulación, deducción de a = v²/r y 5 ejercicios." href="unidad-1/1-2-mcu/" />
 <LinkCard title="Banco de problemas tipo examen" description="24 problemas integradores con valores aleatorios, pistas y solución paso a paso." href="banco-problemas/" />
+
+## Por qué lo creamos
+
+Física III pide álgebra, unidades y gráficas que casi nadie repasa antes de empezar, y los libros suelen dar la fórmula ya hecha. Esta guía existe para que un alumno de la ENP pueda estudiar solo, o con un asesor, sin quedarse atorado en el camino:
+
+- **Cada paso se justifica.** Las deducciones se revelan renglón por renglón y cada despeje dice qué operación se hizo y por qué; si falta una herramienta, la [Unidad 0](unidad-0/) la explica desde cero.
+- **Primero predices, luego ves.** Cada lección empieza con una pregunta y una animación 3D del escenario, para no tener que imaginar lo que la física describe.
+- **Tú manipulas el modelo.** Simulaciones y ejercicios con valores aleatorios te dicen qué te equivocaste, no solo si fallaste.
+- **Pensada para el asesor.** Planes de sesión, preconcepciones y prácticas de laboratorio acompañan a cada lección.
+
+<div class="autoria">
+  <Image src={logo} alt="Logotipo de Cognitgar.ai" />
+  <div>
+    <p><strong>Creado por Cognitgar.ai.</strong> Es un proyecto abierto y gratuito, con todo su código en <a href="https://github.com/Ironsss/CapacitacionFisicaIIIENP">GitHub</a>.</p>
+    <p>Conoce más del equipo en <a href="https://www.linkedin.com/company/cognitgarai/">LinkedIn</a>.</p>
+  </div>
+</div>

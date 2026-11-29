@@ -5,15 +5,16 @@
   --c-ok: #2f9e44;
   --c-mal: #e03131;
   --c-aviso: #f08c00;
-  --sl-color-accent-low: #2a1f4f;
-  --sl-color-accent: #7048e8;
-  --sl-color-accent-high: #d0bfff;
+  /* Marca Cognitgar.ai: azul #3e71b0 (del logo) */
+  --sl-color-accent-low: #13243a;
+  --sl-color-accent: #5b94d6;
+  --sl-color-accent-high: #b9d2f0;
   --radio: 0.75rem;
 }
 :root[data-theme='light'] {
-  --sl-color-accent-low: #e5dbff;
-  --sl-color-accent: #6741d9;
-  --sl-color-accent-high: #3b1f8f;
+  --sl-color-accent-low: #dde8f6;
+  --sl-color-accent: #3e71b0;
+  --sl-color-accent-high: #1c3d69;
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
@@ -232,3 +233,11 @@
 .e3d-pie { margin-top: .4rem; font-size: .85rem; color: var(--sl-color-gray-2); }
 @media print { .e3d { display: none; } }
 .e3d-estado[hidden] { display: none; }
+
+/* ---------- Bloque de autoría (portada) ---------- */
+.autoria { display: grid; grid-template-columns: auto 1fr; gap: 1.5rem; align-items: center; margin: 2rem 0; padding: 1.5rem;
+  border: 1px solid var(--sl-color-hairline); border-radius: var(--radio); background: var(--sl-color-bg-nav); }
+.autoria img { width: 11rem; height: auto; margin: 0; }
+.autoria p { margin: 0 0 .5rem; }
+@media (max-width: 40rem) { .autoria { grid-template-columns: 1fr; } }
+:root[data-theme='dark'] .autoria img { filter: brightness(1.45) saturate(.9); }

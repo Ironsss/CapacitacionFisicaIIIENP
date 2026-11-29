@@ -1,6 +1,10 @@
+<p align="center"><img src="src/assets/cognitgar-logo.png" alt="Cognitgar.ai" width="260"></p>
+
 # Física III · Guía interactiva
 
 Curso en línea de **Física III** de la Escuela Nacional Preparatoria (ENP-UNAM, clave 1401) para estudiar solo o con un asesor. Cada fórmula se deduce, cada despeje se justifica y cada conversión de unidades se hace a la vista, con simulaciones y ejercicios autocalificables.
+
+**Creado por [Cognitgar.ai](https://www.linkedin.com/company/cognitgarai/).**
 
 **Sitio:** https://ironsss.github.io/CapacitacionFisicaIIIENP/
 

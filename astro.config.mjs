@@ -23,6 +23,9 @@ export default defineConfig({
     starlight({
       title: 'Física III · Guía interactiva',
       description: 'Curso interactivo de Física III (ENP-UNAM, clave 1401): satélites y generación de energía eléctrica, con simulaciones y cada paso explicado.',
+      logo: { src: './src/assets/cognitgar-mark.png', alt: 'Cognitgar.ai' },
+      favicon: '/favicon.png',
+      social: [{ icon: 'linkedin', label: 'Cognitgar.ai en LinkedIn', href: 'https://www.linkedin.com/company/cognitgarai/' }],
       defaultLocale: 'root',
       locales: { root: { label: 'Español', lang: 'es' } },
       customCss: ['katex/dist/katex.min.css', './src/styles/custom.css'],
