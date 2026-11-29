@@ -1,4 +1,4 @@
-import type { Ctx, FabricaEscena } from '../lib/escena3d';
+import type { Ctx, FabricaEscena } from './escena3d';
 
 // Utilidades compartidas por las escenas de la Unidad 2 (no es una escena: no se usa con escena="…").
 export default (() => undefined) as FabricaEscena;

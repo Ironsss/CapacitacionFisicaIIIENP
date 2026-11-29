@@ -1,5 +1,5 @@
 import type { FabricaEscena } from '../lib/escena3d';
-import { luces, suelo } from './2-comun';
+import { luces, suelo } from '../lib/escenas-2-comun';
 
 // Planta generadora -> transformador elevador -> línea de torres -> ciudad (estado: 40 000 V).
 const escena: FabricaEscena = (c) => {

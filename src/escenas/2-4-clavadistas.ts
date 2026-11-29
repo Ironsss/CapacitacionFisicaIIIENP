@@ -1,5 +1,5 @@
 import type { FabricaEscena } from '../lib/escena3d';
-import { luces } from './2-comun';
+import { luces } from '../lib/escenas-2-comun';
 
 // Dos clavadistas (60 kg y 90 kg) saltan, uno después del otro, del mismo acantilado. Cámara lenta (x0.6).
 const escena: FabricaEscena = (c) => {

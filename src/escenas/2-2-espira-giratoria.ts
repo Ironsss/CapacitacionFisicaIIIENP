@@ -1,5 +1,5 @@
 import type { FabricaEscena } from '../lib/escena3d';
-import { luces, suelo } from './2-comun';
+import { luces, suelo } from '../lib/escenas-2-comun';
 
 // Espira girando con rapidez constante entre los polos de un imán (campo B uniforme hacia +x).
 const escena: FabricaEscena = (c) => {

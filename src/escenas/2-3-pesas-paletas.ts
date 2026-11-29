@@ -1,5 +1,5 @@
 import type { FabricaEscena } from '../lib/escena3d';
-import { luces, suelo, tubo } from './2-comun';
+import { luces, suelo, tubo } from '../lib/escenas-2-comun';
 
 // Experimento de Joule: dos pesas bajan, giran unas paletas dentro de agua en un recipiente aislado.
 const escena: FabricaEscena = (c) => {

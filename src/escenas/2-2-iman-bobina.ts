@@ -1,5 +1,5 @@
 import type { FabricaEscena } from '../lib/escena3d';
-import { luces, suelo, tubo } from './2-comun';
+import { luces, suelo, tubo } from '../lib/escenas-2-comun';
 
 // Polo norte de un imán que se acerca a una bobina conectada a un foco. La luz depende de la rapidez del imán.
 const escena: FabricaEscena = (c) => {

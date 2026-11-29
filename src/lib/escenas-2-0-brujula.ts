@@ -1,5 +1,5 @@
-import type { Ctx, FabricaEscena } from '../lib/escena3d';
-import { luces, suelo, tubo } from './2-comun';
+import type { Ctx, FabricaEscena } from './escena3d';
+import { luces, suelo, tubo } from './escenas-2-comun';
 
 // Brújula bajo un cable recto conectado a una pila. Norte = -z, este = +x.
 // Módulo auxiliar de 2-0-brujula-cable y 2-0-brujula-invertida (no se usa directamente).
