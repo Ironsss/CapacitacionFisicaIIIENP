@@ -1,0 +1,159 @@
+---
+/** Calculadora de consumo del hogar: potencia y horas por aparato -> kWh/mes, costo (tarifa ILUSTRATIVA) y CO2 (factor ILUSTRATIVO). */
+---
+
+<section class="sim" data-sim-hogar>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">¿Qué aparatos pesan más en el recibo de tu casa?</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas aria-label="Gráfica de barras con el consumo mensual en kWh de cada aparato"></canvas>
+    </div>
+    <div class="sim-panel">
+      <div class="hg-filas" data-filas></div>
+      <div class="sim-botones">
+        <button type="button" class="btn" data-btn="reset">↺ Valores iniciales</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+  <p class="hg-nota">Tarifa y factor de emisiones <strong>ilustrativos</strong>, no oficiales: sirven para practicar el método. Los valores reales cambian según la tarifa de tu región, el año y la mezcla de generación eléctrica. Se supone un mes de 30 días.</p>
+</section>
+
+<style is:global>
+  [data-sim-hogar] .hg-filas { display: flex; flex-direction: column; gap: 0.55rem; max-height: 26rem; overflow-y: auto; padding-right: 0.3rem; }
+  [data-sim-hogar] .hg-fila { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.5rem; align-items: center; font-size: 0.9rem; }
+  [data-sim-hogar] .hg-fila .hg-nom { font-weight: 600; }
+  [data-sim-hogar] .hg-fila input[type='number'] {
+    width: 5.2rem;
+    padding: 0.15rem 0.3rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--sl-color-gray-5);
+    background: var(--sl-color-bg);
+    color: var(--sl-color-white);
+    font: inherit;
+  }
+  [data-sim-hogar] .hg-fila .hg-h { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.5rem; }
+  [data-sim-hogar] .hg-fila .hg-h input[type='range'] { flex: 1; accent-color: var(--sl-color-accent); min-width: 0; }
+  [data-sim-hogar] .hg-fila .hg-h output { min-width: 4.2rem; text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; color: var(--sl-color-accent-high); }
+  [data-sim-hogar] .hg-nota { font-size: 0.85rem; color: var(--sl-color-gray-3); margin-top: 0.5rem; }
+</style>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-hogar]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+
+    // Aparatos: potencia (W) y horas de uso al día. El refrigerador se anota con horas equivalentes
+    // porque su compresor funciona sólo una parte del tiempo.
+    const INICIAL = [
+      { n: 'Refrigerador (horas equiv.)', P: 150, h: 8 },
+      { n: 'Focos LED (5 de 9 W)', P: 45, h: 5 },
+      { n: 'Televisión', P: 100, h: 4 },
+      { n: 'Computadora portátil', P: 60, h: 5 },
+      { n: 'Ventilador', P: 50, h: 6 },
+      { n: 'Lavadora', P: 500, h: 0.5 },
+      { n: 'Plancha', P: 1000, h: 0.3 },
+      { n: 'Microondas', P: 1200, h: 0.2 },
+      { n: 'Aire acondicionado', P: 1200, h: 0 },
+    ];
+    let ap = INICIAL.map((a) => ({ ...a }));
+    const DIAS = 30;
+    // Tarifa ILUSTRATIVA por rangos (pesos por kWh): no es una tarifa oficial.
+    const RANGOS = [
+      { tope: 75, precio: 1.0, nombre: 'básico' },
+      { tope: 140, precio: 1.3, nombre: 'intermedio' },
+      { tope: Infinity, precio: 3.8, nombre: 'excedente' },
+    ];
+    const FACTOR_CO2 = 0.44; // kg de CO2 por kWh, ILUSTRATIVO (orden de magnitud)
+
+    const kwhMes = (a: { P: number; h: number }) => (a.P / 1000) * a.h * DIAS;
+
+    let est: ReturnType<typeof lienzo> | null = null;
+
+    function dibujar() {
+      if (!est) return;
+      const { ctx, w, h } = est;
+      const col = colores(raiz);
+      ctx.clearRect(0, 0, w, h);
+      const orden = ap.map((a) => ({ n: a.n, k: kwhMes(a) })).sort((x, y) => y.k - x.k);
+      const maxK = Math.max(10, ...orden.map((o) => o.k));
+      const etq = Math.min(170, w * 0.42);
+      const fila = (h - 16) / orden.length;
+      orden.forEach((o, i) => {
+        const y = 8 + i * fila;
+        const largo = Math.max(0, ((w - etq - 64) * o.k) / maxK);
+        ctx.fillStyle = i === 0 && o.k > 0 ? col.a : col.acento;
+        ctx.fillRect(etq, y + fila * 0.15, largo, fila * 0.7);
+        texto(ctx, o.n, etq - 6, y + fila * 0.62, col.texto, { tam: 11, alinear: 'right' });
+        texto(ctx, o.k.toFixed(1), etq + largo + 5, y + fila * 0.62, col.texto, { tam: 11, peso: 700 });
+      });
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(etq, 4); ctx.lineTo(etq, h - 8); ctx.stroke();
+    }
+
+    function calcular() {
+      const total = ap.reduce((s, a) => s + kwhMes(a), 0);
+      const n = (x: number) => numTex(x, 3);
+      const filas: string[] = [];
+      filas.push(`E_{\\text{mes}} = \\sum P\\,t\\,(30) = ${n(total)}\\un{kWh}`);
+      filas.push(`E = ${n(total)}\\un{kWh}\\times 3.6\\times 10^{6}\\,\\dfrac{\\mathrm{J}}{\\mathrm{kWh}} = ${n(total * 3.6e6)}\\un{J}`);
+      // Costo por rangos
+      let resto = total, previo = 0, costo = 0;
+      for (const r of RANGOS) {
+        const cuanto = Math.max(0, Math.min(resto, r.tope - previo));
+        if (cuanto > 0) {
+          filas.push(`\\text{${r.nombre}: } ${n(cuanto)}\\un{kWh}\\times \\$${r.precio.toFixed(2)} = \\$${(cuanto * r.precio).toFixed(2)}`);
+          costo += cuanto * r.precio;
+        }
+        resto -= cuanto; previo = r.tope;
+      }
+      filas.push(`\\text{Costo ilustrativo} = \\$${costo.toFixed(2)}\\ \\text{(sin IVA)}`);
+      filas.push(`\\text{CO}_2 \\approx ${n(total)}\\times ${FACTOR_CO2} = ${n(total * FACTOR_CO2)}\\un{kg}`);
+      q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+    }
+
+    function construirFilas() {
+      const cont = q<HTMLElement>('[data-filas]');
+      cont.innerHTML = '';
+      ap.forEach((a, i) => {
+        const div = document.createElement('div');
+        div.className = 'hg-fila';
+        div.innerHTML =
+          `<span class="hg-nom">${a.n}</span>` +
+          `<label>Potencia <input type="number" min="0" max="5000" step="5" value="${a.P}" data-p="${i}" aria-label="Potencia en watts de ${a.n}" /> W</label>` +
+          `<span class="hg-h"><input type="range" min="0" max="24" step="0.1" value="${a.h}" data-h="${i}" aria-label="Horas al día de ${a.n}" /><output data-oh="${i}">${a.h.toFixed(1)} h/día</output></span>`;
+        cont.appendChild(div);
+      });
+      cont.querySelectorAll<HTMLInputElement>('[data-p]').forEach((el) =>
+        el.addEventListener('input', () => {
+          const v = parseFloat(el.value);
+          ap[Number(el.dataset.p)].P = isFinite(v) && v >= 0 ? v : 0;
+          calcular(); dibujar();
+        }));
+      cont.querySelectorAll<HTMLInputElement>('[data-h]').forEach((el) =>
+        el.addEventListener('input', () => {
+          const i = Number(el.dataset.h);
+          ap[i].h = parseFloat(el.value);
+          q<HTMLOutputElement>(`[data-oh="${i}"]`).textContent = `${ap[i].h.toFixed(1)} h/día`;
+          calcular(); dibujar();
+        }));
+    }
+
+    q<HTMLButtonElement>('[data-btn="reset"]').addEventListener('click', () => {
+      ap = INICIAL.map((a) => ({ ...a }));
+      construirFilas(); calcular(); dibujar();
+    });
+
+    construirFilas();
+    calcular();
+    est = lienzo(canvas, () => 9 * 30 + 16, dibujar);
+  });
+</script>

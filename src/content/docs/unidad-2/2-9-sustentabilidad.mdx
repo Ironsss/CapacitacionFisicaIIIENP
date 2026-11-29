@@ -1,0 +1,431 @@
+---
+title: 2.9 Sustentabilidad
+description: Cómo leer un recibo de luz (kWh, tarifas por rangos), cuánto cuesta y cuánto CO₂ implica cada aparato, y con qué criterio evaluar una energía «limpia». Cierre del curso.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimConsumoHogar from '../../../components/SimConsumoHogar.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Distinguir **potencia** (kW) de **energía** (kWh) y pasar de kWh a joules.
+- Leer el consumo de un recibo de luz y calcular su costo con una tarifa por rangos.
+- Calcular cuánta energía, dinero y CO₂ implica usar un aparato un cierto tiempo.
+- Explicar por qué para llamar «limpia» a una energía hay que mirar su ciclo completo y no sólo su operación.
+- Recorrer de principio a fin el hilo de la Unidad 2: de la ley de Faraday al foco de tu casa.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Conversión de unidades y prefijos (0.2), despejes (0.3), notación científica (0.1) y proporcionalidad (0.6). Cada paso trae su enlace 🧰.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (1 a 2 sesiones de 50 min)">
+
+**Programa:** consumo y uso eficiente de la energía eléctrica, impacto ambiental de su generación y evaluación de alternativas sustentables; cierre de la unidad.
+
+**Sesión 1:** pregunta detonadora (8 min) → kWh y recibo (20 min) → simulación del hogar (15 min) → cierre (7 min).
+**Sesión 2 (si hay tiempo):** ciclo de vida y energías limpias (20 min) → repaso del hilo de la Unidad 2 (15 min) → ejercicios (15 min).
+
+**Preconcepciones frecuentes:**
+- "kW y kWh son lo mismo." El kW es **potencia** (qué tan rápido usas energía); el kWh es **energía** (cuánta usaste en total).
+- "El aparato que más potencia tiene es el que más gasta." Depende del **tiempo**: lo que cuenta es $P\times t$.
+- "Una energía renovable no contamina nada." Toda tecnología tiene impactos (fabricación, materiales, uso de suelo, fin de vida). La pregunta correcta es **cuánto y dónde**.
+- "Apagar un foco no sirve de nada." Sirve poco; lo que más pesa en el recibo suelen ser los aparatos de potencia alta que se usan mucho (aire acondicionado, calentadores, refrigerador viejo).
+
+**Pregunta para diagnosticar:** «¿Qué gasta más energía: un foco LED de 9 W encendido todo el día o una plancha usada 20 minutos?» (La plancha.)
+
+**Aviso importante sobre los números de esta lección:** las **tarifas** y el **factor de emisiones** son **ilustrativos**. El factor real de emisiones de la red eléctrica cambia cada año con la mezcla de generación, y las tarifas oficiales cambian con la región y el periodo. Pide a los alumnos que traigan un recibo **real** de su casa para aplicar el método con sus propios datos.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+Cada dos meses llega a casa un recibo de luz. Lo que ahí se mide es el consumo en **kilowatts-hora** (kWh). Quizá has visto que dice algo como «180 kWh». Pero un kilowatt-hora… ¿es una potencia, una energía, una fuerza?
+
+<Predice
+  pregunta="¿Cuál de estas dos cosas gasta más **energía**: un foco LED de 9 W encendido durante las 24 horas, o una plancha de 1000 W usada durante 20 minutos?"
+  opciones="El foco LED, porque está encendido todo el día. || La plancha, aunque se use poco tiempo. || Gastan lo mismo."
+  correcta={1}
+>
+
+Hay que multiplicar potencia por tiempo:
+
+- Foco LED: $9\un{W}\times 24\un{h} = 216\un{Wh} = 0.216\un{kWh}$.
+- Plancha: $1000\un{W}\times \tfrac13\un{h} \approx 333\un{Wh} = 0.333\un{kWh}$.
+
+La plancha gasta más, aunque sólo se use un rato. **La energía depende de la potencia y del tiempo**, y por eso el kWh (que es potencia por tiempo) es la unidad que cobra la compañía de luz.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimConsumoHogar />
+
+**Retos de exploración:**
+
+1. Con los valores iniciales, ¿qué aparato aparece arriba en la gráfica (barra naranja)? ¿Es el de mayor potencia? Compara con la plancha.
+2. Sube el **aire acondicionado** de $0$ a $4$ h/día. ¿Cuánto cambian el total de kWh, el costo y el CO₂? ¿Cómo se explica que el costo suba **mucho más** que proporcionalmente? (Pista: los rangos de la tarifa.)
+3. Cambia la potencia del refrigerador de $150$ W a $80$ W (como si fuera uno más eficiente). ¿Cuántos kWh al mes se ahorran?
+4. Baja las horas de **todo** lo que puedas sin dejar de usar lo importante. ¿Cuál es la reducción que más pesa en el total?
+5. Mide tu propia casa: pon las potencias que vienen en las etiquetas de tus aparatos y tus horas reales de uso. ¿Se parece el total al de tu recibo? (La simulación no incluye todo lo que tienes conectado.)
+
+## 3. Las ideas clave
+
+### 3.1 Potencia contra energía
+
+La **potencia** $P$ dice cuánta energía se usa **por cada segundo**: $P = \dfrac{E}{t}$. Se mide en watts ($1\un{W} = 1\un{J/s}$). La **energía** $E$ dice cuánta se usó **en total**. De la definición, despejando:
+
+<PasoAPaso titulo="De P = E/t a E = P·t" meta="Queremos la energía que gasta un aparato en función de su potencia y del tiempo que funciona.">
+<Paso expr="P = \dfrac{E}{t}" inicio>
+La definición de potencia: energía entre tiempo.
+</Paso>
+<Paso op="\times t" opTexto="en ambos lados" expr="P\,\cam{t} = E" herramienta="0.3">
+La energía $E$ está dividida entre $t$. Lo contrario de dividir es multiplicar: multiplicamos **ambos lados** por $t$. A la derecha, $\dfrac{E}{t}\cdot t = E$.
+</Paso>
+<Paso op="\text{intercambiar lados}" expr="\boxed{E = P\,t}">
+Es la misma igualdad con los lados invertidos. **Interpretación:** doble potencia o doble tiempo significa doble energía.
+</Paso>
+</PasoAPaso>
+
+Si $P$ está en kilowatts y $t$ en horas, la energía sale en **kilowatts-hora**:
+
+$$
+E\,[\text{kWh}] = P\,[\text{kW}]\times t\,[\text{h}]
+$$
+
+### 3.2 El kWh y el joule
+
+El joule ($1\un{J} = 1\un{W\,s}$) es la unidad del SI para la energía, pero es **muy pequeña** para el consumo de una casa. El kWh es más práctico. La relación sale de las conversiones de la 0.2:
+
+<PasoAPaso titulo="¿Cuántos joules son 1 kWh?" meta="Convertimos kW·h a W·s, que es lo mismo que J.">
+<Paso expr="1\un{kWh} = 1\un{kW}\times 1\un{h}" inicio>
+Un kWh es una potencia de un kilowatt mantenida durante una hora.
+</Paso>
+<Paso op="\times 1000" opTexto="kW → W" expr="1\un{kW} = \cam{1000\un{W}}" herramienta="0.2">
+El prefijo «kilo» significa $1000$.
+</Paso>
+<Paso op="\times 3600" opTexto="h → s" expr="1\un{h} = \cam{3600\un{s}}" herramienta="0.2">
+Una hora son $60\times 60 = 3600$ segundos.
+</Paso>
+<Paso op="1000\times 3600" expr="1\un{kWh} = 1000\un{W}\times 3600\un{s} = 3\,600\,000\un{W\,s}" herramienta="0.1">
+Multiplicamos las dos cantidades. Los números son $1000\times 3600 = 3\,600\,000$.
+</Paso>
+<Paso op="1\un{W\,s} = 1\un{J}" expr="\boxed{1\un{kWh} = 3.6\times 10^{6}\un{J}}" herramienta="0.1">
+Un watt por un segundo es un joule. En notación científica: $3\,600\,000 = 3.6\times 10^6$.
+</Paso>
+</PasoAPaso>
+
+### 3.3 Leer un recibo de luz
+
+El recibo de la CFE se emite **cada dos meses** en la mayoría de los hogares (bimestral). Lo esencial para nosotros:
+
+1. **Lectura anterior** y **lectura actual**, tomadas del medidor, en kWh.
+2. **Consumo** = lectura actual − lectura anterior.
+3. **Tarifa por rangos**: los primeros kWh se cobran más baratos y los siguientes, más caros. La idea es cuidar a quien consume poco y desalentar el consumo alto.
+
+<Aside type="caution" title="Las tarifas de esta lección son inventadas para practicar">
+Para que los números sean verificables usamos esta tarifa **ilustrativa** (mensual, sin IVA). **No es** ninguna tarifa oficial vigente: las tarifas reales dependen de la región, la temporada y el año. Para tu casa, usa los precios que vienen en **tu propio recibo**.
+
+| Rango | kWh | Precio ilustrativo |
+| --- | --- | --- |
+| Básico | primeros 75 | 1.00 pesos/kWh |
+| Intermedio | siguientes 65 (del 76 al 140) | 1.30 pesos/kWh |
+| Excedente | del 141 en adelante | 3.80 pesos/kWh |
+</Aside>
+
+Lo importante es la forma de calcular: **cada rango se cobra con su precio** y el total es la suma. No se multiplica todo el consumo por el precio más alto.
+
+### 3.4 Costo de un aparato
+
+Con $E = P\,t$ y el precio por kWh, el costo de usar un aparato es:
+
+$$
+\text{costo} = E\times \text{precio} = P\,[\text{kW}]\times t\,[\text{h}]\times \text{precio}\ \left[\tfrac{\text{pesos}}{\text{kWh}}\right]
+$$
+
+<Aside type="note" title="El precio «marginal»">
+Como la tarifa sube por rangos, el kWh **extra** que consumes cuesta lo que marca **el rango en el que ya estás**. Si ya pasaste de los 140 kWh, cada kWh adicional se cobra a precio de excedente. Por eso un aparato grande pesa mucho más en un hogar que ya consume bastante.
+</Aside>
+
+### 3.5 Emisiones de CO₂ por kWh
+
+Generar electricidad quema combustibles en muchas centrales (gas natural, combustóleo, carbón), y eso emite dióxido de carbono. Para estimar las emisiones asociadas a tu consumo se usa un **factor de emisión**, en kilogramos de CO₂ por cada kWh:
+
+$$
+m_{\text{CO}_2} = E\ [\text{kWh}] \times f\ \left[\tfrac{\text{kg CO}_2}{\text{kWh}}\right]
+$$
+
+<Aside type="caution" title="El factor es un orden de magnitud, no una constante">
+En esta lección usamos $f \approx 0.44\un{kg/kWh}$ como valor **ilustrativo**. El factor verdadero **cambia cada año** según la mezcla eléctrica (cuánto viene de gas, de hidroeléctricas, de eólicas, etc.) y según quién lo calcule. Úsalo para dar una idea del tamaño, no para reportar un dato exacto.
+</Aside>
+
+### 3.6 ¿Qué significa «energía limpia»?
+
+Decir que una central «no emite CO₂ al operar» es cierto para un parque eólico, una planta solar o un reactor nuclear, **pero no es toda la historia**. Para evaluar una energía hay que mirar su **ciclo completo**:
+
+1. **Obtener los materiales** (minería, combustible).
+2. **Fabricar** la tecnología (acero, concreto, silicio, aspas, paneles).
+3. **Operar** la central (aquí es donde suelen verse las diferencias más grandes).
+4. **Desmantelar y manejar los residuos** (aspas, paneles, residuos radiactivos, cenizas).
+
+Y además: el **uso del suelo**, el **agua**, el impacto en **ecosistemas y comunidades**, la **confiabilidad** (el sol y el viento no siempre están, y se requieren respaldo o almacenamiento) y el **costo**.
+
+Los estudios de ciclo de vida que reúne el IPCC dan estos órdenes de magnitud de emisiones de CO₂ equivalente **por kWh generado** (valores medianos aproximados, y varían mucho entre estudios y países):
+
+| Tecnología | g de CO₂ equivalente por kWh (aprox.) |
+| --- | --- |
+| Carbón | 800 – 900 |
+| Gas natural (ciclo combinado) | ≈ 500 |
+| Solar fotovoltaica | decenas (≈ 40 – 50) |
+| Hidroeléctrica | ≈ 25 |
+| Nuclear | ≈ 10 |
+| Eólica | ≈ 10 |
+
+Observa dos cosas. **Primero,** ninguna es cero, porque fabricar la central también tiene emisiones. **Segundo,** la diferencia entre fósiles y no fósiles es muy grande (de 10 a 80 veces), pero cada una tiene **otros** impactos que estas cifras no recogen (residuos radiactivos, inundación de terrenos, uso de suelo). Evaluar con criterio es comparar con todos esos datos, no con una sola columna.
+
+En México hay ejemplos de casi todas: **Laguna Verde** (nuclear), **Cerro Prieto** (geotermia), **La Venta** (eólica, en Oaxaca) y las grandes hidroeléctricas del Grijalva.
+
+<Aside type="tip" title="La energía más limpia es la que no se gasta">
+Antes de preguntar *cómo generar* mejor, pregunta *cuánto necesitamos*. Reducir el consumo y mejorar la eficiencia (lección 2.5) evita emisiones y costos sin construir nada.
+</Aside>
+
+### 3.7 El hilo de la Unidad 2
+
+Así se conectan las lecciones de la unidad. Puedes volver a cualquiera:
+
+1. **Inducción (lección [2.2](../2-2-ley-faraday/)).** Un campo magnético que cambia induce una corriente. Es el principio de **todo generador**.
+2. **Generación y transmisión (lección [2.1](../2-1-plantas-transmision/)).** Una fuente de energía (vapor, agua, viento, calor de la Tierra) mueve una turbina que hace girar un generador, y la electricidad viaja por líneas de alta tensión para bajar las pérdidas $I^2R$.
+3. **Transformaciones y eficiencia (lecciones [2.3](../2-3-calor-trabajo/), [2.4](../2-4-transformaciones-energia/) y [2.5](../2-5-maquinas-eficiencia/)).** La energía se transforma y en cada transformación parte se vuelve calor «inútil». La eficiencia mide cuánta sirve.
+4. **Fuentes y tecnologías ([2.6](../2-6-tipos-energia/), [2.7](../2-7-piezoelectricos/) y [2.8](../2-8-superconductores/)).** Distintos tipos de energía y ideas para aprovechar mejor o perder menos.
+5. **Consumo y sustentabilidad (esta lección).** El final del camino: cuánta energía usas, cuánto cuesta y qué huella deja.
+
+La energía que paga tu recibo es el último eslabón de una cadena en la que **cada paso pierde algo**. Entender la cadena es lo que te permite tomar buenas decisiones.
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Potencia y energía" expr="E = P\,t">J si P en W y t en s; kWh si P en kW y t en h</Formula>
+<Formula titulo="kWh a joules" expr="1\un{kWh} = 3.6\times 10^{6}\un{J}">1000 W × 3600 s</Formula>
+<Formula titulo="Consumo del recibo" expr="C = L_{\text{actual}} - L_{\text{anterior}}">kWh</Formula>
+<Formula titulo="Costo de un aparato" expr="\text{costo} = P\,t\times\text{precio}">P en kW, t en h, precio en pesos/kWh</Formula>
+<Formula titulo="Emisiones asociadas" expr="m_{\text{CO}_2} = E\,f">f en kg/kWh; orden de magnitud</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="1 kWh a joules"
+  inicio="1|kW h"
+  factores="1000|W|1|kW :: 3600|s|1|h :: 1|J|1|W s"
+  porques="Un kilowatt son 1000 watts: «kW» abajo para tacharse. || Una hora son 3600 segundos: «h» abajo. || Un watt por un segundo es un joule: «W s» abajo, «J» arriba."
+  calculo="1\times 1000\times 3600\un{J}"
+  resultado="3.6\times 10^{6}\un{J}"
+/>
+
+<Conversor
+  titulo="20 minutos a horas (la plancha)"
+  inicio="20|min"
+  factores="1|h|60|min"
+  porques="Una hora son 60 minutos. Ponemos «min» abajo para que se tache con el de arriba."
+  calculo="\dfrac{20}{60}\un{h}"
+  resultado="0.333\un{h}"
+/>
+
+<Aside type="tip" title="Cuándo te conviene cada unidad">
+Joules para física y cálculos de energía mecánica o térmica; kWh para consumo eléctrico. Si en un problema aparecen J y kWh juntos, conviértelos a la misma unidad **antes** de operar.
+</Aside>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: La plancha
+
+Una plancha de $1000$ W se usa $20$ minutos al día durante un mes de $30$ días. ¿Cuánta energía gasta? ¿Cuánto cuesta si el kWh marginal cuesta $3.80$ pesos (valor ilustrativo)? ¿Cuántas emisiones de CO₂ implica con el factor ilustrativo de $0.44$ kg/kWh?
+
+<PasoAPaso titulo="Consumo, costo y CO₂ de una plancha">
+<Paso op="1000\un{W} \to 1\un{kW}" expr="P = 1000\un{W} = \cam{1\un{kW}}" inicio herramienta="0.2">
+Pasamos a kilowatts dividiendo entre $1000$, porque el resultado lo queremos en kWh.
+</Paso>
+<Paso op="20\un{min}\times 30" expr="t = \dfrac{20}{60}\un{h/día}\times 30\un{días} = \cam{10\un{h}}" herramienta="0.2">
+Cada día son $\tfrac{20}{60} = 0.333$ h. Multiplicamos por $30$ días: $0.333\times 30 = 10$ h en el mes.
+</Paso>
+<Paso op="E = P\,t" opTexto="sustituimos" expr="E = (1\un{kW})(10\un{h}) = \boxed{10\un{kWh}}">
+Con $P$ en kW y $t$ en h, la energía sale directo en kWh.
+</Paso>
+<Paso op="\times 3.6\times 10^{6}" opTexto="a joules (opcional)" expr="E = 10\times 3.6\times 10^{6}\un{J} = 3.6\times 10^{7}\un{J}" herramienta="0.1">
+Usamos la equivalencia de la sección 3.2: $10\times 3.6 = 36$, y $36\times 10^6 = 3.6\times 10^7$.
+</Paso>
+<Paso op="\times 3.80" opTexto="costo marginal" expr="\text{costo} = (10\un{kWh})\left(3.80\,\dfrac{\text{pesos}}{\text{kWh}}\right) = \boxed{38\text{ pesos}}">
+Los «kWh» se tachan y queda «pesos». Este costo supone que ya estás en el rango de excedente.
+</Paso>
+<Paso op="\times 0.44" opTexto="emisiones" expr="m_{\text{CO}_2} = (10\un{kWh})\left(0.44\,\dfrac{\text{kg}}{\text{kWh}}\right) = \boxed{4.4\un{kg}}">
+Orden de magnitud: unos $4$ kg de CO₂ al mes por planchar.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: Cambiar un foco
+
+Un foco incandescente de $60$ W y un foco LED de $9$ W dan una luz parecida. Se usan $5$ horas al día durante $30$ días. ¿Cuánta energía se ahorra al cambiarlo?
+
+<PasoAPaso titulo="Incandescente contra LED">
+<Paso op="E = P\,t" opTexto="foco incandescente" expr="E_1 = (0.060\un{kW})(5\un{h})(30) = \cam{9\un{kWh}}" inicio herramienta="0.2">
+$60$ W son $0.060$ kW. Las horas del mes: $5\times 30 = 150$ h. Entonces $0.060\times 150 = 9$ kWh.
+</Paso>
+<Paso op="E = P\,t" opTexto="foco LED" expr="E_2 = (0.009\un{kW})(150\un{h}) = \cam{1.35\un{kWh}}" herramienta="0.2">
+$9$ W son $0.009$ kW, y $0.009\times 150 = 1.35$ kWh.
+</Paso>
+<Paso op="E_1 - E_2" opTexto="ahorro" expr="\Delta E = 9 - 1.35 = \boxed{7.65\un{kWh}}">
+Restamos, porque las dos cantidades están en las mismas unidades. Es un ahorro de $85\,\%$ de la energía de ese foco.
+</Paso>
+<Paso op="\times 0.44" opTexto="CO₂ evitado" expr="m = (7.65)(0.44) \approx \boxed{3.4\un{kg}}">
+Por **un solo foco**, en **un solo mes**. Por eso cambiar los focos es una de las medidas más baratas.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: Un recibo con tarifa por rangos
+
+Entre las lecturas del medidor, $12\,480$ kWh y $12\,660$ kWh, hay un consumo de $180$ kWh en el periodo. Con la tarifa **ilustrativa** de la sección 3.3 (mensual), ¿cuánto se paga?
+
+<PasoAPaso titulo="Costo con tarifa por rangos (ilustrativa)">
+<Paso op="12\,660 - 12\,480" expr="C = 12\,660 - 12\,480 = \cam{180\un{kWh}}" inicio>
+El consumo es la diferencia entre la lectura actual y la anterior.
+</Paso>
+<Paso op="\text{rango básico}" expr="75\un{kWh}\times 1.00 = \cam{75.00}\text{ pesos}">
+Los primeros $75$ kWh se cobran al precio del rango básico.
+</Paso>
+<Paso op="\text{rango intermedio}" expr="65\un{kWh}\times 1.30 = \cam{84.50}\text{ pesos}">
+Siguen los siguientes $65$ kWh (del 76 al 140), a su precio.
+</Paso>
+<Paso op="180 - 140 = 40" opTexto="excedente" expr="40\un{kWh}\times 3.80 = \cam{152.00}\text{ pesos}">
+Ya usamos $75 + 65 = 140$ kWh en los dos primeros rangos. Los $180 - 140 = 40$ kWh que sobran son de excedente.
+</Paso>
+<Paso op="\text{sumar}" expr="75.00 + 84.50 + 152.00 = \boxed{311.50\text{ pesos}}">
+Sumamos los tres rangos. **Observa:** los $40$ kWh de excedente (22 % del consumo) cuestan casi la mitad del total (152 de 311.50). Es el precio marginal de la nota de la sección 3.4.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 4: ¿Cuánto cambia el CO₂ según cómo se genere?
+
+Con los órdenes de magnitud de la tabla de la sección 3.6, compara $100$ kWh generados con carbón ($\approx 820$ g/kWh) y con viento ($\approx 11$ g/kWh).
+
+<PasoAPaso titulo="Misma energía, distinta huella">
+<Paso op="820\,\text{g/kWh}\times 100\,\text{kWh}" expr="m_{\text{carbón}} = 82\,000\un{g} = \cam{82\un{kg}}" inicio herramienta="0.2">
+Multiplicamos y pasamos a kilogramos dividiendo entre $1000$.
+</Paso>
+<Paso op="11\,\text{g/kWh}\times 100\,\text{kWh}" expr="m_{\text{viento}} = 1100\un{g} = \cam{1.1\un{kg}}" herramienta="0.2">
+El mismo cálculo con el otro valor.
+</Paso>
+<Paso op="\dfrac{82}{1.1}" expr="\dfrac{82}{1.1} \approx \boxed{75}">
+La diferencia es de unas **75 veces**. Aun así, la eólica no es cero (sección 3.6). Y recuerda que son medianas aproximadas, no cifras exactas.
+</Paso>
+</PasoAPaso>
+
+## 6. Errores típicos
+
+<Aside type="danger" title="Los que más se repiten">
+
+1. **Confundir kW con kWh.** El kW es potencia; el kWh es energía. Un aparato «de 2 kWh» no existe: es de 2 kW.
+2. **Olvidar pasar W a kW** antes de multiplicar por las horas y el precio.
+3. **Aplicar el precio más alto a todo el consumo.** Cada rango se cobra con su precio.
+4. **Mezclar el periodo:** si el consumo es bimestral y la tarifa mensual (o al revés), el resultado queda mal. Revisa qué periodo cubre cada dato.
+5. **Confundir la potencia con el consumo.** Un aparato muy potente usado pocos minutos puede gastar menos que uno pequeño que se queda encendido todo el día.
+6. **Tomar el factor de emisión como constante universal.** Cambia cada año y cada país.
+7. **Decir que algo «no contamina» sólo porque no emite al operar.** Hay que mirar el ciclo completo.
+
+</Aside>
+
+## 7. Practica
+
+<Ejercicio
+  titulo="Energía de un aparato"
+  nivel="básico"
+  vars="P=100:2000:100; t=0.5:6:0.5"
+  enunciado="Un aparato de [[P]] W funciona [[t]] horas al día durante 30 días. ¿Cuántos kWh consume en el mes?"
+  respuesta="P/1000*t*30"
+  unidad="\text{kWh}"
+  pistas="Pasa la potencia a kilowatts dividiendo entre 1000. || $E = P\,t$, con $P$ en kW y $t$ en horas totales. Las horas totales del mes son $t\times 30$."
+  solucion="$P = \dfrac{[[P]]}{1000} = [[= P/1000]]\un{kW}$. || Horas del mes: $[[t]]\times 30 = [[= t*30]]$ h. || $E = P\,t = ([[= P/1000]])([[= t*30]]) \approx [[= P/1000*t*30]]\un{kWh}$."
+  errores="P*t*30 :: Dejaste la potencia en watts: el resultado sale en Wh, no en kWh. || P/1000*t :: Falta multiplicar por los 30 días del mes."
+/>
+
+<Ejercicio
+  titulo="De kWh a joules"
+  nivel="básico"
+  vars="E=1:20:1"
+  enunciado="Una familia consume [[E]] kWh en un día. ¿Cuántos joules son?"
+  respuesta="E*3600000"
+  unidad="\text{J}"
+  pistas="Un kWh equivale a $3.6\times 10^{6}$ J. || Multiplica los kWh por ese factor."
+  solucion="$1\un{kWh} = 3.6\times 10^{6}\un{J}$. || $E = ([[E]])(3.6\times 10^{6}) \approx [[= E*3600000]]\un{J}$."
+  errores="E*3600 :: Usaste 3600, pero eso sería para pasar kW·h a kJ. Un kWh son $3.6\times 10^6$ J. || E/3600000 :: Dividiste en vez de multiplicar: el joule es mucho más pequeño que el kWh."
+/>
+
+<Ejercicio
+  titulo="Costo de usar un aparato"
+  nivel="intermedio"
+  vars="P=500:2000:100; t=1:5:0.5; precio=1:4:0.5"
+  enunciado="Un calentador de [[P]] W se usa [[t]] horas al día durante 30 días. Si el kWh cuesta [[precio]] pesos (valor ilustrativo), ¿cuántos pesos cuesta usarlo en el mes?"
+  respuesta="P/1000*t*30*precio"
+  unidad="\text{pesos}"
+  pistas="Primero la energía del mes en kWh: $E = P\,t$ con $P$ en kW. || Luego multiplica por el precio: costo $= E\times\text{precio}$."
+  solucion="$E = \dfrac{[[P]]}{1000}\times [[t]]\times 30 = [[= P/1000*t*30]]\un{kWh}$. || costo $= ([[= P/1000*t*30]])\times([[precio]]) \approx [[= P/1000*t*30*precio]]$ pesos."
+  errores="P*t*30*precio :: No pasaste la potencia de W a kW, así que sale mil veces más grande. || P/1000*t*precio :: Olvidaste multiplicar por los 30 días."
+/>
+
+<Ejercicio
+  titulo="Un recibo con tarifa por rangos"
+  nivel="intermedio"
+  vars="C=150:300:10"
+  enunciado="Con la tarifa **ilustrativa** de esta lección (75 kWh a 1.00 pesos, los siguientes 65 kWh a 1.30 pesos y el resto a 3.80 pesos), ¿cuánto se paga por un consumo de [[C]] kWh?"
+  respuesta="75*1.0+65*1.3+(C-140)*3.8"
+  unidad="\text{pesos}"
+  pistas="Los primeros dos rangos están completos (75 + 65 = 140 kWh), porque el consumo es mayor a 140. || Los kWh de excedente son $C - 140$. Suma el costo de cada rango."
+  solucion="Básico: $75\times 1.00 = 75.00$ pesos. || Intermedio: $65\times 1.30 = 84.50$ pesos. || Excedente: $([[C]]-140) = [[= C-140]]$ kWh $\times 3.80 = [[= (C-140)*3.8]]$ pesos. || Total $\approx [[= 75*1.0+65*1.3+(C-140)*3.8]]$ pesos."
+  errores="C*3.8 :: Aplicaste el precio de excedente a todo el consumo. Cada rango se cobra con su precio. || C*1.3 :: Usaste un solo precio para todo. La tarifa es por rangos. || 75*1.0+65*1.3+C*3.8 :: Cobraste el excedente sobre todo el consumo; el excedente es sólo lo que pasa de 140 kWh."
+/>
+
+<Ejercicio
+  titulo="CO₂ evitado al cambiar focos"
+  nivel="reto"
+  vars="N=5:20:1"
+  enunciado="Se cambian [[N]] focos incandescentes de 60 W por focos LED de 9 W. Cada uno se usa 5 horas al día, los 365 días del año. Con el factor ilustrativo de 0.44 kg de CO₂ por kWh, ¿cuántos kg de CO₂ se evitan al año?"
+  respuesta="N*(60-9)/1000*5*365*0.44"
+  unidad="\text{kg}"
+  pistas="Cada foco ahorra $60 - 9 = 51$ W. Pásalos a kW. || Energía ahorrada en el año: $N\times 0.051\text{ kW}\times 5\text{ h}\times 365$. Luego multiplica por $0.44$."
+  solucion="Ahorro por foco: $60 - 9 = 51$ W $= 0.051$ kW. || Horas al año: $5\times 365 = 1825$ h. || Energía: $E = ([[N]])(0.051)(1825) \approx [[= N*0.051*1825]]\un{kWh}$. || CO₂: $m = E\times 0.44 \approx [[= N*(60-9)/1000*5*365*0.44]]\un{kg}$."
+  errores="N*(60-9)*5*365*0.44 :: No pasaste la potencia de W a kW. || N*(60-9)/1000*5*30*0.44 :: Usaste 30 días en vez de 365: el problema pide un año. || N*60/1000*5*365*0.44 :: Calculaste el consumo de los focos viejos, no el ahorro. Hay que restar los 9 W del LED."
+/>
+
+## 8. ¿Ya lo dominas?
+
+- [ ] Explicar con tus palabras la diferencia entre kW y kWh.
+- [ ] Deducir $E = Pt$ y pasar kWh a joules explicando de dónde sale el $3.6\times 10^6$.
+- [ ] Calcular el consumo de un aparato en el mes y su costo.
+- [ ] Calcular el costo de un consumo con una tarifa por rangos, sin aplicar el precio más alto a todo.
+- [ ] Estimar las emisiones de CO₂ y explicar por qué el factor es sólo un orden de magnitud.
+- [ ] Dar al menos tres criterios, además de «no emite CO₂ al operar», para evaluar una energía limpia.
+- [ ] Recorrer el hilo de la Unidad 2: inducción, generación, transmisión, eficiencia, consumo.
+
+**Fin del curso.** Tienes ya las herramientas para seguir un fenómeno desde su ley física hasta su efecto en tu casa y en el ambiente. Si algo te quedó dudoso, regresa a la lección correspondiente: sus ejercicios generan valores nuevos cada vez.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre del curso">
+
+**Práctica: la auditoría energética de mi casa.** Material: un recibo de luz **real**, las etiquetas de los aparatos de casa (potencia en W) y una hoja de cálculo o papel.
+
+1. Anotar el consumo del recibo (kWh del periodo) y los precios por rango **que aparecen en ese recibo**.
+2. Hacer una lista de los 8 o 10 aparatos principales con su potencia y las horas de uso estimadas al día.
+3. Calcular los kWh de cada uno y su porcentaje del total. Comparar la suma con el recibo: ¿falta mucho? ¿Qué podría explicar la diferencia? (Aparatos en espera, motores que arrancan, estimaciones de horas.)
+4. Proponer **dos** medidas concretas para bajar el consumo y estimar el ahorro en kWh, pesos y kg de CO₂.
+
+**Variables a controlar:** el periodo del recibo (¿bimestral o mensual?), el mismo mes del año al comparar, y el precio marginal.
+
+**Preguntas de cierre del curso:** ¿Qué eslabón de la cadena (generación, transmisión, uso) te parece que tiene más margen de mejora? ¿Qué le pedirías a una «energía limpia» antes de aceptar ese nombre? ¿Cómo se relaciona lo que viste en la 2.2 (Faraday) con tu recibo?
+
+**Para quien va adelantado:** que investigue la mezcla de generación eléctrica de México del año más reciente y calcule, con ella, un factor de emisión propio (comparándolo con los $0.44$ ilustrativos).
+
+</NotaAsesor>
