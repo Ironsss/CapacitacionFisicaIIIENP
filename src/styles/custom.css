@@ -241,3 +241,4 @@
 .autoria p { margin: 0 0 .5rem; }
 @media (max-width: 40rem) { .autoria { grid-template-columns: 1fr; } }
 :root[data-theme='dark'] .autoria img { filter: brightness(1.45) saturate(.9); }
+.autor { margin: -1rem 0 2rem; padding: 0 1.5rem; font-size: .95rem; color: var(--sl-color-gray-2); }
