@@ -1,0 +1,483 @@
+---
+title: 1.8 Satélites artificiales
+description: Órbitas LEO, MEO y GEO, la rapidez y el periodo de un satélite, y la deducción completa de la altura de la órbita geoestacionaria, con simulación y ejercicios autocalificables.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimConstructorOrbitas from '../../../components/SimConstructorOrbitas.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Explicar por qué un satélite no se cae: **sí cae**, pero la Tierra se le va curvando por debajo.
+- Deducir la rapidez orbital $v = \sqrt{GM_T/r}$ y el periodo $T = 2\pi\sqrt{r^3/(GM_T)}$ a partir de $F_g = F_c$.
+- Distinguir las órbitas LEO, MEO y GEO y decir para qué sirve cada una.
+- **Deducir paso a paso la altura de la órbita geoestacionaria** (unos 35 800 km sobre la superficie).
+- Explicar por qué un satélite geoestacionario sólo puede estar sobre el ecuador.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Esta lección es el punto de llegada de la unidad. Vas a necesitar despejes (0.3), potencias y raíces, incluida la **raíz cúbica** (0.5), notación científica (0.1), conversión de unidades (0.2) y el MCU de la lección <a href="../1-2-mcu/">1.2</a>. La ley de gravitación está en la <a href="../1-5-gravitacion-universal/">1.5</a>.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** contenido conceptual 1.8 (satélites artificiales, órbitas y aplicaciones) y procedimentales 1.12 (control de variables), 1.14 (datos), 1.16 (gráficas) y 1.20 (problemas numéricos).
+
+**Sesión 1:** pregunta detonadora (la antena que no se mueve) y predicción (10 min) → simulación guiada, retos 1 a 3 (15 min) → deducción de $v$ y $T$ (25 min).
+**Sesión 2:** deducción de la órbita geoestacionaria, que es el clímax de la unidad (20 min) → ejemplos de la ISS y de Ciudad de México (10 min) → ejercicios en parejas (15 min) → cierre y repaso en la 1.9 (5 min).
+
+**Preconcepciones frecuentes:**
+- "En el espacio no hay gravedad, por eso flotan." A 400 km la gravedad es todavía de unos $8.7$ m/s², casi el 90 % de la de superficie. Flotan porque **están en caída libre**.
+- "Un satélite necesita motores encendidos para mantenerse en órbita." En el vacío, sin fricción apreciable, se mantiene solo (los motores sirven para corregir y maniobrar).
+- "Geoestacionario significa que está quieto en el espacio." Está quieto **respecto a la Tierra**; en realidad viaja a más de 3 km/s.
+- "Un satélite geoestacionario podría estar sobre Monterrey." No: sólo sobre el ecuador (sección 3.6).
+
+**Pregunta para diagnosticar:** "Si un satélite orbita más alto, ¿va más rápido o más lento?" Muchos alumnos dicen "más rápido" porque piensan en aviones. La fórmula dice lo contrario.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+Mira los techos de tu colonia: hay antenas parabólicas de televisión satelital, y **todas apuntan al mismo punto fijo del cielo**, día y noche, sin moverse nunca. Sin embargo, la Estación Espacial Internacional cruza el cielo mexicano en unos cuantos minutos. ¿Cómo puede un satélite quedarse "clavado" en un punto del cielo? ¿Y a qué altura tendría que estar?
+
+Al final de esta lección lo vas a **calcular tú mismo**. Antes, una predicción:
+
+<Predice
+  pregunta="Dos satélites giran alrededor de la Tierra en órbitas circulares. El satélite A está a 400 km de altura y el B a 20 000 km. ¿Cuál tarda más en dar una vuelta y cuál va más rápido?"
+  opciones="B tarda más en dar una vuelta y también va más rápido, porque recorre más distancia. || B tarda más en dar una vuelta, pero A va más rápido. || A tarda más y va más rápido, porque está más cerca y siente más gravedad. || Los dos tardan lo mismo, porque los dos giran alrededor de la misma Tierra."
+  correcta={1}
+>
+
+Mientras más lejos está un satélite, **más débil es la gravedad** que lo jala y **menos rapidez** necesita para mantener su órbita. Además tiene que recorrer un círculo más largo. Las dos cosas juntas hacen que el periodo crezca mucho.
+
+A 400 km se necesitan unos 92 minutos por vuelta (a casi 7.7 km/s). A 20 000 km (órbita de los satélites GPS, más o menos) se tardan casi 12 horas y la rapidez baja a unos 3.9 km/s. Lo vas a comprobar con la fórmula y con la simulación.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimConstructorOrbitas />
+
+**Retos de exploración** (haz uno a la vez y anota lo que observes):
+
+1. Presiona **LEO** y mira la vista desde el espacio. ¿Cuánto vale el periodo? ¿Cuántas vueltas da por día? Compáralo con los 92 minutos de la ISS.
+2. Mueve el deslizador de altura de menor a mayor y observa **$v$ y $T$**. ¿Cuando sube la altura, $v$ aumenta o disminuye? ¿Y $T$?
+3. Presiona **MEO** (altura de los satélites GPS). ¿Cuántas horas dura la vuelta? ¿Qué relación tiene con el día?
+4. Presiona **GEO** y cambia a la vista **desde la Tierra**. ¿Qué hace el satélite? Mueve un poquito la altura hacia arriba y hacia abajo: ¿qué pasa con el rastro?
+5. En la vista desde la Tierra, prueba LEO: ¿cuánto tiempo pasa el satélite sobre tu horizonte (línea verde) comparado con el GEO?
+6. Busca con el deslizador una altura donde el periodo sea justo **un día sideral** ($86\,164$ s, unas 23.93 h). ¿Qué altura obtuviste?
+
+## 3. Las ideas clave
+
+### 3.1 ¿Por qué un satélite no se cae?
+
+Sí se cae. Piensa en lanzar una piedra horizontalmente: mientras más rápido la lances, más lejos cae. Con la suficiente rapidez, mientras la piedra cae, **la superficie de la Tierra se curva hacia abajo** y la piedra nunca la alcanza. Eso es una órbita: **caída libre alrededor de la Tierra**.
+
+<Aside type="note" title="¿Por qué flotan los astronautas?">
+Los astronautas de la ISS no flotan porque no haya gravedad (a 400 km hay casi el 90 % de la de superficie), sino porque ellos y la estación **caen juntos** con la misma aceleración. Sin nada que los empuje uno contra otro, no sienten peso aparente.
+</Aside>
+
+La gravedad es la fuerza centrípeta del satélite. Ya lo anticipamos en la <a href="../1-2-mcu/">1.2</a>; ahora lo demostramos.
+
+### 3.2 Rapidez orbital
+
+Para un satélite de masa $m$ en órbita circular de radio $r$ (medido **desde el centro** de la Tierra) alrededor de la Tierra de masa $M_T$, la gravedad hace de fuerza centrípeta.
+
+<PasoAPaso titulo="Deducción: rapidez de un satélite en órbita circular" meta="Igualamos la fuerza de gravedad con la fuerza centrípeta y despejamos v.">
+<Paso expr="F_g = F_c" inicio>
+La única fuerza relevante sobre el satélite es la gravedad, y para que describa un círculo esa fuerza **debe ser** la fuerza centrípeta.
+</Paso>
+<Paso op="F_g = \dfrac{GM_T m}{r^2},\; F_c = \dfrac{m v^2}{r}" opTexto="sustituimos" expr="\dfrac{GM_T\,\cam{m}}{r^2} = \dfrac{\cam{m}\,v^2}{r}">
+A la izquierda, la ley de gravitación universal (lección 1.5). A la derecha, $F_c = ma_c$ con $a_c = v^2/r$ (lección 1.2). Fíjate: **la masa $m$ del satélite aparece en ambos lados**.
+</Paso>
+<Paso op="\div m" opTexto="en ambos lados" expr="\dfrac{GM_T}{r^2} = \dfrac{v^2}{r}" herramienta="0.3">
+Como $m$ multiplica en los dos lados, se cancela. Esto dice algo profundo: **la rapidez orbital no depende de la masa del satélite**. Un satélite de 10 kg y la ISS de 420 toneladas, a la misma altura, van igual de rápido.
+</Paso>
+<Paso op="\times r" opTexto="en ambos lados" expr="\dfrac{GM_T}{\cam{r}} = v^2" herramienta="0.3">
+Para quitar la $r$ que divide a $v^2$, multiplicamos ambos lados por $r$. A la izquierda, $\dfrac{r}{r^2} = \dfrac{1}{r}$: una $r$ se cancela.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{v = \sqrt{\dfrac{GM_T}{r}}}" herramienta="0.5">
+Lo contrario de elevar al cuadrado es sacar raíz cuadrada (tomamos la positiva: una rapidez no es negativa). **Interpretación:** si $r$ crece, el cociente baja, así que **a mayor altura, menor rapidez**.
+</Paso>
+</PasoAPaso>
+
+### 3.3 Periodo orbital
+
+El satélite recorre una circunferencia $2\pi r$ con rapidez constante $v$, así que una vuelta dura $T = 2\pi r / v$.
+
+<PasoAPaso titulo="Deducción: periodo de un satélite" meta="Combinamos T = 2πr/v con v² = GM/r. Es la tercera ley de Kepler.">
+<Paso expr="v = \dfrac{2\pi r}{T}" inicio>
+Definición de rapidez en el MCU (lección 1.2): una vuelta completa, $2\pi r$, entre el periodo.
+</Paso>
+<Paso op="(\;)^2" opTexto="elevamos al cuadrado ambos lados" expr="v^2 = \dfrac{4\pi^2 r^2}{T^2}" herramienta="0.5">
+Queremos igualar con $v^2 = GM_T/r$ de la deducción anterior, así que elevamos al cuadrado. Cuidado: $(2\pi r)^2 = 4\pi^2 r^2$ (se eleva **cada factor**, incluido el 2).
+</Paso>
+<Paso op="v^2 = \dfrac{GM_T}{r}" opTexto="igualamos" expr="\dfrac{GM_T}{r} = \dfrac{4\pi^2 r^2}{T^2}">
+Las dos expresiones valen lo mismo, $v^2$, así que son iguales entre sí.
+</Paso>
+<Paso op="\times T^2 \times r" opTexto="en ambos lados" expr="GM_T\,\cam{T^2} = 4\pi^2 r^{2}\cdot\cam{r}" herramienta="0.3">
+Para dejar $T^2$ arriba y $r$ arriba: multiplicamos por $T^2$ (se va del denominador derecho) y por $r$ (se va del denominador izquierdo).
+</Paso>
+<Paso op="r^2\cdot r = r^3" expr="GM_T\,T^2 = 4\pi^2 r^{3}" herramienta="0.5">
+Al multiplicar potencias de la misma base se **suman** los exponentes: $2 + 1 = 3$.
+</Paso>
+<Paso op="\div GM_T" opTexto="en ambos lados" expr="\boxed{T^2 = \dfrac{4\pi^2}{GM_T}\,r^3}" herramienta="0.3">
+Esta es la **tercera ley de Kepler** para la Tierra: $T^2$ proporcional a $r^3$. Kepler la encontró con datos; Newton la **demostró**. Para el periodo mismo basta sacar raíz: $T = 2\pi\sqrt{r^3/(GM_T)}$.
+</Paso>
+</PasoAPaso>
+
+### 3.4 LEO, MEO y GEO
+
+Los satélites se clasifican por su altura. Las fronteras son convenciones, no leyes de la naturaleza, y varían un poco de un libro a otro.
+
+| Órbita | Altura sobre la superficie | Periodo aproximado | Ejemplos y usos |
+| --- | --- | --- | --- |
+| **LEO** (baja) | de 160 km a unos 2 000 km | de 88 a 127 min | ISS (unos 400 km), observación de la Tierra, constelaciones de internet |
+| **MEO** (media) | de 2 000 km a unos 35 786 km | de 2 a 24 h | GPS (unos 20 200 km, casi 12 h), otros sistemas de navegación |
+| **GEO** (geoestacionaria) | unos 35 786 km | 23 h 56 min 4 s (un día sideral) | Televisión, comunicaciones, meteorología (sección 3.5) |
+
+Compromisos de diseño: un satélite LEO está cerca (señales rápidas y fotos detalladas), pero **ve sólo una porción pequeña** de la Tierra y pasa rápido sobre un punto. Un GEO ve **casi la mitad del planeta** y no se mueve en el cielo, pero está muy lejos (la señal tarda más y la antena necesita mucha potencia).
+
+### 3.5 La órbita geoestacionaria
+
+Un satélite es **geoestacionario** si, visto desde la Tierra, se queda en el mismo punto del cielo. Para eso necesita dos cosas: dar una vuelta cada vez que la Tierra da una vuelta sobre su eje, y moverse en el mismo sentido (hacia el este).
+
+<Aside type="caution" title="¿Cuánto dura realmente una vuelta de la Tierra?">
+El día solar (de mediodía a mediodía) dura 24 h porque la Tierra, además de girar, avanza en su órbita alrededor del Sol. Una vuelta completa **respecto a las estrellas** dura menos: el **día sideral**, de $23\text{ h }56\text{ min }4\text{ s} = 86\,164$ s. Un satélite que da una vuelta cada $86\,164$ s se queda fijo sobre la Tierra. Si usaras $86\,400$ s (24 h) el error en altura sería de unos 77 km.
+</Aside>
+
+Ahora sí, el **clímax de la unidad**: ¿a qué distancia del centro de la Tierra debe orbitar un satélite con $T = 86\,164$ s?
+
+<PasoAPaso titulo="Deducción: altura de la órbita geoestacionaria" meta="Partimos de la gravedad como fuerza centrípeta y llegamos a un número que se puede comprobar.">
+<Paso expr="F_g = F_c" inicio>
+Igual que antes: la gravedad es la fuerza centrípeta del satélite.
+</Paso>
+<Paso op="F_g = \dfrac{GM_T m}{r^2},\; F_c = \dfrac{m v^2}{r}" opTexto="sustituimos" expr="\dfrac{GM_T\,m}{r^2} = \dfrac{m\,v^2}{r}">
+Misma igualdad de la sección 3.2.
+</Paso>
+<Paso op="v = \dfrac{2\pi r}{T}" opTexto="para un satélite con periodo T" expr="\dfrac{GM_T\,m}{r^2} = \dfrac{m}{r}\left(\dfrac{2\pi r}{T}\right)^2">
+En lugar de despejar $v$, la reemplazamos por $\dfrac{2\pi r}{T}$, porque **sabemos el periodo** ($T = 86\,164$ s) y no la rapidez. Los paréntesis son necesarios: todo el cociente se eleva al cuadrado.
+</Paso>
+<Paso op="\left(\dfrac{2\pi r}{T}\right)^2 = \dfrac{4\pi^2 r^2}{T^2}" expr="\dfrac{GM_T\,m}{r^2} = \dfrac{m}{r}\cdot\dfrac{4\pi^2 r^2}{T^2}" herramienta="0.5">
+Se eleva al cuadrado el numerador **completo** ($2$, $\pi$ y $r$) y el denominador.
+</Paso>
+<Paso op="\div m" opTexto="en ambos lados" expr="\dfrac{GM_T}{r^2} = \dfrac{4\pi^2 r^2}{r\,T^2} = \dfrac{4\pi^2 r}{T^2}" herramienta="0.3">
+La masa del satélite se cancela. A la derecha simplificamos $\dfrac{r^2}{r} = r$.
+</Paso>
+<Paso op="\times r^2" opTexto="en ambos lados" expr="GM_T = \dfrac{4\pi^2 r\cdot\cam{r^2}}{T^2} = \dfrac{4\pi^2\,\cam{r^3}}{T^2}" herramienta="0.5">
+Quitamos la $r^2$ del denominador izquierdo. A la derecha $r\cdot r^2 = r^3$ (los exponentes se suman: $1 + 2 = 3$).
+</Paso>
+<Paso op="\times T^2 \div 4\pi^2" opTexto="en ambos lados" expr="r^3 = \dfrac{GM_T\,T^2}{4\pi^2}" herramienta="0.3">
+Para dejar $r^3$ sola: pasamos $T^2$ multiplicando y $4\pi^2$ dividiendo al otro lado. **Esta es la fórmula que lo resuelve todo:** dado el periodo, da el radio de la órbita.
+</Paso>
+<Paso op="\sqrt[3]{\phantom{x}}" opTexto="raíz cúbica de ambos lados" expr="\boxed{r = \sqrt[3]{\dfrac{GM_T\,T^2}{4\pi^2}}}" herramienta="0.5">
+Lo contrario de elevar al cubo es la raíz cúbica. En la calculadora: elevar a la $1/3$, o la tecla $\sqrt[3]{\phantom{x}}$.
+</Paso>
+<Paso op="\text{sustituir datos}" expr="r^3 = \dfrac{(6.674\times 10^{-11})(5.972\times 10^{24})\,(86\,164)^2}{4\pi^2}" herramienta="0.1">
+$G = 6.674\times 10^{-11}$ N·m²/kg², $M_T = 5.972\times 10^{24}$ kg, $T = 86\,164$ s. Todo en unidades del SI.
+</Paso>
+<Paso op="GM_T,\; T^2,\; 4\pi^2" opTexto="calculamos cada parte" expr="GM_T = 3.986\times 10^{14},\quad T^2 = 7.424\times 10^{9},\quad 4\pi^2 = 39.48" herramienta="0.1">
+$GM_T$: $6.674\times 5.972 = 39.86$, y $10^{-11}\cdot 10^{24} = 10^{13}$, o sea $39.86\times 10^{13} = 3.986\times 10^{14}$. $86\,164^2 \approx 7.424\times 10^{9}$.
+</Paso>
+<Paso op="\dfrac{3.986\times 10^{14}\cdot 7.424\times 10^{9}}{39.48}" expr="r^3 = \dfrac{2.959\times 10^{24}}{39.48} = \cam{7.495\times 10^{22}}\un{m^3}" herramienta="0.1">
+Numerador: $3.986\times 7.424 = 29.59$ y $10^{14}\cdot 10^{9} = 10^{23}$, es decir $2.959\times 10^{24}$. Luego dividimos entre $39.48$.
+</Paso>
+<Paso op="\sqrt[3]{7.495\times 10^{22}}" expr="r \approx \cam{4.216\times 10^{7}}\un{m} = 42\,163\un{km}" herramienta="0.5">
+Para facilitar la raíz cúbica de una potencia de 10, conviene que el exponente sea múltiplo de 3: $7.495\times 10^{22} = 74.95\times 10^{21}$. Entonces $\sqrt[3]{74.95} \approx 4.216$ y $\sqrt[3]{10^{21}} = 10^{7}$.
+</Paso>
+<Paso op="h = r - R_T" opTexto="la altura sobre la superficie" expr="h = 42\,163 - 6371 \approx \boxed{35\,792\un{km}}">
+**Cuidado:** $r$ se mide desde el **centro**. Para la altura **sobre la superficie** restamos el radio de la Tierra. El valor oficial citado en los libros es $35\,786$ km: la diferencia de 6 km viene de que ese valor usa el radio **ecuatorial** ($6378$ km) en lugar del radio medio ($6371$ km) que usamos en esta guía. El satélite está a unos **36 mil km** del suelo: casi 3 veces el diámetro de la Tierra.
+</Paso>
+</PasoAPaso>
+
+Y la rapidez del satélite geoestacionario sale de $v = 2\pi r/T$:
+
+$$
+v = \frac{2\pi\,(4.216\times 10^{7}\text{ m})}{86\,164\text{ s}} \approx 3075\text{ m/s} \approx 11\,070\text{ km/h}
+$$
+
+Es decir, un GEO se ve "quieto" desde la Tierra, pero viaja a unos **3.1 km/s** respecto al centro de la Tierra. Para comprobar que todo es consistente, usa la otra fórmula: $v = \sqrt{GM_T/r} = \sqrt{3.986\times 10^{14}/4.216\times 10^{7}} \approx 3075$ m/s ✔️.
+
+### 3.6 ¿Por qué sólo sobre el ecuador?
+
+Piensa en cómo se mueve un punto de la Tierra: da un círculo **paralelo al ecuador**, con su centro **sobre el eje de rotación**. Un satélite que se quede encima de ese punto tendría que describir ese mismo círculo.
+
+Pero la gravedad siempre apunta hacia el **centro de la Tierra**. Toda órbita circular provocada por la gravedad está en un plano que **pasa por el centro de la Tierra**. Para cualquier punto que no esté en el ecuador, el círculo paralelo que recorre tiene su centro en el eje, **más arriba o más abajo** del centro de la Tierra, así que no está en un plano de esos. La gravedad no puede mantener un satélite fijo sobre Monterrey: la fuerza apuntaría al centro de la Tierra y no al centro de su círculo.
+
+Sólo el ecuador cumple las dos cosas: es un círculo cuyo centro **coincide** con el de la Tierra. Por eso los satélites geoestacionarios forman un solo "cinturón" sobre el ecuador, a $42\,163$ km del centro. Si un satélite tiene la altura correcta pero su órbita está inclinada, desde la Tierra describe una figura en forma de 8 durante el día, no se queda quieto.
+
+<Aside type="note" title="Cobertura">
+Un satélite GEO ve los puntos para los cuales $\cos(\text{latitud}) \ge R_T/r$, es decir, hasta una latitud de $\arccos(6371/42\,163) \approx 81.3^\circ$. En los polos queda fuera de vista. Por eso la comunicación en latitudes muy altas se hace con otras órbitas.
+</Aside>
+
+### 3.7 Mexsat
+
+**Mexsat** (Sistema Satelital Mexicano) es el sistema de satélites de comunicaciones del país. Sus satélites están en **órbita geoestacionaria**, es decir, sobre el ecuador, en el cinturón que acabas de calcular. Desde ahí cubren el territorio nacional con servicios de comunicación, y como están lejos del suelo, un solo satélite alcanza a ver todo México. Entre los satélites del sistema están **Morelos 3** y **Bicentenario**.
+
+Fíjate en algo curioso: **todo México está al norte del ecuador**, así que los satélites Mexsat están "al sur" de cualquier lugar del país. Una antena en Ciudad de México apunta hacia el sur, con cierto ángulo sobre el horizonte. En el ejemplo 3 vas a calcular ese ángulo.
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Rapidez orbital" expr="v = \sqrt{\dfrac{GM_T}{r}}">m/s; $r = R_T + h$ desde el centro</Formula>
+<Formula titulo="Periodo orbital" expr="T = 2\pi\sqrt{\dfrac{r^3}{GM_T}}">s; tercera ley de Kepler</Formula>
+<Formula titulo="Tercera ley (forma cuadrada)" expr="T^2 = \dfrac{4\pi^2}{GM_T}\,r^3">sirve para $T^2/r^3$ constante</Formula>
+<Formula titulo="Radio de una órbita con periodo T" expr="r = \sqrt[3]{\dfrac{GM_T\,T^2}{4\pi^2}}">raíz cúbica; luego $h = r - R_T$</Formula>
+<Formula titulo="Órbita geoestacionaria" expr="T = 86\,164\text{ s}\;\Rightarrow\; r \approx 42\,163\text{ km},\; h \approx 35\,792\text{ km}">sólo sobre el ecuador</Formula>
+<Formula titulo="Aceleración del satélite" expr="a_c = \dfrac{GM_T}{r^2} = \dfrac{v^2}{r}">m/s²; apunta al centro</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="El día sideral a segundos"
+  inicio="23|h"
+  factores="3600|s|1|h"
+  porques="Una hora son 3600 segundos. Ponemos «h» abajo para que se tache la «h» de arriba."
+  calculo="23\times 3600\un{s}"
+  resultado="82\,800\un{s}"
+/>
+
+<Aside type="note" title="Para completar el día sideral">
+$23\text{ h} = 82\,800$ s, más $56\text{ min} = 56\times 60 = 3360$ s, más $4$ s: $82\,800 + 3360 + 4 = 86\,164$ s. Es el valor que usamos en la sección 3.5.
+</Aside>
+
+<Conversor
+  titulo="Altura geoestacionaria de km a m"
+  inicio="35792|km"
+  factores="1000|m|1|km"
+  porques="Un kilómetro son 1000 metros. Ponemos «km» abajo para que se tache."
+  calculo="35\,792\times 1000\un{m}"
+  resultado="3.5792\times 10^{7}\un{m}"
+/>
+
+<Conversor
+  titulo="Rapidez de la ISS de km/s a km/h"
+  inicio="7.67|km|s"
+  factores="3600|s|1|h"
+  porques="Una hora son 3600 segundos. Como el segundo estaba abajo en la cantidad original, el factor lleva «s» arriba para tacharlo."
+  calculo="7.67\times 3600\un{km/h}"
+  resultado="27\,612\un{km/h}"
+/>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: La ISS con la fórmula
+
+**Datos:** altura $h = 400$ km, $R_T = 6371$ km. **Pregunta:** ¿qué rapidez y qué periodo tiene, y se parece al valor real?
+
+<PasoAPaso titulo="Rapidez y periodo de la ISS con v = √(GM/r)">
+<Paso op="r = R_T + h" expr="r = 6371 + 400 = 6771\un{km} = \cam{6.771\times 10^{6}}\un{m}" inicio herramienta="0.1">
+El radio de la órbita se mide desde el **centro** de la Tierra. En metros: $6771\times 1000 = 6.771\times 10^{6}$ m.
+</Paso>
+<Paso op="v = \sqrt{\dfrac{GM_T}{r}}" opTexto="sustituimos" expr="v = \sqrt{\dfrac{3.986\times 10^{14}\un{m^3/s^2}}{6.771\times 10^{6}\un{m}}}" herramienta="0.5">
+Usamos $GM_T = (6.674\times 10^{-11})(5.972\times 10^{24}) = 3.986\times 10^{14}$.
+</Paso>
+<Paso op="\div" opTexto="mantisas y exponentes por separado" expr="v = \sqrt{5.887\times 10^{7}\un{m^2/s^2}}" herramienta="0.1">
+$\dfrac{3.986}{6.771} = 0.5887$ y $10^{14-6} = 10^{8}$, así que $0.5887\times 10^{8} = 5.887\times 10^{7}$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" expr="\boxed{v \approx 7672\un{m/s} \approx 7.67\un{km/s} \approx 27\,600\un{km/h}}" herramienta="0.5">
+$\sqrt{5.887\times 10^{7}} = 7672$. Las unidades: $\sqrt{\text{m}^2/\text{s}^2} = \text{m/s}$ ✔️.
+</Paso>
+<Paso op="T = \dfrac{2\pi r}{v}" opTexto="el periodo" expr="T = \dfrac{2\pi\,(6.771\times 10^{6})}{7672} = \dfrac{4.254\times 10^{7}}{7672} \approx 5545\un{s}">
+Misma fórmula que en la 1.2. El numerador: $2\pi\cdot 6.771\times 10^6 = 4.254\times 10^7$ m.
+</Paso>
+<Paso op="\div 60" opTexto="s → min" expr="T \approx \dfrac{5545}{60} \approx \boxed{92.4\un{min}}" herramienta="0.2">
+Dividimos entre 60 para pasar a minutos.
+</Paso>
+<Paso op="\text{comparar}" expr="T_{\text{fórmula}} = 92.4\text{ min} \quad\text{contra}\quad T_{\text{real}} \approx 92.7\text{ min}">
+**Muy buena concordancia** (diferencia de menos del 0.4 %). La diferencia viene de que la ISS no está exactamente a 400 km: su altura real varía entre unos 400 y 420 km, y la órbita no es un círculo perfecto. Con esa altura ligeramente mayor, el periodo sube a los 92.7 min. Lo mismo para la rapidez real: unos 7.66 km/s.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: Comprobando que la gravedad es la fuerza centrípeta
+
+A 400 km, ¿la aceleración $GM_T/r^2$ coincide con $v^2/r$?
+
+<PasoAPaso titulo="Dos caminos al mismo número">
+<Paso op="a = \dfrac{GM_T}{r^2}" opTexto="por gravitación" expr="a = \dfrac{3.986\times 10^{14}}{(6.771\times 10^{6})^2} = \dfrac{3.986\times 10^{14}}{4.585\times 10^{13}} \approx \cam{8.69}\un{m/s^2}" inicio herramienta="0.5">
+$(6.771\times 10^{6})^2 = 45.85\times 10^{12} = 4.585\times 10^{13}$ m².
+</Paso>
+<Paso op="a = \dfrac{v^2}{r}" opTexto="por movimiento circular" expr="a = \dfrac{(7672)^2}{6.771\times 10^{6}} = \dfrac{5.886\times 10^{7}}{6.771\times 10^{6}} \approx \cam{8.69}\un{m/s^2}" herramienta="0.1">
+Los dos caminos dan el mismo número. **Es la comprobación de que $F_g = F_c$** para el satélite: lo que veíamos como "coincidencia" en la lección 1.2 ($8.64$ m/s², con un periodo redondeado) es una igualdad exacta.
+</Paso>
+<Paso op="\div 9.8" opTexto="comparar con g" expr="\dfrac{8.69}{9.8} \approx 0.89">
+En la altura de la ISS la gravedad es todavía el **89 %** de la de superficie. Los astronautas flotan porque están en caída libre, no por falta de gravedad.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: ¿Con qué ángulo se ve un satélite Mexsat desde Ciudad de México?
+
+Supón un satélite geoestacionario que está en el mismo meridiano que Ciudad de México (latitud $\varphi \approx 19.4^\circ$ N). Es una **simplificación**: el satélite real puede estar en otra longitud. Pero sirve para ver el orden de magnitud.
+
+**Datos:** $r = 42\,163$ km (centro de la Tierra al satélite), $R_T = 6371$ km.
+
+<PasoAPaso titulo="Distancia y tiempo de la señal">
+<Paso expr="d^2 = R_T^2 + r^2 - 2\,R_T\,r\cos\varphi" inicio herramienta="0.7">
+Triángulo con vértices en el centro de la Tierra, el punto en la superficie y el satélite. Dos lados son $R_T$ y $r$, y el ángulo entre ellos en el centro es $\varphi$ (por estar en el mismo meridiano). Es la **ley de los cosenos**.
+</Paso>
+<Paso op="\text{sustituir}" expr="d^2 = 6371^2 + 42\,163^2 - 2(6371)(42\,163)\cos 19.4^\circ" herramienta="0.7">
+Trabajamos en kilómetros. $\cos 19.4^\circ \approx 0.9432$.
+</Paso>
+<Paso op="\text{operar}" expr="d^2 = 4.059\times 10^{7} + 1.778\times 10^{9} - 5.067\times 10^{8} \approx 1.312\times 10^{9}\un{km^2}" herramienta="0.1">
+$6371^2 \approx 4.059\times 10^7$; $42\,163^2 \approx 1.778\times 10^9$; $2(6371)(42\,163)(0.9432)\approx 5.067\times 10^8$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" expr="d \approx \cam{36\,200}\un{km}" herramienta="0.5">
+Es un poco más que los 35 792 km de altura, porque la Ciudad de México no está justo debajo del satélite.
+</Paso>
+<Paso op="t = \dfrac{2d}{c}" opTexto="subir y bajar" expr="t = \dfrac{2\,(3.62\times 10^{7}\un{m})}{3.00\times 10^{8}\un{m/s}} \approx \boxed{0.24\un{s}}" herramienta="0.1">
+Una señal que sube al satélite y regresa a la misma ciudad recorre dos veces $d$ a la velocidad de la luz. **Casi un cuarto de segundo**: por eso en una videollamada por satélite geoestacionario se nota el retraso.
+</Paso>
+<Paso op="\tan\varepsilon = \dfrac{r\cos\varphi - R_T}{r\,\operatorname{sen}\varphi}" opTexto="ángulo sobre el horizonte" expr="\tan\varepsilon = \dfrac{42\,163(0.9432) - 6371}{42\,163(0.3322)} = \dfrac{33\,400}{14\,007} \approx 2.38" herramienta="0.7">
+Con coordenadas centradas en la Tierra, se obtiene la elevación $\varepsilon$ del satélite sobre el horizonte local. $\operatorname{sen}19.4^\circ \approx 0.3322$.
+</Paso>
+<Paso op="\arctan 2.38" expr="\varepsilon \approx \boxed{67^\circ}" herramienta="0.7">
+La antena apunta hacia el **sur**, a unos 67° sobre el horizonte (a 90° estaría justo sobre la cabeza). Si el satélite estuviera en otra longitud, el ángulo cambiaría, pero seguiría apuntando hacia el sur.
+</Paso>
+</PasoAPaso>
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar r de T² = 4π² r³ / (GM)">
+<Paso expr="T^2 = \dfrac{4\pi^2 r^3}{GM_T}" inicio>
+La incógnita $r$ está elevada al cubo y arriba.
+</Paso>
+<Paso op="\times GM_T" opTexto="en ambos lados" expr="GM_T\,T^2 = 4\pi^2 r^3" herramienta="0.3">
+Quitamos $GM_T$ del denominador multiplicando ambos lados por $GM_T$.
+</Paso>
+<Paso op="\div 4\pi^2" opTexto="en ambos lados" expr="\dfrac{GM_T\,T^2}{4\pi^2} = r^3" herramienta="0.3">
+$r^3$ está multiplicada por $4\pi^2$; lo contrario es dividir.
+</Paso>
+<Paso op="\sqrt[3]{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{r = \sqrt[3]{\dfrac{GM_T\,T^2}{4\pi^2}}}" herramienta="0.5">
+Lo contrario de elevar al cubo es la raíz cúbica.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar M de r³ = GMT² / (4π²) (masa del planeta desde la órbita de un satélite)">
+<Paso expr="T^2 = \dfrac{4\pi^2 r^3}{GM}" inicio>
+Es la misma ecuación, pero ahora conocemos $T$ y $r$ y queremos $M$ (es lo que hará la lección <a href="../1-9-sistema-solar/">1.9</a> con el Sol).
+</Paso>
+<Paso op="\times GM" opTexto="en ambos lados" expr="GM\,T^2 = 4\pi^2 r^3" herramienta="0.3">
+Sacamos $GM$ del denominador.
+</Paso>
+<Paso op="\div G T^2" opTexto="en ambos lados" expr="\boxed{M = \dfrac{4\pi^2 r^3}{G\,T^2}}" herramienta="0.3">
+$M$ está multiplicada por $G\,T^2$; dividimos entre ese producto.
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Usar la altura $h$ en vez de $r = R_T + h$.** Es el error número uno. En la fórmula siempre entra la distancia al **centro**.
+2. **Dar $r$ como respuesta cuando piden la altura** (o al revés): al final de la geoestacionaria hay que **restar** $R_T$.
+3. **Olvidar la raíz cúbica** (dejar $r^3$ como si fuera $r$) o hacer una raíz cuadrada en su lugar.
+4. **No pasar a metros y segundos** antes de sustituir en $G = 6.674\times 10^{-11}$ N·m²/kg² (km, horas y minutos dan resultados fuera de escala).
+5. **Usar 24 h en lugar de 23 h 56 min 4 s** para la geoestacionaria. Cambia la altura unos 77 km.
+6. **Creer que la masa del satélite entra en $v$ o en $T$.** Se cancela: no importa.
+7. **Pensar que a mayor altura el satélite va más rápido.** Es al revés: $v = \sqrt{GM_T/r}$ **disminuye** con $r$.
+8. **Decir que un satélite geoestacionario "no se mueve".** Está quieto respecto a la Tierra, pero va a unos 3 km/s.
+9. **Poner un geoestacionario sobre una ciudad que no está en el ecuador** (sección 3.6).
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="Rapidez de un satélite de observación"
+  nivel="básico"
+  vars="h=300:1000:50"
+  enunciado="Un satélite de observación de la Tierra orbita a [[h]] km de altura en una órbita circular. Usa $G = 6.674\times 10^{-11}$ N·m²/kg², $M_T = 5.972\times 10^{24}$ kg y $R_T = 6371$ km. ¿Cuál es su rapidez orbital?"
+  respuesta="sqrt(6.674e-11*5.972e24/(6.371e6+h*1000))"
+  unidad="\text{m/s}"
+  pistas="El radio de la órbita se mide desde el centro: $r = R_T + h$, y debe ir en metros. || Usa $v = \sqrt{\dfrac{GM_T}{r}}$. Calcula primero el producto $GM_T \approx 3.986\times 10^{14}$."
+  solucion="Radio: $r = [[= 6371+h|0]]\un{km} = [[= (6371+h)*1000|0]]\un{m}$. || $v = \sqrt{\dfrac{GM_T}{r}} = \sqrt{\dfrac{3.986\times 10^{14}}{[[= (6371+h)*1000|0]]}}$. || $v \approx [[= sqrt(6.674e-11*5.972e24/(6.371e6+h*1000))]]\un{m/s}$."
+  errores="sqrt(6.674e-11*5.972e24/(h*1000)) :: Usaste sólo la altura como radio. Debes sumar el radio de la Tierra: $r = R_T + h$. || 6.674e-11*5.972e24/(6.371e6+h*1000) :: Olvidaste la raíz cuadrada: eso es $v^2$. || sqrt(6.674e-11*5.972e24/(6.371e6+h)) :: No convertiste la altura de km a m antes de sumar."
+/>
+
+<Ejercicio
+  titulo="¿Cuánta gravedad hay en órbita?"
+  nivel="básico"
+  vars="h=200:1000:50"
+  enunciado="A [[h]] km de altura sobre la superficie, ¿cuál es la aceleración de la gravedad (que es la aceleración centrípeta de un satélite)? Usa $GM_T = 3.986\times 10^{14}$ m³/s² y $R_T = 6371$ km."
+  respuesta="6.674e-11*5.972e24/(6.371e6+h*1000)**2"
+  unidad="\text{m/s}^2"
+  pistas="La fórmula es $a = \dfrac{GM_T}{r^2}$ con $r = R_T + h$ en metros. || Eleva al cuadrado **todo** el radio, no sólo la altura."
+  solucion="$r = [[= (6371+h)*1000|0]]\un{m}$. || $a = \dfrac{GM_T}{r^2} = \dfrac{3.986\times 10^{14}}{([[= (6371+h)*1000|0]])^2}$. || $a \approx [[= 6.674e-11*5.972e24/(6.371e6+h*1000)**2]]\un{m/s^2}$, un poco menos que $9.8$ m/s²."
+  errores="6.674e-11*5.972e24/(h*1000)**2 :: Usaste sólo la altura. El radio es $r = R_T + h$. || 6.674e-11*5.972e24/(6.371e6+h*1000) :: Olvidaste elevar $r$ al cuadrado. La gravedad cae con $1/r^2$."
+/>
+
+<Ejercicio
+  titulo="Periodo de un satélite LEO"
+  nivel="intermedio"
+  vars="h=500:2000:100"
+  enunciado="Un satélite orbita a [[h]] km de altura. ¿Cuál es su periodo, en minutos? ($GM_T = 3.986\times 10^{14}$ m³/s², $R_T = 6371$ km)."
+  respuesta="2*pi*sqrt((6.371e6+h*1000)**3/(6.674e-11*5.972e24))/60"
+  unidad="\text{min}"
+  pistas="Usa $T = 2\pi\sqrt{\dfrac{r^3}{GM_T}}$ con $r = R_T + h$ en metros. || El resultado sale en segundos; divídelo entre 60 para obtener minutos."
+  solucion="$r = [[= (6371+h)*1000|0]]\un{m}$. || $T = 2\pi\sqrt{\dfrac{r^3}{GM_T}} = 2\pi\sqrt{\dfrac{([[= (6371+h)*1000|0]])^3}{3.986\times 10^{14}}}$. || $T \approx [[= 2*pi*sqrt((6.371e6+h*1000)**3/(6.674e-11*5.972e24))|0]]\un{s} \approx [[= 2*pi*sqrt((6.371e6+h*1000)**3/(6.674e-11*5.972e24))/60]]\un{min}$."
+  errores="2*pi*sqrt((6.371e6+h*1000)**3/(6.674e-11*5.972e24)) :: Esa es la respuesta en segundos; falta pasarla a minutos (÷ 60). || 2*pi*sqrt((6.371e6+h*1000)**2/(6.674e-11*5.972e24))/60 :: Elevaste $r$ al cuadrado; en la tercera ley es al **cubo**. || 2*pi*sqrt((h*1000)**3/(6.674e-11*5.972e24))/60 :: Usaste sólo la altura. El radio de la órbita es $R_T + h$."
+/>
+
+<Ejercicio
+  titulo="¿A qué altura debe orbitar?"
+  nivel="intermedio"
+  vars="T=4:20:1"
+  enunciado="Un satélite de navegación debe dar una vuelta cada [[T]] h. ¿A qué altura sobre la superficie debe orbitar? Da la respuesta en km. ($GM_T = 3.986\times 10^{14}$ m³/s², $R_T = 6371$ km)."
+  respuesta="(6.674e-11*5.972e24*(T*3600)**2/(4*pi**2))**(1/3)/1000-6371"
+  unidad="\text{km}"
+  pistas="Pasa el periodo a segundos: $T\times 3600$. || Usa $r = \sqrt[3]{\dfrac{GM_T T^2}{4\pi^2}}$ (raíz cúbica). || Eso es la distancia al **centro**. Para la altura, réstale $R_T = 6371$ km."
+  solucion="$T = [[T]]\un{h} = [[= T*3600|0]]\un{s}$. || $r^3 = \dfrac{GM_T T^2}{4\pi^2} = \dfrac{(3.986\times 10^{14})([[= T*3600|0]])^2}{4\pi^2}$. || $r = \sqrt[3]{r^3} \approx [[= (6.674e-11*5.972e24*(T*3600)**2/(4*pi**2))**(1/3)/1000|0]]\un{km}$ desde el centro. || $h = r - R_T \approx [[= (6.674e-11*5.972e24*(T*3600)**2/(4*pi**2))**(1/3)/1000-6371|0]]\un{km}$."
+  errores="(6.674e-11*5.972e24*(T*3600)**2/(4*pi**2))**(1/3)/1000 :: Ese es el radio de la órbita medido desde el centro de la Tierra. Para la altura, resta $R_T = 6371$ km. || (6.674e-11*5.972e24*(T*3600)**2/(4*pi**2))**(1/2)/1000-6371 :: Sacaste raíz cuadrada; como es $r^3$, necesitas la raíz **cúbica**. || (6.674e-11*5.972e24*T**2/(4*pi**2))**(1/3)/1000-6371 :: No pasaste las horas a segundos."
+/>
+
+<Ejercicio
+  titulo="La órbita areoestacionaria de Marte"
+  nivel="reto"
+  vars="T=88642"
+  enunciado="Marte gira sobre su eje en $T = 24\text{ h }37\text{ min }22\text{ s} = [[= T|0]]$ s (su día sideral), y tiene una masa $M = 6.417\times 10^{23}$ kg. ¿A qué distancia del **centro** de Marte debería orbitar un satélite *areoestacionario* (que se quede fijo sobre un punto del ecuador marciano)? Da la respuesta en km. Usa $G = 6.674\times 10^{-11}$ N·m²/kg²."
+  respuesta="(6.674e-11*6.417e23*T**2/(4*pi**2))**(1/3)/1000"
+  unidad="\text{km}"
+  pistas="Es exactamente la misma deducción de la geoestacionaria, sólo que con la masa de Marte. || Usa $r = \sqrt[3]{\dfrac{GMT^2}{4\pi^2}}$ con $M$ la masa de Marte. || El resultado sale en metros: divide entre 1000 para tener km."
+  solucion="$r^3 = \dfrac{GMT^2}{4\pi^2} = \dfrac{(6.674\times 10^{-11})(6.417\times 10^{23})([[= T|0]])^2}{4\pi^2}$. || $GM = [[= 6.674e-11*6.417e23/1e13|3]]\times 10^{13}\un{m^3/s^2}$. || $r \approx [[= (6.674e-11*6.417e23*T**2/(4*pi**2))**(1/3)|4]]\un{m} \approx [[= (6.674e-11*6.417e23*T**2/(4*pi**2))**(1/3)/1000|0]]\un{km}$. || Con un radio de Marte de unos 3390 km, la altura es de unos 17 000 km sobre la superficie."
+  errores="(6.674e-11*5.972e24*T**2/(4*pi**2))**(1/3)/1000 :: Usaste la masa de la Tierra. Aquí va la masa de Marte. || (6.674e-11*6.417e23*T**2/(4*pi**2))**(1/3) :: Está en metros; pídenos km (÷ 1000). || (6.674e-11*6.417e23*T**2/(4*pi**2))**(1/2)/1000 :: Usaste raíz cuadrada en vez de cúbica."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Explicar con tus palabras por qué un satélite no se cae y por qué los astronautas "flotan".
+- [ ] Deducir $v = \sqrt{GM_T/r}$ igualando $F_g$ con $F_c$, y decir por qué la masa del satélite se cancela.
+- [ ] Obtener $T^2 = \dfrac{4\pi^2}{GM_T}r^3$ y reconocerla como la tercera ley de Kepler.
+- [ ] Distinguir LEO, MEO y GEO y dar un ejemplo y un uso de cada una.
+- [ ] Deducir paso a paso la altura geoestacionaria (≈ 35 800 km) y explicar por qué se resta $R_T$ al final.
+- [ ] Explicar por qué el día sideral (23 h 56 min 4 s) y no 24 h.
+- [ ] Explicar por qué un geoestacionario sólo puede estar sobre el ecuador.
+- [ ] Despejar $r$ y $M$ de la tercera ley de Kepler.
+
+**Siguiente:** en la <a href="../1-9-sistema-solar/">1.9 (Sistema Solar)</a> usarás exactamente esta misma fórmula, pero con el Sol en lugar de la Tierra, para **pesar el Sol**. Antes, la <a href="../1-7-satelites-naturales/">1.7</a> trata los satélites naturales, la Luna y los demás.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: la simulación como laboratorio de datos.** Material: la simulación "Constructor de órbitas" y una hoja para graficar.
+
+1. Registra el periodo $T$ para al menos seis alturas distintas (entre 500 y 40 000 km); anota también $r = R_T + h$.
+2. Calcula $T^2$ y $r^3$ de cada una. Grafica $T^2$ contra $r^3$: debe salir una **recta** que pasa por el origen (procedimental 1.16 y linealización, herramienta 0.9).
+3. Calcula la pendiente: debe ser $\dfrac{4\pi^2}{GM_T} \approx 9.9\times 10^{-14}$ s²/m³. Con ella, que los alumnos estimen $GM_T$ y la masa de la Tierra.
+
+**Variables a controlar (1.12):** el planeta es el mismo (el mismo $GM_T$); sólo cambia $r$. Hablen de qué sería "cambiar dos variables a la vez".
+
+**Preguntas de cierre:** ¿Cuántos satélites geoestacionarios hacen falta para cubrir todo el ecuador? (Con tres bastaría en teoría.) ¿Por qué un satélite que da servicio de internet en latitudes muy altas no puede ser geoestacionario? ¿Qué pasaría con el retraso de la señal si la órbita fuera mucho más alta que la GEO?
+
+**Para quien va adelantado:** que calculen a qué altura la ISS necesitaría estar para que su periodo fuera de 24 h exactas, y que expliquen por qué un satélite con periodo de 24 h exactas **no** se queda fijo (se va corriendo unos 4 minutos por día).
+
+</NotaAsesor>
