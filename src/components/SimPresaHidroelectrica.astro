@@ -1,0 +1,172 @@
+---
+/** Presa hidroeléctrica: altura de caída, gasto y eficiencia -> potencia P = ρ g Q h η. */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-presa>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Una presa hidroeléctrica</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas aria-label="Corte lateral de una presa: el agua cae por la tubería forzada y mueve una turbina"></canvas>
+    </div>
+
+    <div class="sim-panel">
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Altura de caída $h$`)} /></span> <output data-out="h"></output></span>
+        <input type="range" min="20" max="250" step="5" value="100" data-in="h" />
+      </label>
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Gasto $Q$ (agua por segundo)`)} /></span> <output data-out="Q"></output></span>
+        <input type="range" min="10" max="500" step="10" value="200" data-in="Q" />
+      </label>
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Eficiencia $\eta$`)} /></span> <output data-out="eta"></output></span>
+        <input type="range" min="50" max="95" step="1" value="90" data-in="eta" />
+      </label>
+      <div class="sim-botones">
+        <button type="button" class="btn" data-btn="pausa">⏸ Pausa</button>
+        <button type="button" class="btn" data-btn="reset">↺ Valores iniciales</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+  <div class="barra-pot" aria-hidden="true"><div class="barra-pot-r" data-barra></div></div>
+  <p class="barra-pot-txt" data-barra-txt></p>
+</section>
+
+<style>
+  .barra-pot { height: 0.9rem; border-radius: 0.5rem; border: 1px solid var(--sl-color-gray-5); background: var(--sl-color-bg); overflow: hidden; margin-top: 0.6rem; }
+  .barra-pot-r { height: 100%; background: var(--sl-color-accent); width: 0; transition: width 0.15s; }
+  .barra-pot-txt { font-size: 0.85rem; margin: 0.2rem 0 0 !important; color: var(--sl-color-gray-3); }
+</style>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-presa]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const inp = (k: string) => q<HTMLInputElement>(`[data-in="${k}"]`);
+    const out = (k: string) => q<HTMLOutputElement>(`[data-out="${k}"]`);
+    const RHO = 1000, G = 9.8, PMAX = (RHO * G * 500 * 250 * 0.95) / 1e6; // MW máximos posibles con los controles
+
+    const params = () => {
+      const h = parseFloat(inp('h').value), Q = parseFloat(inp('Q').value), eta = parseFloat(inp('eta').value) / 100;
+      const masa = RHO * Q; // kg/s
+      const Pideal = masa * G * h; // W
+      return { h, Q, eta, masa, Pideal, P: Pideal * eta };
+    };
+
+    let st: ReturnType<typeof lienzo> | null = null;
+    let pausa = false, fase = 0, giro = 0;
+
+    function dibujar() {
+      if (!st) return;
+      const { ctx, w, h: H } = st;
+      const c = colores(raiz);
+      const p = params();
+      ctx.clearRect(0, 0, w, H);
+      const suelo = H * 0.86, util = suelo - 24;
+      const hpx = (p.h / 250) * (util - 18); // altura de caída en píxeles
+      const yAgua = suelo - hpx;
+      const xPresa = w * 0.34, xTurb = w * 0.62, yTurb = suelo - 14;
+      const agua = '#1c7ed6';
+
+      // Embalse
+      ctx.fillStyle = agua; ctx.globalAlpha = 0.45;
+      ctx.fillRect(0, yAgua, xPresa, suelo - yAgua);
+      ctx.globalAlpha = 1;
+      // Terreno
+      ctx.fillStyle = c.tenue; ctx.fillRect(0, suelo, w, H - suelo);
+      // Cortina (pared de la presa)
+      ctx.fillStyle = c.medio;
+      ctx.beginPath(); ctx.moveTo(xPresa - 4, suelo); ctx.lineTo(xPresa - 4, Math.min(yAgua, util) - 10); ctx.lineTo(xPresa + 22, Math.min(yAgua, util) - 10); ctx.lineTo(xPresa + 40, suelo); ctx.closePath(); ctx.fill();
+      // Tubería forzada
+      const ent = { x: xPresa + 10, y: suelo - 12 };
+      ctx.strokeStyle = c.texto; ctx.lineWidth = 12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(ent.x, ent.y); ctx.lineTo(xTurb, yTurb); ctx.stroke();
+      ctx.strokeStyle = agua; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(ent.x, ent.y); ctx.lineTo(xTurb, yTurb); ctx.stroke();
+      ctx.lineCap = 'butt';
+      // Gotas en la tubería (más gasto, más gotas y más rápido)
+      const nG = Math.max(3, Math.round(p.Q / 40));
+      ctx.fillStyle = '#e7f5ff';
+      for (let i = 0; i < nG; i++) {
+        const s = (fase * (0.4 + p.Q / 500) + i / nG) % 1;
+        ctx.beginPath(); ctx.arc(ent.x + (xTurb - ent.x) * s, ent.y + (yTurb - ent.y) * s, 2.5, 0, 2 * Math.PI); ctx.fill();
+      }
+      // Turbina
+      ctx.save(); ctx.translate(xTurb, yTurb); ctx.rotate(giro);
+      ctx.strokeStyle = c.texto; ctx.lineWidth = 3;
+      for (let i = 0; i < 6; i++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(16, 0); ctx.stroke(); }
+      ctx.restore();
+      ctx.fillStyle = c.acento; ctx.beginPath(); ctx.arc(xTurb, yTurb, 5, 0, 2 * Math.PI); ctx.fill();
+      // Río abajo
+      ctx.fillStyle = agua; ctx.globalAlpha = 0.45; ctx.fillRect(xTurb + 22, suelo - 12, w - xTurb - 22, 12); ctx.globalAlpha = 1;
+      // Foco: brillo proporcional a P
+      const fx = w * 0.88, fy = suelo - 60, br = Math.min(1, p.P / 1e6 / PMAX * 2.2);
+      ctx.strokeStyle = c.medio; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(xTurb + 8, yTurb - 6); ctx.lineTo(fx, yTurb - 6); ctx.lineTo(fx, fy + 14); ctx.stroke();
+      ctx.fillStyle = `rgba(255, 212, 59, ${0.15 + 0.85 * br})`; ctx.strokeStyle = c.medio; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(fx, fy, 14, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+
+      // Cota de la altura h
+      const xc = 22;
+      ctx.strokeStyle = c.a; ctx.fillStyle = c.a; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(xc, yAgua); ctx.lineTo(xPresa - 4, yAgua); ctx.moveTo(xc, suelo); ctx.lineTo(xPresa - 4, suelo); ctx.stroke(); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(xc, yAgua); ctx.lineTo(xc, suelo); ctx.stroke();
+      texto(ctx, `h = ${p.h.toFixed(0)} m`, xc + 8, (yAgua + suelo) / 2, c.a, { tam: 13, peso: 700 });
+      texto(ctx, 'embalse', 8, yAgua - 6, c.texto, { tam: 12 });
+      texto(ctx, 'turbina + generador', xTurb - 20, yTurb - 22, c.texto, { tam: 12 });
+      texto(ctx, `P ≈ ${(p.P / 1e6).toFixed(0)} MW`, w - 8, 20, c.acento, { tam: 15, peso: 700, alinear: 'right' });
+    }
+
+    function calcular() {
+      const p = params();
+      out('h').textContent = `${p.h.toFixed(0)} m`;
+      out('Q').textContent = `${p.Q.toFixed(0)} m³/s`;
+      out('eta').textContent = `${(p.eta * 100).toFixed(0)} %`;
+      const n = (x: number, c = 3) => numTex(x, c);
+      const filas = [
+        `\\dfrac{m}{t} = \\rho Q = (1000)(${n(p.Q)}) = ${n(p.masa)}\\un{kg/s}`,
+        `P_{\\text{ideal}} = \\rho g Q h = (1000)(9.8)(${n(p.Q)})(${n(p.h)}) = ${n(p.Pideal / 1e6)}\\un{MW}`,
+        `P = \\rho g Q h\\,\\eta = (${n(p.Pideal / 1e6)})(${n(p.eta, 2)}) = ${n(p.P / 1e6)}\\un{MW}`,
+        `P_{\\text{perdida}} = ${n((p.Pideal - p.P) / 1e6)}\\un{MW}\\;\\text{(calor, ruido, fricción)}`,
+      ];
+      q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+      q<HTMLElement>('[data-barra]').style.width = `${Math.min(100, (p.P / 1e6 / PMAX) * 100)}%`;
+      q('[data-barra-txt]').textContent = `Potencia respecto al máximo que permiten los controles (${PMAX.toFixed(0)} MW).`;
+      if (pausa) dibujar();
+    }
+
+    raiz.querySelectorAll<HTMLInputElement>('[data-in]').forEach((el) => el.addEventListener('input', calcular));
+    q<HTMLButtonElement>('[data-btn="pausa"]').addEventListener('click', (e) => {
+      pausa = !pausa; (e.currentTarget as HTMLButtonElement).textContent = pausa ? '▶ Reanudar' : '⏸ Pausa';
+    });
+    q<HTMLButtonElement>('[data-btn="reset"]').addEventListener('click', () => {
+      inp('h').value = '100'; inp('Q').value = '200'; inp('eta').value = '90'; calcular(); dibujar();
+    });
+
+    st = lienzo(canvas, (w) => Math.max(260, Math.min(380, w * 0.62)), dibujar);
+    let visible = true, ultimo = 0;
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - (ultimo || t)) / 1000);
+      ultimo = t;
+      if (visible && !pausa) {
+        const p = params();
+        fase = (fase + dt * 0.8) % 1000;
+        giro += dt * (1 + p.Q / 40);
+        dibujar();
+      }
+      requestAnimationFrame(bucle);
+    };
+    calcular();
+    requestAnimationFrame(bucle);
+  });
+</script>
