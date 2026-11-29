@@ -1,0 +1,164 @@
+---
+/** Diagrama de Sankey interactivo de una máquina térmica, con el límite de Carnot (temperaturas en kelvin). */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-sankey>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Sankey de una máquina térmica y el límite de Carnot</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas aria-label="Diagrama de Sankey: la energía de entrada se divide en energía útil y pérdidas de calor"></canvas>
+      <div class="sim-leyenda">
+        <span><i style="background:#2f9e44"></i> energía útil</span>
+        <span><i style="background:#e8590c"></i> pérdidas (calor al ambiente)</span>
+        <span><i style="background:var(--sl-color-accent)"></i> tope de Carnot</span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <div class="sim-botones">
+        <button type="button" class="btn" data-pre="540,30,38">Termoeléctrica de vapor</button>
+        <button type="button" class="btn" data-pre="285,25,33">Reactor nuclear (BWR)</button>
+        <button type="button" class="btn" data-pre="900,90,25">Motor de gasolina</button>
+      </div>
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Temperatura caliente $T_c$`)} /></span> <output data-out="Tc"></output></span>
+        <input type="range" min="100" max="1000" step="5" value="540" data-in="Tc" />
+      </label>
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Temperatura fría $T_f$`)} /></span> <output data-out="Tf"></output></span>
+        <input type="range" min="0" max="90" step="1" value="30" data-in="Tf" />
+      </label>
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Eficiencia de la máquina real $\eta$`)} /></span> <output data-out="eta"></output></span>
+        <input type="range" min="5" max="100" step="1" value="38" data-in="eta" />
+      </label>
+      <label class="sim-slider">
+        <span><span>Potencia de entrada (combustible)</span> <output data-out="Pin"></output></span>
+        <input type="range" min="100" max="2000" step="50" value="1000" data-in="Pin" />
+      </label>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+  <p class="sim-aviso" data-aviso role="status"></p>
+</section>
+
+<style>
+  .sim-aviso { margin: 0.5rem 0 0 !important; font-weight: 700; min-height: 1.4em; }
+</style>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-sankey]').forEach((raiz) => {
+    const q = <T extends Element>(s: string) => raiz.querySelector<T>(s)!;
+    const canvas = q<HTMLCanvasElement>('[data-canvas]');
+    const inp = (k: string) => q<HTMLInputElement>(`[data-in="${k}"]`);
+    const out = (k: string) => q<HTMLOutputElement>(`[data-out="${k}"]`);
+
+    const params = () => {
+      const TcC = parseFloat(inp('Tc').value), TfC = parseFloat(inp('Tf').value);
+      const Tc = TcC + 273.15, Tf = TfC + 273.15;
+      const eta = parseFloat(inp('eta').value) / 100, Pin = parseFloat(inp('Pin').value);
+      const carnot = 1 - Tf / Tc;
+      return { TcC, TfC, Tc, Tf, eta, Pin, carnot, util: eta * Pin, perd: (1 - eta) * Pin, imposible: eta > carnot + 1e-9 };
+    };
+
+    let st: ReturnType<typeof lienzo> | null = null;
+
+    function banda(ctx: CanvasRenderingContext2D, xa: number, xb: number, a0: number, a1: number, b0: number, b1: number, col: string, alfa = 0.8) {
+      const xm = (xa + xb) / 2;
+      ctx.globalAlpha = alfa; ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(xa, a0); ctx.bezierCurveTo(xm, a0, xm, b0, xb, b0);
+      ctx.lineTo(xb, b1); ctx.bezierCurveTo(xm, b1, xm, a1, xa, a1);
+      ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+    }
+
+    function dibujar() {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const c = colores(raiz);
+      const p = params();
+      ctx.clearRect(0, 0, w, h);
+      const T = h * 0.42;          // grosor de la banda de entrada (100 %)
+      const y0 = h * 0.14;
+      const xa = w * 0.08, xm1 = w * 0.26, xm2 = w * 0.46, xb = w * 0.62;
+      const tU = p.eta * T, tP = (1 - p.eta) * T;
+
+      // Entrada (tramo recto)
+      ctx.fillStyle = c.medio; ctx.globalAlpha = 0.75; ctx.fillRect(xa, y0, xm1 - xa, T); ctx.globalAlpha = 1;
+      // Útil sigue arriba; pérdidas se desvían hacia abajo
+      const desv = h * 0.16;
+      banda(ctx, xm1, xm2, y0, y0 + tU, y0, y0 + tU, p.imposible ? c.mal : c.ok);
+      banda(ctx, xm1, xm2, y0 + tU, y0 + T, y0 + tU + desv, y0 + tU + desv + tP, c.a);
+      // Tramos finales rectos
+      ctx.fillStyle = p.imposible ? c.mal : c.ok; ctx.globalAlpha = 0.8; ctx.fillRect(xm2, y0, xb - xm2, tU);
+      ctx.fillStyle = c.a; ctx.fillRect(xm2, y0 + tU + desv, xb - xm2, tP); ctx.globalAlpha = 1;
+
+      // Tope de Carnot: contorno punteado sobre la salida útil
+      const tC = p.carnot * T;
+      ctx.setLineDash([6, 4]); ctx.strokeStyle = c.acento; ctx.lineWidth = 2.5;
+      ctx.strokeRect(xm2 - 4, y0 - 3, xb - xm2 + 8, tC + 6);
+      ctx.setLineDash([]);
+
+      // Etiquetas
+      texto(ctx, 'Entrada', (xa + xm1) / 2, y0 + T / 2 - 6, c.texto, { tam: 13, peso: 700, alinear: 'center' });
+      texto(ctx, `${p.Pin.toFixed(0)} MW`, (xa + xm1) / 2, y0 + T / 2 + 12, c.texto, { tam: 13, alinear: 'center' });
+      const xr = xb + 8;
+      const yu = y0 + Math.max(tU, 14) / 2, yp = y0 + tU + desv + tP / 2;
+      texto(ctx, 'Útil', xr, yu - 2, c.texto, { tam: 13, peso: 700 });
+      texto(ctx, `${p.util.toFixed(0)} MW (${(p.eta * 100).toFixed(0)} %)`, xr, yu + 14, c.texto, { tam: 12 });
+      texto(ctx, 'Pérdidas', xr, yp - 2, c.texto, { tam: 13, peso: 700 });
+      texto(ctx, `${p.perd.toFixed(0)} MW (${((1 - p.eta) * 100).toFixed(0)} %)`, xr, yp + 14, c.texto, { tam: 12 });
+      texto(ctx, `Tope de Carnot: ${(p.carnot * 100).toFixed(1)} %`, xm2 - 4, y0 - 10, c.acento, { tam: 12, peso: 700 });
+
+      // Barra comparativa inferior: η real contra η de Carnot
+      const by = h - 38, bx0 = 16, bw = w - 32;
+      ctx.strokeStyle = c.tenue; ctx.lineWidth = 1; ctx.strokeRect(bx0, by, bw, 14);
+      ctx.fillStyle = p.imposible ? c.mal : c.ok; ctx.fillRect(bx0, by, bw * Math.min(1, p.eta), 14);
+      ctx.strokeStyle = c.acento; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(bx0 + bw * p.carnot, by - 5); ctx.lineTo(bx0 + bw * p.carnot, by + 19); ctx.stroke();
+      texto(ctx, '0 %', bx0, by + 32, c.medio, { tam: 11 });
+      texto(ctx, '100 %', bx0 + bw, by + 32, c.medio, { tam: 11, alinear: 'right' });
+      texto(ctx, 'η real (barra) y tope de Carnot (raya)', w / 2, by + 32, c.texto, { tam: 11, alinear: 'center' });
+    }
+
+    function calcular() {
+      const p = params();
+      out('Tc').textContent = `${p.TcC.toFixed(0)} °C`;
+      out('Tf').textContent = `${p.TfC.toFixed(0)} °C`;
+      out('eta').textContent = `${(p.eta * 100).toFixed(0)} %`;
+      out('Pin').textContent = `${p.Pin.toFixed(0)} MW`;
+      const n = (x: number, c = 3) => numTex(x, c);
+      const filas = [
+        `T_c = ${n(p.TcC, 4)} + 273.15 = ${n(p.Tc, 4)}\\un{K}\\qquad T_f = ${n(p.TfC, 3)} + 273.15 = ${n(p.Tf, 4)}\\un{K}`,
+        `\\eta_{\\text{Carnot}} = 1 - \\dfrac{T_f}{T_c} = 1 - \\dfrac{${n(p.Tf, 4)}}{${n(p.Tc, 4)}} = ${n(p.carnot)} = ${n(p.carnot * 100, 3)}\\,\\%`,
+        `P_{\\text{útil}} = \\eta\\,P_{\\text{entrada}} = (${n(p.eta, 2)})(${n(p.Pin)}) = ${n(p.util)}\\un{MW}`,
+        `P_{\\text{pérdidas}} = P_{\\text{entrada}} - P_{\\text{útil}} = ${n(p.perd)}\\un{MW}`,
+      ];
+      q('[data-calc]').innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+      const av = q<HTMLElement>('[data-aviso]');
+      av.textContent = p.imposible
+        ? 'Imposible: ninguna máquina que trabaje entre esas temperaturas puede superar el límite de Carnot.'
+        : `Posible, pero real: faltan ${((p.carnot - p.eta) * 100).toFixed(0)} puntos porcentuales para llegar al tope teórico.`;
+      av.style.color = p.imposible ? 'var(--c-mal)' : 'var(--c-ok)';
+      dibujar();
+    }
+
+    raiz.querySelectorAll<HTMLInputElement>('[data-in]').forEach((el) => el.addEventListener('input', calcular));
+    raiz.querySelectorAll<HTMLButtonElement>('[data-pre]').forEach((b) => b.addEventListener('click', () => {
+      const [tc, tf, e] = b.dataset.pre!.split(',');
+      inp('Tc').value = tc; inp('Tf').value = tf; inp('eta').value = e; calcular();
+    }));
+
+    st = lienzo(canvas, (w) => Math.max(280, Math.min(400, w * 0.62)), dibujar);
+    calcular();
+  });
+</script>

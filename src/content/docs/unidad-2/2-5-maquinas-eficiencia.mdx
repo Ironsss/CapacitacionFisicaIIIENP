@@ -1,0 +1,464 @@
+---
+title: 2.5 Máquinas y eficiencia
+description: Eficiencia, máquinas térmicas y el límite de Carnot con temperaturas en kelvin, con un diagrama de Sankey interactivo, deducciones paso a paso y ejercicios autocalificables.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimSankeyCarnot from '../../../components/SimSankeyCarnot.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Calcular la eficiencia $\eta = E_{\text{útil}}/E_{\text{entrada}}$ de cualquier máquina y repartir la energía en útil y pérdidas.
+- Describir una máquina térmica con sus tres flujos: calor que entra, trabajo útil y calor que se desecha.
+- Calcular el límite de Carnot $\eta=1-T_f/T_c$ **con las temperaturas en kelvin**.
+- Explicar con tus palabras por qué ninguna máquina térmica puede ser $100\,\%$ eficiente.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Despejes (0.3), fracciones (0.4), notación científica (0.1), conversión de unidades (0.2) y proporcionalidad (0.6). En cada paso de las deducciones hay un enlace 🧰 a la herramienta que se usa.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** contenido conceptual 2.5 (máquinas térmicas y eficiencia) y procedimentales de análisis de datos y problemas numéricos.
+
+**Sesión 1:** pregunta detonadora y predicción (10 min) → simulación de Sankey (15 min) → eficiencia y máquina térmica, deducción de $\eta = 1 - Q_f/Q_c$ (25 min).
+**Sesión 2:** límite de Carnot y conversión a kelvin (15 min) → ejemplos de la termoeléctrica y del motor (15 min) → ejercicios en parejas (15 min) → cierre y puente con la sustentabilidad (5 min).
+
+**Preconcepciones frecuentes:**
+- "Si el motor fuera perfecto no habría pérdidas." La **segunda ley** dice que, para una máquina térmica, es imposible aunque se eliminara toda la fricción.
+- "La eficiencia baja sólo por fricción." También por el calor que **tiene que** descargarse en el foco frío (es una pérdida fundamental, no un defecto de construcción).
+- "Los grados Celsius sirven en cualquier fórmula." En la fórmula de Carnot **debe** usarse kelvin.
+- "Las pérdidas son energía destruida." Se conserva la energía total: las pérdidas son calor en el ambiente, ya no aprovechable.
+
+**Pregunta para diagnosticar:** "Si la planta convierte $38\,\%$ del combustible en electricidad, ¿adónde se va el otro $62\,\%$?" Si dicen "se pierde", pedirles que nombren dónde (río, torre de enfriamiento, chimenea).
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+En una central termoeléctrica se quema gas o combustóleo para hervir agua; el vapor mueve una turbina y la turbina mueve un generador. De cada $100$ unidades de energía del combustible, **sólo unas $38$ llegan a la red como electricidad**. Las demás se van al ambiente, en gran parte al agua del río o del mar que enfría el vapor.
+
+Nadie ha logrado que esas $62$ unidades bajen a cero. ¿Es falta de ingenio de los ingenieros, o hay una razón física?
+
+<Predice
+  pregunta="Un inventor asegura que su máquina de vapor, hecha con materiales perfectos y sin nada de fricción, convierte todo el calor que recibe en trabajo útil ($100\,\%$ de eficiencia). ¿Es posible?"
+  opciones="Sí, si se eliminan todas las pérdidas por fricción. || No: ninguna máquina térmica que opere de forma continua puede convertir todo el calor en trabajo, aunque no hubiera fricción. || Sí, pero sólo si funciona en el vacío."
+  correcta={1}
+>
+
+La **segunda ley de la termodinámica** lo prohíbe, y no tiene nada que ver con la calidad de las piezas. Para que una máquina trabaje de manera continua tiene que **desechar calor** a una región más fría. Esa parte del calor no se puede convertir en trabajo.
+
+Vamos a ver cuánto es lo mínimo que hay que desechar, y de qué depende.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+Aquí aparece una máquina térmica como un diagrama de Sankey: el ancho de cada banda es proporcional a la potencia. Los botones cargan tres máquinas reales (con cifras típicas, aproximadas).
+
+<SimSankeyCarnot />
+
+**Retos de exploración** (uno a la vez; anota lo que observes):
+
+1. Pulsa los tres botones. ¿Cuál máquina real se acerca más a su tope de Carnot? ¿Cuál se queda más lejos?
+2. Con la termoeléctrica de vapor, **sube la temperatura fría** $T_f$ de $30$ °C a $90$ °C. ¿Qué pasa con el tope de Carnot? ¿Qué te dice eso de las plantas junto a ríos muy calientes?
+3. Ahora **sube** $T_c$ de $540$ °C a $900$ °C, con $T_f = 30$ °C. ¿Aumenta o disminuye el tope? ¿Por qué los ingenieros buscan materiales que resistan más temperatura?
+4. Mueve $\eta$ hasta que **rebase la raya** de Carnot. ¿Qué dice la simulación? ¿Puede una máquina real estar ahí?
+5. Pon $T_c = 100$ °C y $T_f = 30$ °C. ¿Cuánto es el tope? (Las plantas geotérmicas como Cerro Prieto trabajan con vapor mucho menos caliente que una termoeléctrica de combustóleo; por eso su eficiencia es baja.)
+6. Fija $T_f = 0$ °C. ¿Qué $T_c$ necesitarías para llegar a $100\,\%$? ¿Existe?
+
+## 3. Las ideas clave
+
+### 3.1 Eficiencia: qué parte aprovecho
+
+Toda máquina toma energía de una forma y la entrega en otra. Una parte es la que queríamos (**útil**) y el resto son **pérdidas**. La **eficiencia** $\eta$ (letra griega "eta") dice qué fracción de lo que entra aprovechamos:
+
+$$
+\eta = \frac{E_{\text{útil}}}{E_{\text{entrada}}} = \frac{P_{\text{útil}}}{P_{\text{entrada}}}
+$$
+
+Por conservación de la energía, lo que entra se reparte en lo útil y lo perdido:
+
+$$
+E_{\text{entrada}} = E_{\text{útil}} + E_{\text{pérdidas}}
+$$
+
+Reglas de bolsillo:
+
+- $\eta$ **no tiene unidades** (es un cociente de dos energías o dos potencias). Se da como fracción ($0.38$) o como porcentaje ($38\,\%$).
+- Siempre $0<\eta<1$ en una máquina real: nunca se obtiene más de lo que entra.
+- Las pérdidas rara vez son "energía desaparecida": casi siempre son **calor** repartido en el ambiente.
+
+| Máquina | $\eta$ típica (aproximada) |
+| --- | --- |
+| Foco incandescente (luz visible) | menos de $5\,\%$ |
+| Motor de gasolina de auto | $25\,\%$ a $30\,\%$ |
+| Termoeléctrica de vapor | $35\,\%$ a $40\,\%$ |
+| Termoeléctrica de ciclo combinado | cerca de $55\,\%$ |
+| Motor eléctrico grande | $85\,\%$ a $95\,\%$ |
+| Turbina hidráulica (lección 2.4) | $85\,\%$ a $95\,\%$ |
+
+Fíjate en que las máquinas **térmicas** (que usan calor) salen mucho peor que las que no pasan por calor. Esa diferencia no es casualidad.
+
+### 3.2 La máquina térmica
+
+Una **máquina térmica** convierte calor en trabajo. Siempre tiene tres flujos de energía:
+
+- $Q_c$: calor que **absorbe** de la fuente caliente (la caldera, la combustión), a temperatura $T_c$.
+- $W$: trabajo útil que **entrega** (mueve la turbina o las llantas).
+- $Q_f$: calor que **desecha** hacia la fuente fría (el río, el radiador, la atmósfera), a temperatura $T_f$.
+
+Es el mismo diagrama de Sankey de la simulación: entra $Q_c$, sale $W$ hacia arriba y $Q_f$ hacia abajo.
+
+<PasoAPaso titulo="Eficiencia de una máquina térmica: η = 1 − Qf/Qc" meta="Escribir la eficiencia usando sólo los calores que entran y salen.">
+<Paso expr="\eta = \dfrac{W}{Q_c}" inicio>
+Es la definición de eficiencia: lo útil entre lo que entra. Aquí lo útil es el trabajo $W$ y lo que entra es el calor $Q_c$.
+</Paso>
+<Paso op="W = Q_c - Q_f" opTexto="(conservación de la energía)" expr="\eta = \dfrac{\cam{Q_c - Q_f}}{Q_c}">
+Lo que entra se reparte en trabajo y calor desechado: $Q_c = W + Q_f$. Despejando $W$ (restamos $Q_f$ en ambos lados) queda $W = Q_c - Q_f$.
+</Paso>
+<Paso op="\text{separar la fracción}" expr="\eta = \dfrac{Q_c}{Q_c} - \dfrac{Q_f}{Q_c}" herramienta="0.4">
+Una fracción con una resta arriba se puede partir en dos fracciones con el mismo denominador.
+</Paso>
+<Paso op="\dfrac{Q_c}{Q_c} = 1" expr="\boxed{\eta = 1 - \dfrac{Q_f}{Q_c}}" herramienta="0.4">
+Cualquier cantidad dividida entre sí misma vale 1. **Interpretación:** para tener $\eta$ cercana a 1 habría que desechar casi nada de calor ($Q_f\to 0$). El límite de Carnot dirá por qué eso no se puede.
+</Paso>
+</PasoAPaso>
+
+### 3.3 Por qué ninguna máquina es 100 % eficiente
+
+No vamos a usar entropía, pero sí podemos explicar la idea con un hecho de la vida diaria:
+
+- **De trabajo a calor es fácil y total.** Frotas tus manos, frenas un auto, una resistencia se calienta: el movimiento ordenado se convierte en calor sin que nadie haga esfuerzo y sin dejar nada de lado.
+- **De calor a trabajo no es gratis.** El calor es movimiento **desordenado** de átomos. Nunca se ha visto que una taza de café caliente se enfríe y con esa energía se ponga a mover una cucharita por sí sola.
+- El calor fluye **sola y espontáneamente** del cuerpo caliente al frío, y nunca al revés (sin que alguien haga trabajo).
+
+La **segunda ley** de la termodinámica recoge todo esto. Una de sus formas (enunciado de Kelvin–Planck) dice:
+
+<Aside type="note" title="Segunda ley (enunciado de Kelvin–Planck)">
+No existe una máquina que opere de manera cíclica y cuyo **único** efecto sea absorber calor de una fuente y convertirlo todo en trabajo. Siempre hay que **desechar calor** a una fuente más fría.
+</Aside>
+
+Es decir: $Q_f>0$ siempre, y por lo tanto $\eta<1$ siempre, aun si la máquina fuera perfecta (sin fricción). Lo único que podemos preguntar es **cuánto es lo mínimo** que hay que desechar. La respuesta la dio Sadi Carnot.
+
+### 3.4 El límite de Carnot
+
+Carnot demostró que, entre una fuente a temperatura $T_c$ y otra a $T_f$, **ninguna máquina térmica puede superar** la eficiencia
+
+$$
+\eta_{\text{Carnot}} = 1 - \frac{T_f}{T_c}
+\qquad \text{con } T_c \text{ y } T_f \text{ en kelvin}
+$$
+
+(Su demostración usa la entropía, que queda fuera de este curso; aquí tomamos el resultado y aprendemos a usarlo bien.) Es el mismo resultado de la sección anterior, $\eta=1-Q_f/Q_c$, con la información extra de que, en la mejor máquina posible, $\dfrac{Q_f}{Q_c}=\dfrac{T_f}{T_c}$.
+
+Qué dice la fórmula:
+
+- Para **aumentar** el límite: subir $T_c$ (más caliente) o bajar $T_f$ (más frío). Por eso se buscan materiales que aguanten más temperatura y se construyen plantas junto a agua fría.
+- El límite sólo llegaría a $100\,\%$ si $T_f = 0$ K (el cero absoluto) o si $T_c\to\infty$: ninguna de las dos cosas es alcanzable.
+- Es un **tope teórico**. Las máquinas reales quedan **siempre por debajo**, por fricción, fugas de calor y porque no funcionan de manera ideal.
+
+<Aside type="danger" title="El error más común: usar grados Celsius">
+En la fórmula de Carnot las temperaturas son **temperaturas absolutas**, en kelvin. La conversión es
+
+$$
+T(\text{K}) = T(^\circ\text{C}) + 273.15
+$$
+
+Por ejemplo, una temperatura de $30\,^\circ\text{C}$ son $303.15$ K. Si usas Celsius directamente, para $T_c=540\,^\circ\text{C}$ y $T_f = 30\,^\circ\text{C}$ saldría $1-\tfrac{30}{540}=0.944$, ¡un $94\,\%$ absurdo! Con kelvin sale $62.7\,\%$, que es lo correcto.
+</Aside>
+
+<PasoAPaso titulo="Cómo calcular el límite de Carnot" meta="Los pasos son siempre los mismos; este es el orden que no falla.">
+<Paso expr="T_c = 540\,^\circ\text{C},\quad T_f = 30\,^\circ\text{C}" inicio>
+Empezamos con los datos como nos los dan (en Celsius).
+</Paso>
+<Paso op="+\,273.15" opTexto="a cada temperatura" expr="T_c = 540 + 273.15 = \cam{813.15}\un{K},\quad T_f = 30 + 273.15 = \cam{303.15}\un{K}">
+**Paso obligatorio:** pasar **las dos** a kelvin. Se suma $273.15$ porque el cero absoluto está a $-273.15\,^\circ\text{C}$.
+</Paso>
+<Paso op="\dfrac{T_f}{T_c}" opTexto="el cociente" expr="\dfrac{T_f}{T_c} = \dfrac{303.15}{813.15} = 0.3728">
+Este cociente es un número sin unidades (los kelvin se cancelan). Se divide la **fría entre la caliente**; si lo inviertes, saldría mayor que 1.
+</Paso>
+<Paso op="1 - 0.3728" expr="\boxed{\eta_{\text{Carnot}} = 1 - 0.3728 = 0.627 = 62.7\,\%}">
+El mejor rendimiento posible entre esas dos temperaturas es $62.7\,\%$. Una planta real, con $38\,\%$, aprovecha aproximadamente el $61\,\%$ de ese máximo.
+</Paso>
+</PasoAPaso>
+
+<Predice
+  titulo="¿Qué conviene más?"
+  pregunta="Una máquina trabaja entre $T_c = 600$ K y $T_f = 300$ K. Se quiere subir su límite de Carnot. ¿Qué cambio lo sube más? (A) Subir $T_c$ en 100 K. (B) Bajar $T_f$ en 100 K."
+  opciones="A: subir $T_c$ a 700 K. || B: bajar $T_f$ a 200 K. || Los dos suben el límite exactamente lo mismo."
+  correcta={1}
+>
+
+Calculemos: el límite inicial es $1-\dfrac{300}{600}=0.50$. Con (A): $1-\dfrac{300}{700}=0.571$. Con (B): $1-\dfrac{200}{600}=0.667$. **Bajar $T_f$ gana más**, porque el cambio **relativo** de $T_f$ (de 300 K a 200 K, un tercio menos) es mayor que el de $T_c$ (de 600 K a 700 K, un sexto más), y lo que importa en la fórmula es el cociente $T_f/T_c$. Por desgracia, bajar $T_f$ por debajo de la temperatura del ambiente exige gastar energía (un refrigerador), así que en la práctica $T_f$ es la del río o del aire, y se trabaja subiendo $T_c$.
+
+</Predice>
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Eficiencia" expr="\eta = \dfrac{E_{\text{útil}}}{E_{\text{entrada}}} = \dfrac{P_{\text{útil}}}{P_{\text{entrada}}}">Sin unidades; $0<\eta<1$</Formula>
+<Formula titulo="Conservación de la energía en una máquina" expr="E_{\text{entrada}} = E_{\text{útil}} + E_{\text{pérdidas}}">Las pérdidas son calor en el ambiente</Formula>
+<Formula titulo="Máquina térmica" expr="\eta = \dfrac{W}{Q_c} = 1 - \dfrac{Q_f}{Q_c}">$W = Q_c - Q_f$</Formula>
+<Formula titulo="Límite de Carnot" expr="\eta_{\text{Carnot}} = 1 - \dfrac{T_f}{T_c}">¡Temperaturas en kelvin!</Formula>
+<Formula titulo="De °C a K" expr="T(\text{K}) = T(^\circ\text{C}) + 273.15">Se suma, no se multiplica</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+La conversión de temperatura (°C → K) es una **suma**, no un factor, así que no se hace con tachado de unidades: revísala en la sección 3.4. Las que sí son factores:
+
+<Conversor
+  titulo="1 MW h a joules"
+  inicio="1|MW h"
+  factores="1000000|W|1|MW :: 3600|s|1|h :: 1|J|1|W s"
+  porques="Un megawatt son $10^6$ watts. || Una hora son 3600 segundos. || Un joule es un watt por segundo, así que se tachan los watts y los segundos."
+  calculo="1\times 10^{6}\times 3600\un{J}"
+  resultado="3.6\times 10^{9}\un{J}"
+/>
+
+<Conversor
+  titulo="816 MJ/s a GJ/h (calor que una planta tira al río)"
+  inicio="816|MJ|s"
+  factores="3600|s|1|h :: 1|GJ|1000|MJ"
+  porques="Una hora son 3600 s. Ponemos «s» arriba para que se tache con la «s» de abajo de la cantidad original. || Mil megajoules son un gigajoule. Ponemos «MJ» abajo para que se tache con los de arriba."
+  calculo="\dfrac{816\times 3600}{1000}\un{GJ/h}"
+  resultado="2.94\times 10^{3}\un{GJ/h}"
+/>
+
+<Aside type="tip" title="MW térmicos y MW eléctricos">
+En una planta, los megawatts se dan con una letra de apellido: $\text{MW}_t$ (térmicos, la potencia del combustible) o $\text{MW}_e$ (eléctricos, la potencia que entrega). La eficiencia es el cociente $\text{MW}_e/\text{MW}_t$.
+</Aside>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: Una termoeléctrica de vapor
+
+Una planta recibe calor del vapor a $T_c = 540\,^\circ\text{C}$ y descarga su calor al agua de enfriamiento a $T_f = 30\,^\circ\text{C}$. Su eficiencia real es de $\eta = 0.38$ y entrega $P = 500$ MW eléctricos. Calcula: (a) el límite de Carnot, (b) la potencia que entra por el combustible y (c) la potencia que se desecha.
+
+<PasoAPaso titulo="Límite, entrada y pérdidas de la planta">
+<Paso op="+\,273.15" opTexto="pasar a kelvin" expr="T_c = 813.15\un{K},\qquad T_f = 303.15\un{K}" inicio>
+Primero **siempre** a kelvin: $540+273.15 = 813.15$ y $30+273.15 = 303.15$.
+</Paso>
+<Paso op="1 - \dfrac{T_f}{T_c}" opTexto="(a) Carnot" expr="\eta_{\text{Carnot}} = 1 - \dfrac{303.15}{813.15} = \boxed{0.627}">
+El tope teórico es $62.7\,\%$. Nuestra planta real ($38\,\%$) aprovecha $\dfrac{0.38}{0.627}\approx 0.61$, es decir, **el 61 % de lo máximo posible**.
+</Paso>
+<Paso op="\div\,\eta" opTexto="(b) la entrada" expr="P_{\text{entrada}} = \dfrac{P_{\text{útil}}}{\eta} = \dfrac{500}{0.38}" herramienta="0.3">
+De $\eta = \dfrac{P_{\text{útil}}}{P_{\text{entrada}}}$, despejamos $P_{\text{entrada}}$: lo que está dividiendo abajo pasa dividiendo al otro lado. Ojo, es $500\div 0.38$, **no** $500\times 0.38$.
+</Paso>
+<Paso op="500 \div 0.38" expr="\boxed{P_{\text{entrada}} \approx 1316\un{MW_t}}">
+La planta quema combustible a razón de $1316$ MW térmicos para entregar $500$ MW eléctricos.
+</Paso>
+<Paso op="P_{\text{pérd.}} = P_{\text{entrada}} - P_{\text{útil}}" opTexto="(c) las pérdidas" expr="\boxed{P_{\text{pérdidas}} = 1316 - 500 \approx 816\un{MW}}">
+Esos $816$ MW se van como calor al agua de enfriamiento (y un poco por la chimenea). Con la conversión de la sección 4: $816\un{MJ/s}\approx 2.94\times 10^{3}\un{GJ/h}$ que calientan el agua que sale de la planta.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="Simplificación del modelo">
+Una planta real no recibe todo su calor a $540\,^\circ\text{C}$: la temperatura promedio a la que el agua absorbe calor es menor, y por eso la planta real queda aún más lejos del tope que calculamos. Carnot es una **cota superior**: dice que $0.627$ no se puede superar, no que se pueda alcanzar.
+</Aside>
+
+### Ejemplo 2: Un motor de gasolina
+
+Modelamos un motor con gases de combustión a unos $T_c = 900\,^\circ\text{C}$ y un escape/refrigeración a $T_f = 90\,^\circ\text{C}$ (cifras muy aproximadas, sólo para el modelo). Su eficiencia real es de $\eta = 0.25$ y entrega $60$ kW a las ruedas.
+
+<PasoAPaso titulo="Motor: Carnot, potencia que entra y calor desechado">
+<Paso op="+\,273.15" opTexto="a kelvin" expr="T_c = 1173.15\un{K},\qquad T_f = 363.15\un{K}" inicio>
+$900+273.15 = 1173.15$ y $90+273.15 = 363.15$.
+</Paso>
+<Paso op="1 - \dfrac{T_f}{T_c}" expr="\eta_{\text{Carnot}} = 1 - \dfrac{363.15}{1173.15} = 1 - 0.3096 = \boxed{0.690}">
+El tope teórico del modelo es $69\,\%$, y el motor real logra sólo $25\,\%$. La diferencia es enorme: calor que se escapa por las paredes, combustión incompleta, fricción, bombeo de aire... y que el ciclo real no es el ideal de Carnot.
+</Paso>
+<Paso op="P_{\text{entrada}} = \dfrac{P_{\text{útil}}}{\eta}" expr="P_{\text{entrada}} = \dfrac{60}{0.25} = 240\un{kW}" herramienta="0.3">
+Para dar $60$ kW útiles, el combustible debe aportar $240$ kW.
+</Paso>
+<Paso op="240 - 60" opTexto="calor desechado" expr="\boxed{P_{\text{pérdidas}} = 180\un{kW}}">
+Los $180$ kW se van por el escape y por el radiador. Es tanta potencia térmica como la de decenas de parrillas de estufa, por eso el motor se calienta y necesita refrigeración.
+</Paso>
+<Paso op="\dfrac{240\times 10^{3}\un{J/s}}{3.2\times 10^{7}\un{J/L}}" opTexto="(la gasolina aporta unos 32 MJ/L, valor aproximado)" expr="\dfrac{240\times 10^{3}}{3.2\times 10^{7}} = 7.5\times 10^{-3}\un{L/s} \approx 27\un{L/h}" herramienta="0.1">
+A plena potencia, el motor consume del orden de $27$ L por hora. Con un motor de $50\,\%$ de eficiencia, la mitad. Cada punto porcentual de eficiencia se nota en la gasolinera.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: ¿Puede existir esta máquina?
+
+Un fabricante anuncia una máquina térmica que opera entre $300\,^\circ\text{C}$ y $20\,^\circ\text{C}$ con una eficiencia de $60\,\%$. ¿Se puede creer?
+
+<PasoAPaso titulo="Probar un anuncio con Carnot">
+<Paso op="+\,273.15" expr="T_c = 573.15\un{K},\qquad T_f = 293.15\un{K}" inicio>
+Primero, a kelvin: $300+273.15 = 573.15$ y $20+273.15 = 293.15$.
+</Paso>
+<Paso op="1 - \dfrac{293.15}{573.15}" expr="\eta_{\text{Carnot}} = 1 - 0.5115 = \boxed{0.488 = 48.8\,\%}">
+Esa es la máxima eficiencia que **cualquier** máquina podría tener entre esas temperaturas.
+</Paso>
+<Paso op="0.60 > 0.488" opTexto="comparar" expr="\eta_{\text{anunciada}} = 0.60 \;>\; 0.488 = \eta_{\text{Carnot}} \;\Rightarrow\; \text{imposible}">
+El anuncio supera el límite de Carnot, así que **no puede ser cierto**. Esto es lo que hace la simulación cuando $\eta$ rebasa la raya: avisa que es imposible.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 4: ¿A qué temperatura debe trabajar?
+
+Se quiere una máquina ideal con $\eta_{\text{Carnot}} = 0.60$ cuyo foco frío está a $T_f = 300$ K. ¿Qué temperatura caliente necesita?
+
+<PasoAPaso titulo="Despejar Tc de la fórmula de Carnot">
+<Paso expr="\eta = 1 - \dfrac{T_f}{T_c}" inicio>
+La incógnita $T_c$ está abajo, dentro de una fracción.
+</Paso>
+<Paso op="+\dfrac{T_f}{T_c} - \eta" opTexto="en ambos lados" expr="\dfrac{T_f}{T_c} = 1 - \eta" herramienta="0.3">
+Pasamos el cociente al otro lado sumándolo y pasamos $\eta$ restándola. Los dos lados quedan: $\dfrac{T_f}{T_c} = 1-\eta$.
+</Paso>
+<Paso op="\times T_c" opTexto="en ambos lados" expr="T_f = (1-\eta)\,T_c" herramienta="0.3">
+Subimos $T_c$ multiplicando ambos lados por $T_c$.
+</Paso>
+<Paso op="\div(1-\eta)" opTexto="en ambos lados" expr="\boxed{T_c = \dfrac{T_f}{1-\eta}}" herramienta="0.3">
+Dividimos entre el paréntesis para dejar sola a $T_c$.
+</Paso>
+<Paso op="\text{sustituir}" expr="T_c = \dfrac{300}{1-0.60} = \dfrac{300}{0.40} = 750\un{K}">
+$1 - 0.60 = 0.40$ y $300\div 0.40 = 750$. Aquí $T_f$ ya está en kelvin, así que no hay que sumar nada.
+</Paso>
+<Paso op="-\,273.15" opTexto="si la quieres en Celsius" expr="750 - 273.15 \approx 477\,^\circ\text{C}">
+Para decirlo en °C **restamos** $273.15$ al final. Una máquina ideal con foco frío a $27\,^\circ\text{C}$ necesita un foco caliente de unos $477\,^\circ\text{C}$ para llegar a $60\,\%$.
+</Paso>
+</PasoAPaso>
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar P_entrada de η = P_útil / P_entrada">
+<Paso expr="\eta = \dfrac{P_{\text{útil}}}{P_{\text{entrada}}}" inicio>
+La incógnita está en el denominador.
+</Paso>
+<Paso op="\times P_{\text{entrada}}" opTexto="en ambos lados" expr="\eta\,P_{\text{entrada}} = P_{\text{útil}}" herramienta="0.3">
+Subimos la incógnita multiplicando ambos lados por ella.
+</Paso>
+<Paso op="\div\,\eta" opTexto="en ambos lados" expr="\boxed{P_{\text{entrada}} = \dfrac{P_{\text{útil}}}{\eta}}" herramienta="0.3">
+Dividimos entre $\eta$. Como $\eta<1$, la entrada es **mayor** que lo útil: $P_{\text{entrada}}>P_{\text{útil}}$ (buena forma de comprobar que no te equivocaste).
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar T_f de η = 1 − T_f/T_c">
+<Paso expr="\eta = 1 - \dfrac{T_f}{T_c}" inicio>
+Ahora la incógnita es la temperatura fría.
+</Paso>
+<Paso op="+\dfrac{T_f}{T_c} - \eta" opTexto="en ambos lados" expr="\dfrac{T_f}{T_c} = 1 - \eta" herramienta="0.3">
+Cambiamos de lado el cociente y $\eta$ (cada uno con la operación contraria).
+</Paso>
+<Paso op="\times T_c" opTexto="en ambos lados" expr="\boxed{T_f = (1-\eta)\,T_c}" herramienta="0.3">
+$T_f$ está dividida entre $T_c$; lo contrario es multiplicar por $T_c$.
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Usar grados Celsius en la fórmula de Carnot.** Siempre hay que sumar $273.15$ a *las dos* temperaturas.
+2. **Invertir el cociente:** $1-\dfrac{T_c}{T_f}$ sale negativo. La fría va **arriba**, la caliente **abajo**.
+3. **Dejar la respuesta en kelvin** cuando el problema pide °C (o al revés).
+4. **Multiplicar en vez de dividir** al calcular la entrada: $P_{\text{entrada}} = P_{\text{útil}}/\eta$, no $P_{\text{útil}}\times\eta$.
+5. **Dar $\eta$ como $38$ en vez de $0.38$** al sustituir (o al revés, dejar un porcentaje sin dividir entre 100).
+6. **Creer que una máquina real puede alcanzar el límite de Carnot.** Es un tope; las máquinas reales quedan por debajo.
+7. **Decir que la energía "desaparece" en las pérdidas.** Se conserva: pasa al ambiente como calor.
+8. **Pensar que la eficiencia puede pasar de $100\,\%$** (o que una $\eta>1$ es posible con "buena ingeniería").
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="La licuadora"
+  nivel="básico"
+  vars="Pe=400:1000:100; Pu=200:380:10"
+  enunciado="Una licuadora consume [[Pe]] W de potencia eléctrica y entrega [[Pu]] W de potencia mecánica a las aspas. ¿Cuál es su eficiencia, en porcentaje?"
+  respuesta="Pu/Pe*100"
+  unidad="\%"
+  pistas="La eficiencia es lo útil entre lo que entra: $\eta = \dfrac{P_{\text{útil}}}{P_{\text{entrada}}}$. || Aquí lo útil es la potencia mecánica ($[[Pu]]$ W) y lo que entra es la eléctrica ($[[Pe]]$ W). Multiplica por 100 para el porcentaje."
+  solucion="$\eta = \dfrac{P_{\text{útil}}}{P_{\text{entrada}}} = \dfrac{[[Pu]]}{[[Pe]]} = [[= Pu/Pe|3]]$. || En porcentaje: $\eta \approx [[= Pu/Pe*100]]\,\%$. || El resto, $[[= Pe-Pu|0]]$ W, se va como calor y ruido."
+  errores="Pe/Pu*100 :: Invertiste el cociente. La eficiencia es lo útil entre lo que entra, y es menor que 100 %."
+/>
+
+<Ejercicio
+  titulo="Carnot con temperaturas en Celsius"
+  nivel="básico"
+  vars="Tc=200:600:50; Tf=20:60:10"
+  enunciado="Una máquina térmica trabaja entre una fuente a [[Tc]] °C y un ambiente a [[Tf]] °C. ¿Cuál es el límite de Carnot, en porcentaje?"
+  respuesta="(1-(Tf+273.15)/(Tc+273.15))*100"
+  unidad="\%"
+  pistas="Las dos temperaturas deben ir en kelvin: súmales 273.15. || $\eta = 1 - \dfrac{T_f}{T_c}$ con la fría arriba. Multiplica por 100 al final."
+  solucion="Pasamos a kelvin: $T_c = [[Tc]] + 273.15 = [[= Tc+273.15|5]]\un{K}$ y $T_f = [[Tf]] + 273.15 = [[= Tf+273.15|4]]\un{K}$. || $\eta = 1 - \dfrac{[[= Tf+273.15|4]]}{[[= Tc+273.15|5]]} = [[= 1-(Tf+273.15)/(Tc+273.15)|3]]$. || En porcentaje: $\eta_{\text{Carnot}} \approx [[= (1-(Tf+273.15)/(Tc+273.15))*100]]\,\%$."
+  errores="(1-Tf/Tc)*100 :: Usaste grados Celsius. En Carnot las temperaturas van en **kelvin** (suma 273.15). || (1-(Tc+273.15)/(Tf+273.15))*100 :: Invertiste el cociente: la temperatura fría va arriba. || (1-(Tf+273.15)/(Tc+273.15)) :: Te quedó como fracción; se pidió en porcentaje (multiplica por 100)."
+/>
+
+<Ejercicio
+  titulo="El calor que tira una termoeléctrica"
+  nivel="intermedio"
+  vars="P=300:900:50; eta=33:42:1"
+  enunciado="Una termoeléctrica entrega [[P]] MW eléctricos con una eficiencia de [[eta]] %. ¿Cuántos MW de calor desecha al ambiente?"
+  respuesta="P/(eta/100) - P"
+  unidad="\text{MW}"
+  pistas="Primero calcula la potencia de entrada: $P_{\text{entrada}} = \dfrac{P_{\text{útil}}}{\eta}$. || Las pérdidas son lo que entra menos lo útil: $P_{\text{pérdidas}} = P_{\text{entrada}} - P_{\text{útil}}$."
+  solucion="$\eta = \dfrac{[[eta]]}{100} = [[= eta/100|2]]$. || $P_{\text{entrada}} = \dfrac{[[P]]}{[[= eta/100|2]]} \approx [[= P/(eta/100)]]\un{MW}$. || $P_{\text{pérdidas}} = [[= P/(eta/100)]] - [[P]] \approx [[= P/(eta/100) - P]]\un{MW}$."
+  errores="P/(eta/100) :: Esa es la potencia de **entrada**. Las pérdidas son entrada menos lo útil. || P*(1-eta/100) :: Aplicaste $(1-\eta)$ a la potencia útil; debe aplicarse a la de entrada. || P*(eta/100) :: Multiplicaste por $\eta$ en vez de dividir al calcular la entrada."
+/>
+
+<Ejercicio
+  titulo="¿A qué temperatura debe estar la caldera?"
+  nivel="intermedio"
+  vars="Tf=20:40:5; eta=40:70:5"
+  enunciado="Una máquina térmica ideal (de Carnot) debe tener una eficiencia de [[eta]] % con su foco frío a [[Tf]] °C. ¿Qué temperatura necesita el foco caliente, en °C?"
+  respuesta="(Tf+273.15)/(1-eta/100) - 273.15"
+  unidad="^\circ\text{C}"
+  pistas="Despeja $T_c$ de $\eta = 1-\dfrac{T_f}{T_c}$: te queda $T_c = \dfrac{T_f}{1-\eta}$, con $T_f$ en kelvin. || Al final, el resultado sale en kelvin: **réstale** 273.15 para tenerlo en °C."
+  solucion="Pasamos $T_f$ a kelvin: $T_f = [[Tf]] + 273.15 = [[= Tf+273.15|4]]\un{K}$. || $T_c = \dfrac{T_f}{1-\eta} = \dfrac{[[= Tf+273.15|4]]}{1 - [[= eta/100|2]]} \approx [[= (Tf+273.15)/(1-eta/100)|4]]\un{K}$. || En Celsius: $T_c \approx [[= (Tf+273.15)/(1-eta/100) - 273.15]]\,^\circ\text{C}$."
+  errores="Tf/(1-eta/100) :: Usaste $T_f$ en Celsius. Conviértela a kelvin antes de despejar. || (Tf+273.15)/(1-eta/100) :: Te quedó en kelvin; el problema pide °C (resta 273.15). || (Tf+273.15)*(1-eta/100) - 273.15 :: Multiplicaste por $(1-\eta)$ en vez de dividir al despejar $T_c$."
+/>
+
+<Ejercicio
+  titulo="¿Qué tanto del máximo posible logra el reactor?"
+  nivel="reto"
+  sinDiagnostico
+  vars="Tc=270:300:5; Tf=20:35:5; eta=30:36:1"
+  enunciado="El vapor de un reactor de agua en ebullición sale a [[Tc]] °C y se condensa a [[Tf]] °C. La planta real tiene una eficiencia de [[eta]] %. ¿Qué porcentaje del límite de Carnot alcanza? (Es decir, $\eta_{\text{real}}/\eta_{\text{Carnot}}$ por 100)."
+  respuesta="eta/((1-(Tf+273.15)/(Tc+273.15))*100)*100"
+  unidad="\%"
+  pistas="Calcula el límite de Carnot con las dos temperaturas en kelvin. || Después divide la eficiencia real entre la de Carnot (las dos en la misma forma: ambas en porcentaje o ambas fracciones) y multiplica por 100."
+  solucion="Kelvin: $T_c = [[= Tc+273.15|5]]\un{K}$ y $T_f = [[= Tf+273.15|4]]\un{K}$. || $\eta_{\text{Carnot}} = 1 - \dfrac{[[= Tf+273.15|4]]}{[[= Tc+273.15|5]]} = [[= 1-(Tf+273.15)/(Tc+273.15)|3]]$, o sea $[[= (1-(Tf+273.15)/(Tc+273.15))*100]]\,\%$. || $\dfrac{\eta_{\text{real}}}{\eta_{\text{Carnot}}} = \dfrac{[[eta]]}{[[= (1-(Tf+273.15)/(Tc+273.15))*100]]} \approx [[= eta/((1-(Tf+273.15)/(Tc+273.15))*100)]]$, es decir, [[= eta/((1-(Tf+273.15)/(Tc+273.15))*100)*100]] % del máximo teórico."
+  errores="eta :: Esa es la eficiencia real, no su cociente con la de Carnot. || eta/((1-Tf/Tc)*100)*100 :: Usaste grados Celsius. En Carnot las temperaturas van en kelvin."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Calcular $\eta$ a partir de la energía (o potencia) útil y la de entrada, y repartir lo que entra en útil y pérdidas.
+- [ ] Dibujar el diagrama de una máquina térmica ($Q_c$, $W$, $Q_f$) y deducir $\eta = 1 - Q_f/Q_c$.
+- [ ] Explicar por qué una máquina térmica **tiene** que desechar calor (segunda ley), aun sin fricción.
+- [ ] Convertir °C a K y calcular el límite de Carnot sin equivocarte de temperatura.
+- [ ] Despejar $T_c$, $T_f$ y $P_{\text{entrada}}$ de las fórmulas de esta lección.
+- [ ] Decidir si la eficiencia anunciada de una máquina es posible comparándola con Carnot.
+
+**Siguiente:** en la **2.6 (Tipos de energía)** pasamos a conocer las fuentes de energía de México y del mundo, y en la **2.9 (Sustentabilidad)** volverás a esta lección para entender por qué subir la eficiencia es una de las formas más baratas de reducir el consumo de combustible.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: ¿qué tan eficiente es calentar agua?** Material: una resistencia de inmersión o un hervidor eléctrico con su potencia marcada, termómetro, un litro de agua, cronómetro.
+
+1. Mide la masa de agua ($1$ L son $1$ kg) y su temperatura inicial. Conecta el calentador y registra el tiempo $t$ que tarda en subir $\Delta T$ (por ejemplo, $40\,^\circ\text{C}$).
+2. Calcula la energía **útil**: $E_{\text{útil}} = m\,c\,\Delta T$ con $c = 4186$ J/(kg K) (el calor específico del agua; es un dato que se da o se consulta).
+3. Calcula la energía **de entrada**: $E_{\text{entrada}} = P\,t$ con la potencia marcada. Obtén $\eta = E_{\text{útil}}/E_{\text{entrada}}$ y compárala entre vasos de distinto material o con y sin tapa.
+
+**Variables a controlar:** misma masa de agua, misma temperatura inicial, mismo recipiente y misma persona cronometrando.
+
+**Preguntas de cierre:** ¿Adónde fue la energía que no calentó el agua? ¿Por qué un calentador **eléctrico** puede tener alta eficiencia mientras una termoeléctrica sólo logra $38\,\%$? (Porque aquí la electricidad ya se convirtió; el límite de Carnot se aplica al paso de calor a trabajo, no al de electricidad a calor.)
+
+**Para quien va adelantado:** que calcule la eficiencia **global** de usar gas para generar electricidad en una planta de $38\,\%$ y luego calentar agua con un hervidor de $90\,\%$. ($\eta_{\text{total}} = 0.38\times 0.90 = 0.34$: ¡de cada $100$ unidades de combustible, sólo $34$ calientan el agua! Compáralo con quemar el gas directamente en un calentador.)
+
+</NotaAsesor>
