@@ -1,0 +1,471 @@
+---
+title: 1.1 Sistemas de referencia
+description: Marcos inerciales y no inerciales, MRU y fuerza centrífuga ficticia, con un carrusel visto desde dentro y desde fuera.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimCarruselMarcos from '../../../components/SimCarruselMarcos.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Explicar por qué la posición, la velocidad y el «reposo» dependen de **desde dónde** se observa.
+- Calcular distancias, tiempos y velocidades en un movimiento rectilíneo uniforme (MRU) y combinar velocidades entre dos marcos.
+- Distinguir un marco **inercial** de uno **no inercial**, y decir cuándo hace falta inventar una fuerza ficticia.
+- Deducir la fuerza centrífuga ficticia en un marco que gira y explicar por qué un astronauta «flota» aunque la gravedad no desaparece.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Conversión de unidades (0.2), despejes (0.3), fracciones (0.4), potencias y raíces (0.5) y radianes (0.7). En cada paso de las deducciones hay un enlace 🧰 a la herramienta que se usa. Esta lección usa también lo básico de vectores (0.8): una velocidad tiene tamaño y dirección.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** contenido conceptual 1.1 de la Unidad 1. Es la primera lección de la unidad: abre el vocabulario que se usa en todo el curso (marco, inercia, fuerza ficticia).
+
+**Sesión 1:** pregunta detonadora y predicción del carrusel (10 min) → simulación guiada, primero con $\omega = 0$ y luego con giro (15 min) → MRU y velocidades entre marcos (25 min).
+**Sesión 2:** marcos inerciales y no inerciales, deducción de la fuerza centrífuga (20 min) → ejemplos del Metro, la Ciudad de México y el carrusel (15 min) → ejercicios en parejas (10 min) → cierre: por qué importa el marco al hablar de satélites (5 min).
+
+**Preconcepciones frecuentes:**
+- «Existe un reposo absoluto: la Tierra está quieta y lo demás se mueve». Reposo y movimiento sólo tienen sentido respecto a un marco.
+- «La fuerza centrífuga es la reacción de la centrípeta» (tercera ley de Newton mal aplicada). Son fuerzas sobre **cuerpos distintos** cuando se trata del par acción-reacción, y la centrífuga ficticia ni siquiera tiene par: sólo aparece en el marco que gira.
+- «Los astronautas flotan porque allá no hay gravedad». A 400 km de altura la gravedad es aún de unos $8.7\un{m/s^2}$; flotan porque están en **caída libre**.
+- «La Tierra es un marco inercial perfecto». Es una aproximación muy buena para el laboratorio, pero la Tierra gira (y la lección 1.2 muestra que eso implica aceleración).
+
+**Pregunta para diagnosticar:** «Vas en un camión que frena de golpe. ¿Qué te empuja hacia adelante?» Si responden «una fuerza», pregunten: ¿quién ejerce esa fuerza? Ahí aparece la idea de inercia y de fuerza ficticia.
+
+**Nota sobre el alcance:** en un marco que gira, la desviación de una pelota que se mueve sobre el carrusel se debe a la fuerza centrífuga **y** a otra fuerza ficticia (la de Coriolis) que sólo aparece cuando el objeto se mueve respecto al carrusel. El temario sólo pide la centrífuga; la de Coriolis se menciona sin deducirla.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+Las antenas parabólicas que reciben televisión por satélite en toda la República, y las de la red **Mexsat**, apuntan siempre al mismo punto del cielo: el satélite está **inmóvil** sobre un punto del ecuador. Pero ese mismo satélite, visto desde el espacio, **recorre unos 3 000 metros cada segundo** alrededor de la Tierra (lo calcularás en el ejemplo 4).
+
+¿Está quieto o se mueve a 3 km/s? Las dos respuestas son correctas, cada una **en su marco de referencia**. Y la física cambia según el marco que elijas: dentro de un marco aparecen fuerzas que desde otro no existen. Para entender el movimiento de los satélites hay que aprender a escoger bien desde dónde se mira.
+
+Primero, una situación más sencilla:
+
+<Predice
+  pregunta="Estás de pie en el centro de un carrusel que gira, y lanzas una pelota hacia tu amigo B, que está en la orilla. Una niña que mira desde el suelo, fuera del carrusel, ve la pelota todo el tiempo (ignora la gravedad y el aire). ¿Qué trayectoria ve ella?"
+  opciones="Una línea recta. || Una curva, porque el carrusel gira y arrastra la pelota. || Una curva que se desvía hacia afuera, porque la fuerza centrífuga la empuja."
+  correcta={0}
+>
+
+Una vez que la pelota sale de tu mano, **nadie la empuja de lado**: ni el carrusel (ya no la toca) ni ninguna fuerza centrífuga (para la niña del suelo no existe). Por la **primera ley de Newton**, un objeto sin fuerza neta sigue en línea recta con rapidez constante.
+
+El que ve la curva es **tu amigo B**, que está girando con el carrusel. En la simulación de abajo verás las dos vistas lado a lado.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimCarruselMarcos />
+
+**Retos de exploración** (haz uno a la vez y anota lo que observes):
+
+1. Con $\omega = 0$ lanza la pelota. ¿Cómo son las trayectorias en los dos paneles? ¿Por qué se parecen tanto?
+2. Sube $\omega$ a $0.6$ rad/s y lanza **desde el centro**. En el panel del suelo, ¿la trayectoria es recta? ¿Y en el panel del carrusel? ¿Hacia qué lado se curva?
+3. Observa el círculo rojo punteado «B al lanzar». ¿Por qué la pelota va hacia donde B **estaba** y no hacia donde B **está**?
+4. Dobla $\omega$ (de $0.5$ a $1.0$) y repite el lanzamiento. ¿Qué pasa con la curvatura en el panel del carrusel? ¿Cambia algo en el panel del suelo?
+5. Activa «Fuerzas sobre el pasajero P». En el suelo hay **una** flecha sobre P; en el carrusel hay **dos**. ¿Cuál es la que no existe en el suelo? ¿Qué pasa con su suma en el carrusel?
+6. Mira los **postes** del suelo (cuadros): en el panel del suelo no se mueven y en el del carrusel giran. ¿Qué te dice eso sobre quién está «quieto»?
+
+## 3. Las ideas clave
+
+### 3.1 ¿Qué es un marco de referencia?
+
+Para decir **dónde** está algo hace falta un punto de partida (un **origen**), unas direcciones (**ejes**) y, para decir **cuándo**, un reloj. A todo eso se le llama **marco de referencia** o **sistema de referencia**.
+
+<Aside type="caution" title="No existe un «reposo absoluto»">
+Una persona sentada en un vagón del Metro está en reposo **respecto al vagón** y se mueve a 15 m/s **respecto a las vías**. Y las vías, a su vez, están girando con la Tierra. Ninguna de esas descripciones es «la verdadera»: todas son correctas respecto a su marco. Lo que sí tiene sentido físico es decir **respecto a qué** se mide.
+</Aside>
+
+### 3.2 Movimiento rectilíneo uniforme (MRU)
+
+Un movimiento es **rectilíneo uniforme** cuando la trayectoria es una recta y la **velocidad no cambia**: en tiempos iguales se recorren distancias iguales. Su ecuación es la rapidez de toda la vida:
+
+$$
+v = \frac{d}{t}
+$$
+
+Con ella se despejan la distancia y el tiempo:
+
+<PasoAPaso titulo="Despejar d y t de v = d/t" meta="Una sola fórmula, tres formas de usarla.">
+<Paso expr="v = \dfrac{d}{t}" inicio>
+La rapidez es distancia entre tiempo. Aquí $d$ está **arriba** y $t$ **abajo**, dividiendo.
+</Paso>
+<Paso op="\times t" opTexto="en ambos lados" expr="v\,\cam{t} = d" herramienta="0.3">
+Para despejar $d$ ya está casi sola: sólo falta quitar la división entre $t$. Lo contrario de dividir entre $t$ es multiplicar por $t$. A la derecha, $\dfrac{d}{t}\cdot t = d$.
+</Paso>
+<Paso op="\text{reescribimos}" expr="\boxed{d = v\,t}">
+Así se calcula cuánto se recorre: **rapidez por tiempo**.
+</Paso>
+<Paso op="\div v" opTexto="en ambos lados de $vt = d$" expr="t = \dfrac{d}{\cam{v}}" herramienta="0.3">
+Para despejar $t$ partimos de $v\,t = d$. Ahí $t$ está **multiplicada** por $v$; lo contrario de multiplicar es dividir, así que dividimos ambos lados entre $v$.
+</Paso>
+<Paso op="\text{reescribimos}" expr="\boxed{t = \dfrac{d}{v}}">
+El tiempo es **distancia entre rapidez**.
+</Paso>
+</PasoAPaso>
+
+<Aside type="note" title="Velocidad constante significa dos cosas">
+La velocidad es un vector. Que sea constante exige **rapidez constante y dirección constante**. Un auto que da vueltas en una glorieta a rapidez constante **no** tiene velocidad constante (lección 1.2): cambia de dirección, así que no es MRU.
+</Aside>
+
+### 3.3 Velocidades entre dos marcos
+
+Una persona camina por el pasillo de un vagón. Su velocidad depende del marco: **respecto al vagón** es una y **respecto a las vías** es otra. Se relacionan sumando:
+
+<PasoAPaso titulo="Deducción: cómo se combinan las velocidades" meta="Un vagón avanza con rapidez V respecto a las vías, y una persona camina con rapidez u respecto al vagón, hacia adelante.">
+<Paso expr="t = \text{un intervalo cualquiera de tiempo}" inicio>
+Escogemos un tiempo $t$ y vemos qué distancia recorre la persona **respecto a las vías** en ese tiempo.
+</Paso>
+<Paso op="d_{\text{vagón}} = V\,t" opTexto="(MRU del vagón)" expr="d_{\text{vagón}} = \cam{V\,t}">
+En ese tiempo el vagón entero avanza $V\,t$ respecto a las vías (es un MRU, $d = v\,t$).
+</Paso>
+<Paso op="d_{\text{pasillo}} = u\,t" opTexto="(MRU de la persona en el vagón)" expr="d_{\text{pasillo}} = \cam{u\,t}">
+Además, dentro del vagón la persona avanzó $u\,t$ respecto al piso del vagón.
+</Paso>
+<Paso op="\text{sumamos}" expr="d_{\text{total}} = V\,t + u\,t = (V + u)\,t" herramienta="0.3">
+Las dos distancias se suman porque ambos avances ocurren en el mismo sentido. Factorizamos $t$: es común a los dos términos.
+</Paso>
+<Paso op="\div t" opTexto="en ambos lados" expr="\boxed{v_{\text{respecto a las vías}} = V + u}" herramienta="0.3">
+La rapidez respecto a las vías es la distancia total entre el tiempo: $\dfrac{d_{\text{total}}}{t} = V + u$. Si la persona camina **hacia atrás**, $u$ cuenta como negativa y queda $V - u$.
+</Paso>
+</PasoAPaso>
+
+Esta suma de velocidades vale para **marcos que se mueven entre sí con velocidad constante** y para rapideces mucho menores que la de la luz ($c = 3.00\times 10^{8}\un{m/s}$). Con rapideces cercanas a $c$ hay que usar la relatividad especial; no la necesitamos en este curso.
+
+### 3.4 Marcos inerciales
+
+Un **marco inercial** es aquel en el que **se cumple la primera ley de Newton**: un cuerpo sobre el que no actúa ninguna fuerza neta se queda en reposo o sigue con MRU. Un vagón que avanza **con velocidad constante** sobre vías rectas y lisas es un marco inercial; si dentro de él lanzas una pelota hacia arriba, cae en tu mano, igual que en el suelo.
+
+**Principio de relatividad de Galileo:** si un marco es inercial, **todo marco que se mueva respecto a él con velocidad constante** también lo es, y las leyes de la mecánica son las mismas en todos. Por eso, dentro de un vagón sin sacudidas, ningún experimento mecánico te dice si vas a 0 km/h o a 100 km/h.
+
+Un **marco no inercial** es el que **acelera** respecto a uno inercial: el vagón que frena o arranca, el que toma una curva, el carrusel que gira. Ahí la primera ley **parece fallar**: los objetos sueltos empiezan a moverse sin que nadie los empuje.
+
+<Aside type="note" title="¿La Tierra es un marco inercial?">
+Casi. La Tierra gira y orbita al Sol, así que no es perfectamente inercial. Pero la aceleración centrípeta de un punto de la Ciudad de México por la rotación terrestre es de apenas $0.032\un{m/s^2}$ (ejemplo 2), unos $0.33\,\%$ de $g$. Para casi todos los problemas del curso, la Tierra **se trata como inercial**. Para el movimiento de los satélites usaremos un marco con origen en el centro de la Tierra que **no gira** respecto a las estrellas: ese sí es una excelente aproximación de marco inercial.
+</Aside>
+
+### 3.5 Marcos no inerciales y fuerzas ficticias
+
+Vas de pie en el Metro y el tren frena. Tu cuerpo se va hacia adelante.
+
+- **Desde el andén (marco inercial):** nadie te empuja. Tú **sigues** con la velocidad que llevabas (inercia); es el tren el que frena debajo de ti.
+- **Desde el vagón (marco no inercial):** parece que una fuerza te empuja hacia adelante.
+
+Para que la segunda ley de Newton, $F = ma$, siga «funcionando» **dentro** de un marco no inercial, hay que **inventar** una fuerza adicional. Se llama **fuerza ficticia** (o fuerza inercial). Si el marco acelera con aceleración $\vec a_{\text{marco}}$, la fuerza ficticia sobre una masa $m$ es:
+
+$$
+\vec F_{\text{ficticia}} = -\,m\,\vec a_{\text{marco}}
+$$
+
+El signo menos dice que apunta **al revés** de como acelera el marco: si el tren frena (su aceleración apunta hacia atrás), la fuerza ficticia apunta hacia adelante.
+
+Para un marco que **gira** con velocidad angular $\omega$ (el carrusel), la aceleración que hay que «compensar» es la centrípeta, $\omega^2 r$ hacia el centro, así que la fuerza ficticia apunta **hacia afuera**: es la **fuerza centrífuga**.
+
+<PasoAPaso titulo="Deducción: la fuerza centrífuga ficticia" meta="Un pasajero de masa m viaja sentado en un carrusel, a una distancia r del centro, y gira con velocidad angular ω. Una barra lo sujeta.">
+<Paso expr="\text{Marco inercial (el suelo): } \sum F = m\,a" inicio>
+Empezamos desde el marco inercial, donde la segunda ley de Newton sí vale tal cual. Sobre el pasajero actúa **una** fuerza horizontal: la que le hace la barra, $F_{\text{barra}}$, hacia el centro.
+</Paso>
+<Paso op="a = a_c = \omega^2 r" opTexto="(movimiento circular, lección 1.2)" expr="F_{\text{barra}} = m\,\cam{\omega^2 r}">
+Visto desde el suelo, el pasajero da vueltas con $\omega$ constante, así que su aceleración es la centrípeta $a_c = \omega^2 r$, dirigida al centro. La fuerza de la barra es **justo** la que produce esa aceleración.
+</Paso>
+<Paso op="\text{cambiamos al marco del carrusel}" expr="a_{\text{en el carrusel}} = 0">
+Desde el carrusel, el pasajero **está quieto** respecto a su asiento: su aceleración (medida en ese marco) es cero.
+</Paso>
+<Paso op="\text{la 2.ª ley falla}" expr="F_{\text{barra}} \neq m\cdot 0 = 0">
+Aquí está el problema: la barra sí lo está jalando ($F_{\text{barra}} \ne 0$), pero él no acelera. Con la segunda ley «escrita al revés» ($F_{\text{neta}} = m\cdot 0$) no cuadra.
+</Paso>
+<Paso op="+\,F_{\text{cf}}\ \text{hacia afuera}" opTexto="(la inventamos)" expr="F_{\text{barra}} - \cam{F_{\text{cf}}} = m\cdot 0 = 0">
+Para que la cuenta cuadre, agregamos en este marco una fuerza ficticia $F_{\text{cf}}$ hacia **afuera** (por eso lleva signo menos si la barra es positiva hacia adentro). Así la suma de fuerzas vale cero, como corresponde a alguien en reposo.
+</Paso>
+<Paso op="+\,F_{\text{cf}}" opTexto="en ambos lados" expr="F_{\text{cf}} = F_{\text{barra}}" herramienta="0.3">
+Sumamos $F_{\text{cf}}$ a los dos lados para dejarla sola: las dos fuerzas deben tener la misma magnitud.
+</Paso>
+<Paso op="F_{\text{barra}} = m\,\omega^2 r" opTexto="(paso 2)" expr="\boxed{F_{\text{cf}} = m\,\omega^2 r = \dfrac{m v^2}{r}}" herramienta="0.5">
+Sustituimos lo que encontramos desde el suelo. También se escribe con $v = \omega r$: $m\omega^2 r = m\dfrac{(\omega r)^2}{r} = \dfrac{mv^2}{r}$. Es **igual en magnitud** que la fuerza centrípeta, pero apunta **hacia afuera**.
+</Paso>
+</PasoAPaso>
+
+<Aside type="danger" title="La fuerza centrífuga es ficticia: tres cosas que no debes decir">
+1. **No tiene agente.** Ningún cuerpo la ejerce. Es la inercia del pasajero, vista desde un marco que gira.
+2. **No es la reacción de la centrípeta.** El par acción-reacción de la tercera ley actúa sobre **dos cuerpos distintos**. La reacción a la fuerza que la barra hace sobre ti es la fuerza que **tú** haces sobre la barra (aplicada en la barra), no una fuerza sobre ti.
+3. **No aparece en el marco inercial.** Si resuelves un problema desde el suelo, **jamás** pongas fuerza centrífuga en el diagrama de cuerpo libre.
+
+Eso no la hace «mentira» en el sentido de que no se sienta: en el carrusel **sí la sientes**, como ese empujón hacia afuera. Es la forma de describir tu inercia desde dentro.
+</Aside>
+
+<Aside type="note" title="Y la curvatura de la pelota en la simulación">
+Cuando el objeto **se mueve** respecto al carrusel (como la pelota), aparece además otra fuerza ficticia, la de **Coriolis**, que desvía la trayectoria de lado. No hace falta deducirla aquí: lo que importa es reconocer que, en el carrusel, la pelota **parece** desviarse aunque desde el suelo nada la esté empujando. Para un carrusel que gira en sentido antihorario, la pelota se desvía hacia **la derecha** de su dirección de movimiento.
+</Aside>
+
+### 3.6 ¿Por qué importa esto para los satélites?
+
+- **Satélite geoestacionario (por ejemplo, de la red Mexsat).** En el marco de la Tierra, que gira, está **quieto** sobre un punto del ecuador. En el marco inercial (con centro en la Tierra y que no gira) da una vuelta cada $23\text{ h }56\text{ min}$ y por eso lleva unos $3\,074\un{m/s}$ (ejemplo 4).
+- **Gravedad y fuerza centrípeta.** Para el marco inercial, la **gravedad** es la fuerza centrípeta que mantiene al satélite en su órbita. Esa idea se demuestra en la **lección 1.5**.
+- **«Ingravidez».** Un astronauta de la ISS no flota porque la gravedad desaparezca (a 400 km todavía vale unos $8.7\un{m/s^2}$). Flota porque él y la nave están en **caída libre**. En el marco de la nave, la gravedad hacia la Tierra queda compensada por la fuerza ficticia hacia afuera, y la suma es cero.
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="MRU" expr="v = \dfrac{d}{t} \;\Rightarrow\; d = v\,t,\quad t = \dfrac{d}{v}">v constante en tamaño y dirección</Formula>
+<Formula titulo="Velocidades entre marcos" expr="v_{\text{respecto a las vías}} = V + u">Si u va en sentido contrario, u es negativa; sólo para rapideces mucho menores que c</Formula>
+<Formula titulo="Fuerza ficticia (marco acelerado)" expr="\vec F_{\text{ficticia}} = -\,m\,\vec a_{\text{marco}}">Apunta al revés de la aceleración del marco</Formula>
+<Formula titulo="Fuerza centrífuga (marco que gira)" expr="F_{\text{cf}} = m\,\omega^2 r = \dfrac{m v^2}{r}">N; hacia afuera; sólo existe en el marco que gira</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="54 km/h a m/s (un tren del Metro)"
+  inicio="54|km|h"
+  factores="1000|m|1|km :: 1|h|3600|s"
+  porques="Un kilómetro son 1000 metros. || Una hora son 3600 segundos. Como la hora estaba abajo, el factor lleva «h» arriba."
+  calculo="\dfrac{54\times 1000}{3600}\un{m/s}"
+  resultado="15\un{m/s}"
+/>
+
+<Conversor
+  titulo="438 m/s a km/h (un punto de la Ciudad de México por la rotación terrestre)"
+  inicio="438|m|s"
+  factores="1|km|1000|m :: 3600|s|1|h"
+  porques="Mil metros son un kilómetro; «m» va abajo para que se tache. || Una hora son 3600 s; «s» va abajo para que se tache la de la cantidad original."
+  calculo="\dfrac{438\times 3600}{1000}\un{km/h}"
+  resultado="1\,577\un{km/h}"
+/>
+
+<Conversor
+  titulo="Un carrusel que da una vuelta cada 8 s, en rpm"
+  inicio="0.125|rev|s"
+  factores="60|s|1|min"
+  porques="Una vuelta cada 8 s son $\dfrac{1}{8} = 0.125$ vueltas por segundo. Un minuto son 60 s; «s» va abajo para que se tache la de la cantidad original."
+  calculo="0.125\times 60\un{rev/min}"
+  resultado="7.5\un{rpm}"
+/>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: Caminar dentro de un vagón del Metro
+
+Un vagón del Metro mide $18$ m de largo y avanza con rapidez constante de $15\un{m/s}$ ($54$ km/h) respecto a las vías. Una persona camina de la cola a la cabeza del vagón con rapidez $1.5\un{m/s}$ respecto al vagón. ¿Cuánto tiempo tarda? ¿Cuánto avanzó **respecto a las vías** en ese tiempo?
+
+<PasoAPaso titulo="Dos marcos, un mismo viaje">
+<Paso expr="t = \dfrac{d}{u}" inicio>
+En el marco del **vagón**, la persona sólo recorre el largo del vagón con rapidez $u$. Usamos el MRU en ese marco: $t = \dfrac{d}{v}$ con $v = u$.
+</Paso>
+<Paso op="d = 18,\; u = 1.5" opTexto="sustituimos" expr="t = \dfrac{18\un{m}}{1.5\un{m/s}} = \cam{12\un{s}}" herramienta="0.4">
+$\dfrac{18}{1.5} = 12$, y las unidades $\dfrac{\text{m}}{\text{m/s}} = \text{s}$. Tardó 12 segundos.
+</Paso>
+<Paso op="v = V + u" opTexto="(sección 3.3)" expr="v = 15 + 1.5 = \cam{16.5\un{m/s}}">
+Respecto a las vías, la persona va a $V + u$ porque camina en el mismo sentido que el tren.
+</Paso>
+<Paso op="d = v\,t" expr="d = (16.5\un{m/s})(12\un{s}) = \boxed{198\un{m}}">
+Distancia respecto a las vías: rapidez por tiempo. Sale **198 m**.
+</Paso>
+<Paso op="\text{comprobamos}" expr="\underbrace{(15)(12)}_{\text{lo que avanzó el vagón}} + \underbrace{18}_{\text{lo que caminó en él}} = 180 + 18 = 198\un{m}\ \checkmark">
+Otra forma de verlo: el vagón avanzó $15\times 12 = 180$ m y la persona recorrió además $18$ m dentro del vagón. Coinciden. **El tiempo es el mismo en ambos marcos**; lo que cambia es la distancia.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: La Ciudad de México gira con la Tierra
+
+La Tierra da una vuelta respecto a las estrellas en $23\text{ h }56\text{ min }4\text{ s} = 86\,164\un{s}$. La Ciudad de México está a una latitud de $19.4^\circ$ norte. Con $R_T = 6.371\times 10^{6}\un{m}$, ¿qué rapidez tiene un punto de la ciudad **en el marco inercial** (el que no gira)? ¿Qué aceleración centrípeta tiene?
+
+<PasoAPaso titulo="Rapidez por la rotación terrestre">
+<Paso expr="r = R_T\cos\varphi" inicio>
+A latitud $\varphi$ no giramos en un círculo del tamaño de la Tierra, sino en un **paralelo** más pequeño. Su radio es la proyección del radio terrestre sobre el plano del ecuador: $r = R_T\cos\varphi$ (🧰 0.7).
+</Paso>
+<Paso op="R_T = 6.371\times 10^6,\; \varphi = 19.4^\circ" opTexto="sustituimos" expr="r = (6.371\times 10^{6})\cos 19.4^\circ \approx \cam{6.009\times 10^{6}}\un{m}" herramienta="0.7">
+$\cos 19.4^\circ \approx 0.9432$ (calculadora en grados). El radio del paralelo es un poco menor que el radio de la Tierra.
+</Paso>
+<Paso op="v = \dfrac{2\pi r}{T}" opTexto="(lección 1.2)" expr="v = \dfrac{2\pi\,(6.009\times 10^{6}\un{m})}{86\,164\un{s}}">
+Es un movimiento circular uniforme de periodo $T = 86\,164$ s.
+</Paso>
+<Paso op="2\pi \times 6.009\times 10^6 \div 86\,164" expr="\boxed{v \approx 438\un{m/s}}" herramienta="0.1">
+Numerador: $2\pi\times 6.009\times 10^{6} \approx 3.776\times 10^{7}$. Dividido entre $86\,164$ da $438$. Es unos $1\,577$ km/h (sección 4), más rápido que un avión comercial (unos 900 km/h). **Nadie lo siente** porque todo lo que está a nuestro alrededor se mueve igual.
+</Paso>
+<Paso op="a_c = \omega^2 r,\ \omega = \dfrac{2\pi}{T}" expr="a_c = \left(\dfrac{2\pi}{86\,164}\right)^2 (6.009\times 10^{6}) \approx \cam{0.0320}\un{m/s^2}" herramienta="0.5">
+$\omega = \dfrac{2\pi}{86\,164} = 7.292\times 10^{-5}\un{rad/s}$; al cuadrado, $5.318\times 10^{-9}$; por $6.009\times 10^{6}$ da $0.0320$.
+</Paso>
+<Paso op="\div 9.8" opTexto="comparar con g" expr="\dfrac{0.0320}{9.8} \approx 0.0033 \;\Rightarrow\; a_c \approx 0.33\,\%\ \text{de } g">
+La aceleración centrípeta por la rotación terrestre es una tercera parte del uno por ciento de $g$. Por eso, para casi todo, **tratamos al suelo como un marco inercial**: la fuerza centrífuga ficticia que sentimos por el giro de la Tierra es minúscula.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: El carrusel de la feria
+
+Un carrusel da una vuelta cada $T = 8$ s. Una persona de $m = 40$ kg se sienta a $r = 3$ m del centro. ¿Con qué fuerza la sujeta la barra? ¿Cuánto vale la fuerza centrífuga ficticia en el marco del carrusel?
+
+<PasoAPaso titulo="La barra y la fuerza ficticia">
+<Paso expr="\omega = \dfrac{2\pi}{T}" inicio>
+Primero la velocidad angular, a partir del periodo (lección 1.2).
+</Paso>
+<Paso op="T = 8" opTexto="sustituimos" expr="\omega = \dfrac{2\pi}{8} \approx \cam{0.785}\un{rad/s}" herramienta="0.7">
+$\dfrac{2\pi}{8} = \dfrac{\pi}{4} \approx 0.785$. (Equivale a $7.5$ rpm, sección 4.)
+</Paso>
+<Paso op="a_c = \omega^2 r" expr="a_c = (0.785)^2\,(3) \approx \cam{1.85}\un{m/s^2}" herramienta="0.5">
+$0.785^2 \approx 0.617$, y $0.617 \times 3 \approx 1.85$.
+</Paso>
+<Paso op="F = m\,a_c" opTexto="(2.ª ley, desde el suelo)" expr="F_{\text{barra}} = (40\un{kg})(1.85\un{m/s^2}) \approx \boxed{74.0\un{N}}">
+Esa es la fuerza **real**, hacia el centro, que la barra ejerce sobre la persona.
+</Paso>
+<Paso op="\text{en el carrusel}" expr="F_{\text{cf}} = m\,\omega^2 r = 74.0\un{N}\ \text{hacia afuera}">
+En el marco del carrusel la persona está quieta: la barra la jala 74.0 N hacia el centro y la fuerza ficticia, 74.0 N hacia afuera, **la equilibra**. Comparada con su peso ($mg = 392$ N), la fuerza centrífuga es de sólo alrededor del $19\,\%$: una sensación suave, no un jalón fuerte.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 4: Un satélite geoestacionario en dos marcos
+
+Un satélite geoestacionario está a $r = 4.216\times 10^{7}$ m del centro de la Tierra (esa distancia se demuestra en la lección 1.8; aquí es un dato) y da una vuelta cada $86\,164$ s. ¿Qué rapidez tiene en cada marco?
+
+<PasoAPaso titulo="¿Quieto o a 3 km/s?">
+<Paso expr="\text{Marco de la Tierra (que gira con él): } v = 0" inicio>
+El satélite siempre está sobre el mismo punto del ecuador. Para quien está en la Tierra, **no se mueve**: por eso una antena fija puede apuntarle.
+</Paso>
+<Paso op="\omega = \dfrac{2\pi}{T}" opTexto="en el marco inercial" expr="\omega = \dfrac{2\pi}{86\,164} \approx \cam{7.292\times 10^{-5}}\un{rad/s}" herramienta="0.7">
+Para que siga sobre el mismo punto, debe dar una vuelta completa en el mismo tiempo que la Tierra, $86\,164$ s.
+</Paso>
+<Paso op="v = \omega r" opTexto="(lección 1.2)" expr="v = (7.292\times 10^{-5}\un{rad/s})(4.216\times 10^{7}\un{m})" herramienta="0.1">
+Multiplicamos la velocidad angular por el radio de su órbita (desde el **centro** de la Tierra, no desde el suelo).
+</Paso>
+<Paso op="7.292\times 4.216 = 30.74" expr="\boxed{v \approx 3\,074\un{m/s} \approx 3.07\un{km/s}}" herramienta="0.1">
+Mantisas: $7.292\times 4.216 \approx 30.74$. Exponentes: $10^{-5}\times 10^{7} = 10^{2}$. Entonces $30.74\times 10^{2} = 3\,074$ m/s, unos $11\,000$ km/h.
+</Paso>
+</PasoAPaso>
+
+Misma cosa, dos descripciones: **0 m/s** respecto a la Tierra, **3 074 m/s** respecto al marco inercial. Ninguna es incorrecta. Pero para aplicar $F = ma$ y la gravedad hay que usar la segunda.
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar el periodo T de a = ω²r (por ejemplo, para fabricar gravedad artificial)">
+<Paso expr="a = \omega^2 r" inicio>
+Queremos el periodo $T$ con el que un carrusel produce una aceleración $a$ a una distancia $r$ del centro.
+</Paso>
+<Paso op="\div r" opTexto="en ambos lados" expr="\omega^2 = \dfrac{a}{\cam{r}}" herramienta="0.3">
+$r$ está multiplicando a $\omega^2$; lo contrario es dividir ambos lados entre $r$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="\omega = \sqrt{\dfrac{a}{r}}" herramienta="0.5">
+Lo contrario de elevar al cuadrado es la raíz cuadrada. Nos quedamos con la raíz positiva, porque aquí sólo nos interesa el tamaño de $\omega$.
+</Paso>
+<Paso op="\omega = \dfrac{2\pi}{T}" opTexto="sustituimos" expr="\dfrac{2\pi}{T} = \sqrt{\dfrac{a}{r}}">
+Recordamos que $\omega = 2\pi/T$ (lección 1.2).
+</Paso>
+<Paso op="\times T,\ \div\sqrt{a/r}" expr="\boxed{T = 2\pi\sqrt{\dfrac{r}{a}}}" herramienta="0.3">
+Multiplicamos por $T$ para subirlo, y dividimos entre la raíz para dejar $T$ sola. Al pasar la raíz $\sqrt{a/r}$ dividiendo, **se invierte**: queda $\sqrt{r/a}$.
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Dibujar la fuerza centrífuga en un problema resuelto desde el suelo.** Desde un marco inercial sólo existen fuerzas reales.
+2. **Decir que la centrífuga es la reacción de la centrípeta.** Las reacciones de la tercera ley actúan sobre cuerpos distintos.
+3. **Sumar velocidades sin pensar en el sentido.** Si la persona camina **hacia atrás** en el tren, es $V - u$, no $V + u$.
+4. **No convertir a unidades del SI** (km/h → m/s, min → s) antes de usar $d = vt$.
+5. **Pensar que «en reposo» significa lo mismo para todos.** Siempre hay que decir respecto a qué.
+6. **Creer que el astronauta flota porque no hay gravedad.** Flota porque está en caída libre.
+7. **Usar el radio de la Tierra en lugar del radio del paralelo** al calcular la rapidez por rotación. A la latitud $\varphi$, $r = R_T\cos\varphi$.
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="El tren del Metro"
+  nivel="básico"
+  vars="vk=30:80:5; t=20:90:5"
+  enunciado="Un tren del Metro de la Ciudad de México avanza a [[vk]] km/h con rapidez constante durante [[t]] s. ¿Qué distancia recorre, en metros?"
+  respuesta="vk/3.6*t"
+  unidad="\text{m}"
+  pistas="El movimiento es un MRU: $d = v\,t$. Pero la rapidez está en km/h y el tiempo en s. || Convierte la rapidez a m/s dividiendo entre 3.6, y luego multiplica por el tiempo."
+  solucion="Convertimos: $v = \dfrac{[[vk]]}{3.6} \approx [[= vk/3.6|4]]\un{m/s}$. || $d = v\,t = ([[= vk/3.6|4]])([[t]])$. || $d \approx [[= vk/3.6*t]]\un{m}$."
+  errores="vk*t :: No convertiste la rapidez de km/h a m/s. || vk*t/3600 :: Ese resultado está en kilómetros; el enunciado pide metros. || vk/3.6 :: Esa es la rapidez en m/s. Falta multiplicar por el tiempo: $d = vt$."
+/>
+
+<Ejercicio
+  titulo="Caminar hacia la cola"
+  nivel="básico"
+  vars="V=10:30:1; u=1:2:0.1"
+  enunciado="Un tren avanza a [[V]] m/s respecto a las vías. Un pasajero camina por el pasillo **hacia la cola** del tren con rapidez de [[u]] m/s respecto al tren. ¿Qué rapidez tiene respecto a las vías?"
+  respuesta="V-u"
+  unidad="\text{m/s}"
+  pistas="Dibuja el tren avanzando hacia la derecha: el pasajero camina hacia la izquierda dentro del tren. || Las dos velocidades tienen sentidos opuestos, así que se restan: $V - u$."
+  solucion="El tren avanza hacia adelante con $V = [[V]]\un{m/s}$ y la persona camina hacia atrás con $u = [[u]]\un{m/s}$. || Como van en sentidos opuestos, $v = V - u$. || $v = [[V]] - [[u]] = [[= V-u]]\un{m/s}$ (hacia adelante, porque $V > u$)."
+  errores="V+u :: Sumaste, pero el pasajero camina hacia la **cola**: su velocidad respecto al tren apunta al revés. Debes restar."
+/>
+
+<Ejercicio
+  titulo="¿A qué rapidez gira tu ciudad?"
+  nivel="intermedio"
+  vars="lat=0:60:5; R=6371; T=86164"
+  enunciado="Considera un punto de la Tierra a [[lat]]° de latitud. La Tierra tiene un radio de [[R]] km y da una vuelta respecto a las estrellas en [[T]] s. ¿Qué rapidez tiene el punto, en m/s, respecto al marco inercial (el que no gira)?"
+  respuesta="2*pi*R*1000*cos(lat*pi/180)/T"
+  unidad="\text{m/s}"
+  pistas="El punto describe un círculo (un paralelo) cuyo radio es $r = R\cos\varphi$, no $R$. || Convierte el radio a metros (× 1000) y usa $v = \dfrac{2\pi r}{T}$. Revisa que tu calculadora esté en **grados**."
+  solucion="Radio del paralelo: $r = ([[R]]\un{km})\cos [[lat]]^\circ = [[= R*1000*cos(lat*pi/180)|4]]\un{m}$. || $v = \dfrac{2\pi r}{T} = \dfrac{2\pi\,([[= R*1000*cos(lat*pi/180)|4]])}{[[T]]}$. || $v \approx [[= 2*pi*R*1000*cos(lat*pi/180)/T]]\un{m/s}$."
+  errores="2*pi*R*1000/T :: Usaste el radio de la Tierra completo. A la latitud dada el círculo es más pequeño: $r = R\cos\varphi$. || 2*pi*R*1000*cos(lat)/T :: Calculaste el coseno con la calculadora en radianes. Cámbiala a grados. || 2*pi*R*cos(lat*pi/180)/T :: Olvidaste convertir el radio de km a m."
+/>
+
+<Ejercicio
+  titulo="La fuerza que sientes en el carrusel"
+  nivel="intermedio"
+  vars="m=30:80:5; r=2:6:0.5; T=4:12:1"
+  enunciado="Una persona de [[m]] kg viaja en un carrusel a [[r]] m del centro. El carrusel da una vuelta cada [[T]] s. ¿Cuánto vale la fuerza centrífuga ficticia que actúa sobre ella en el marco del carrusel?"
+  respuesta="m*(2*pi/T)**2*r"
+  unidad="\text{N}"
+  pistas="Primero obtén $\omega = \dfrac{2\pi}{T}$. || Luego $F_{\text{cf}} = m\,\omega^2 r$. ¡Eleva al cuadrado sólo la $\omega$!"
+  solucion="$\omega = \dfrac{2\pi}{[[T]]} \approx [[= 2*pi/T|4]]\un{rad/s}$. || $F_{\text{cf}} = m\,\omega^2 r = ([[m]])([[= 2*pi/T|4]])^2([[r]])$. || $\omega^2 \approx [[= (2*pi/T)**2|4]]$, así que $F_{\text{cf}} \approx [[= m*(2*pi/T)**2*r]]\un{N}$."
+  errores="m*(2*pi/T)*r :: Olvidaste elevar $\omega$ al cuadrado: $F = m\omega^2 r$. || m*2*pi*r/T**2 :: Elevaste sólo el periodo al cuadrado. Es $\omega^2 = (2\pi/T)^2$, con el $2\pi$ también al cuadrado. || m*r/T**2 :: Te falta el factor $(2\pi)^2$."
+/>
+
+<Ejercicio
+  titulo="Gravedad artificial en una estación espacial"
+  nivel="reto"
+  vars="r=50:300:10"
+  enunciado="Una estación espacial en forma de rueda tiene un radio de [[r]] m. ¿En cuántos segundos debe dar una vuelta para que quien camine por su borde sienta una aceleración igual a $g = 9.8$ m/s²?"
+  respuesta="2*pi*sqrt(r/9.8)"
+  unidad="\text{s}"
+  pistas="La aceleración que siente es $a = \omega^2 r$. Iguala $a = g$ y despeja $\omega$. || De $\omega = \sqrt{g/r}$ y $\omega = 2\pi/T$ sale $T = 2\pi\sqrt{r/g}$."
+  solucion="Desde el exterior, $a_c = \omega^2 r = g$. || $\omega = \sqrt{\dfrac{g}{r}} = \sqrt{\dfrac{9.8}{[[r]]}} \approx [[= sqrt(9.8/r)|4]]\un{rad/s}$. || $T = \dfrac{2\pi}{\omega} = 2\pi\sqrt{\dfrac{[[r]]}{9.8}} \approx [[= 2*pi*sqrt(r/9.8)]]\un{s}$."
+  errores="sqrt(r/9.8) :: Falta el $2\pi$: calculaste $1/\omega$, no el periodo. || 2*pi*(r/9.8) :: Olvidaste la raíz cuadrada al despejar. || 2*pi*sqrt(9.8/r) :: Invertiste el cociente dentro de la raíz: es $\sqrt{r/g}$."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Explicar con tus palabras por qué «estar quieto» depende del marco de referencia, con un ejemplo.
+- [ ] Despejar $d$ y $t$ de $v = \dfrac{d}{t}$ y usar el MRU con unidades del SI.
+- [ ] Combinar velocidades entre dos marcos y decidir cuándo se suman y cuándo se restan.
+- [ ] Decir si un marco es inercial o no inercial, y justificarlo con la primera ley.
+- [ ] Deducir $F_{\text{cf}} = m\omega^2 r$ desde el marco inercial y explicar por qué es ficticia.
+- [ ] Explicar por qué un astronauta flota aunque haya gravedad.
+
+**Siguiente:** en la **[1.2 Movimiento circular uniforme](../1-2-mcu/)** verás con detalle la aceleración centrípeta que aquí usamos, y en la **[1.3 Leyes de Kepler](../1-3-leyes-kepler/)** el primer modelo exitoso de cómo se mueven los planetas.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: la línea recta que sale curva (plato giratorio).** Material: un plato giratorio (de cocina tipo «lazy Susan»), una cartulina circular pegada encima, un plumón y una regla.
+
+1. Con el plato **quieto**, un alumno traza una línea recta con el plumón y la regla, de la orilla al centro de la cartulina. Anoten cómo sale.
+2. Un compañero hace girar el plato a velocidad aproximadamente constante. El alumno del plumón **sigue moviendo la mano en línea recta y a rapidez constante** respecto a la mesa (usa la regla apoyada en la mesa, no en el plato). Repitan con distinta rapidez de giro.
+3. Comparen las líneas: ¿son rectas en la cartulina? ¿Y respecto a la mesa? Midan con un cronómetro el periodo de giro y relaciónenlo con la curvatura (más giro, más curva).
+
+**Variables a controlar:** rapidez de la mano (constante), rapidez de giro del plato (cronometrar 10 vueltas y dividir) y apoyar siempre la regla en la mesa.
+
+**Preguntas de cierre:** ¿Qué trayectoria ve el que gira con el plato? ¿Qué trayectoria ve el que está sentado a la mesa? ¿Quién tiene razón? (Los dos, en su marco.) ¿Por qué decimos que la fuerza centrífuga es «ficticia» si sí se siente?
+
+**Para quien va adelantado:** calcula cuánta fuerza centrífuga ficticia siente un astronauta de 70 kg en la ISS en el marco de la estación ($F = m v^2/r$, con $v \approx 7.65$ km/s y $r = 6.771\times 10^{6}$ m) y compárala con su peso en la Tierra. (Sale unos $605$ N, contra $686$ N de su peso en el suelo: a esa altura la gravedad todavía es casi la misma, y la fuerza ficticia la compensa.)
+
+</NotaAsesor>
