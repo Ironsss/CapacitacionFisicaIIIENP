@@ -1,0 +1,423 @@
+---
+title: 1.9 El Sistema Solar
+description: La masa del Sol a partir de la órbita de la Tierra, la tercera ley de Kepler aplicada a otros planetas, y las escalas de distancias y tamaños del Sistema Solar; cierre de la Unidad 1.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimEscalaSolar from '../../../components/SimEscalaSolar.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Calcular la **masa del Sol** a partir de la órbita de la Tierra con $M = \dfrac{4\pi^2 r^3}{G T^2}$.
+- Aplicar la tercera ley de Kepler para hallar el periodo o la distancia de otros planetas.
+- Comparar distancias y tamaños del Sistema Solar con una **maqueta a escala** y explicar qué tan vacío está.
+- Contar el hilo que une toda la Unidad 1, desde los marcos de referencia hasta pesar el Sol.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Notación científica (0.1), conversión de unidades (0.2), despejes (0.3), proporcionalidad (0.6) y potencias y raíces, incluida la raíz cúbica (0.5). La fórmula central viene de la lección <a href="../1-8-satelites-artificiales/">1.8</a>.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** contenido conceptual 1.9 (el Sistema Solar y la masa del Sol) y procedimentales 1.12 (control de variables), 1.14 (datos), 1.16 (gráficas) y 1.20 (problemas numéricos).
+
+**Sesión 1:** pregunta detonadora y predicción (10 min) → simulación guiada (15 min) → deducción de la masa del Sol (25 min).
+**Sesión 2:** tercera ley con otros planetas (15 min) → la maqueta a escala, idealmente **fuera del salón** (15 min) → repaso del hilo conductor de la unidad (15 min) → cierre (5 min).
+
+**Preconcepciones frecuentes:**
+- "Los planetas están muy juntos, como en los dibujos del libro." Los dibujos exageran los tamaños; el Sistema Solar es **casi todo vacío**.
+- "El Sol es sólo un poco más grande que la Tierra." Su diámetro es unas 109 veces el de la Tierra y cabrían más de un millón de Tierras dentro.
+- "Para pesar el Sol hay que subir a una báscula gigante." No: la masa se **deduce** de cómo se mueve lo que lo orbita.
+- "Los planetas giran en círculos perfectos." Las órbitas son elipses poco alargadas. Aquí las aproximamos como círculos, y lo decimos expresamente.
+
+**Pregunta para diagnosticar:** "Si dibujaras el Sol como una pelota de 1 m, ¿a qué distancia pondrías a la Tierra: a 1 m, a 10 m, a 100 m?" Casi todos dicen menos de 10 m. La respuesta (107 m) vale la sesión.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+Nadie ha puesto jamás al Sol en una báscula, y sin embargo sabemos que su masa es de unos $2\times 10^{30}$ kg. ¿Cómo es posible? Y otra pregunta: en los dibujos del Sistema Solar los planetas parecen vecinos; ¿qué tan cerca (o qué tan lejos) están en realidad?
+
+<Predice
+  pregunta="Para calcular la masa del Sol sin tocarlo, ¿qué datos necesitas medir?"
+  opciones="Su diámetro y la temperatura de su superficie. || La distancia Sol-Tierra y el tiempo que tarda la Tierra en dar una vuelta alrededor del Sol. || Cuánta luz recibe la Tierra en un año. || Es imposible: sólo se puede saber pesándolo."
+  correcta={1}
+>
+
+Con la fórmula $T^2 = \dfrac{4\pi^2}{GM}r^3$ de la lección 1.8, pero con $M$ la masa del Sol, basta conocer **un radio de órbita** y **un periodo**. La Tierra los da: $r = 1\text{ UA} = 1.496\times 10^{11}$ m y $T = 1$ año. Es la misma idea con la que, en la 1.8, calculamos la altura de un satélite; sólo que ahora el "satélite" es la Tierra y el "planeta central" es el Sol.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimEscalaSolar />
+
+**Retos de exploración** (haz uno a la vez y anota lo que observes):
+
+1. En **distancias** con alcance hasta Marte, observa la Tierra y Marte con el tiempo acelerado. ¿Cuántas vueltas da la Tierra mientras Marte da una? Compáralo con los periodos del panel.
+2. Cambia el alcance a **hasta Neptuno**. ¿Qué tan juntos se ven los planetas interiores? Escoge Mercurio en el panel y compara su $T^2/a^3$ con el de Neptuno. ¿Qué observas?
+3. Para cada planeta, mira $T^2/a^3$. ¿Es casi el mismo para todos? ¿Qué te dice eso de la tercera ley?
+4. Cambia a **tamaños**. ¿Cuántas veces es más grande el diámetro de Júpiter que el de la Tierra? ¿Y el del Sol?
+5. Mueve el deslizador del diámetro del Sol en la maqueta. Con un Sol de 1 m, ¿a qué distancia pones la Tierra? ¿De qué tamaño sale? ¿Y Neptuno?
+6. Escoge cada planeta y mira la masa del Sol que sale con sus propios datos. ¿Salen casi iguales? ¿Qué significa eso?
+
+## 3. Las ideas clave
+
+### 3.1 Pesar el Sol
+
+La Tierra gira alrededor del Sol, y la fuerza centrípeta es la gravedad del Sol. Es **la misma deducción de la 1.8**, cambiando $M_T$ por $M$ (masa del Sol), pero ahora despejando la masa.
+
+<PasoAPaso titulo="Deducción: la masa del Sol a partir de la órbita terrestre" meta="Igualamos gravedad y fuerza centrípeta y despejamos la masa del Sol.">
+<Paso expr="F_g = F_c" inicio>
+La gravedad del Sol sobre la Tierra es la fuerza centrípeta de la Tierra.
+</Paso>
+<Paso op="F_g = \dfrac{GMm}{r^2},\; F_c = \dfrac{m v^2}{r}" opTexto="sustituimos" expr="\dfrac{GM\,m}{r^2} = \dfrac{m\,v^2}{r}">
+$M$ es la masa del **Sol** y $m$ la de la **Tierra**. A la izquierda, la ley de gravitación; a la derecha, la fuerza centrípeta de la lección 1.2.
+</Paso>
+<Paso op="v = \dfrac{2\pi r}{T}" opTexto="órbita circular, una vuelta en T" expr="\dfrac{GM\,m}{r^2} = \dfrac{m}{r}\left(\dfrac{2\pi r}{T}\right)^2" herramienta="0.4">
+Conocemos el **periodo** (un año) y el radio, no la rapidez. Reemplazamos $v$ por $2\pi r/T$ (todo entre paréntesis, porque se eleva al cuadrado).
+</Paso>
+<Paso op="\left(\dfrac{2\pi r}{T}\right)^2 = \dfrac{4\pi^2r^2}{T^2}" expr="\dfrac{GM\,m}{r^2} = \dfrac{m}{r}\cdot\dfrac{4\pi^2 r^2}{T^2}" herramienta="0.5">
+Se eleva al cuadrado cada factor del numerador (incluido el 2) y el denominador.
+</Paso>
+<Paso op="\div m" opTexto="en ambos lados" expr="\dfrac{GM}{r^2} = \dfrac{4\pi^2 r}{T^2}" herramienta="0.3">
+La masa de la Tierra se cancela: **no hace falta conocerla**. A la derecha, $\dfrac{r^2}{r} = r$.
+</Paso>
+<Paso op="\times r^2" opTexto="en ambos lados" expr="GM = \dfrac{4\pi^2\,\cam{r^3}}{T^2}" herramienta="0.5">
+Para quitar $r^2$ del denominador izquierdo. A la derecha, $r\cdot r^2 = r^3$ (los exponentes se suman).
+</Paso>
+<Paso op="\times T^2" opTexto="en ambos lados" expr="GM\,T^2 = 4\pi^2 r^3" herramienta="0.3">
+Subimos $T^2$ del denominador.
+</Paso>
+<Paso op="\div G T^2" opTexto="en ambos lados" expr="\boxed{M = \dfrac{4\pi^2\,r^3}{G\,T^2}}" herramienta="0.3">
+$M$ está multiplicada por $G\,T^2$; dividimos entre ese producto. **Con un radio y un periodo se obtiene la masa del cuerpo central.**
+</Paso>
+</PasoAPaso>
+
+Es la **misma ecuación** que en la 1.8 (donde despejábamos $r$). Sólo cambió quién es la incógnita.
+
+### 3.2 La escala del Sistema Solar
+
+Los datos más usados (órbitas tratadas como circulares, **una simplificación**: en realidad son elipses poco alargadas):
+
+| Cuerpo | Distancia al Sol $a$ (UA) | Periodo $T$ (años) | Diámetro (km) |
+| --- | --- | --- | --- |
+| Mercurio | 0.387 | 0.241 | 4 879 |
+| Venus | 0.723 | 0.615 | 12 104 |
+| Tierra | 1.000 | 1.000 | 12 742 |
+| Marte | 1.524 | 1.881 | 6 779 |
+| Júpiter | 5.203 | 11.86 | 142 984 |
+| Saturno | 9.537 | 29.46 | 120 536 |
+| Urano | 19.19 | 84.01 | 51 118 |
+| Neptuno | 30.07 | 164.8 | 49 528 |
+| **Sol** | — | — | **1 392 000** |
+
+La **unidad astronómica (UA)** es la distancia media Tierra-Sol: $1\text{ UA} = 1.496\times 10^{11}$ m. Sirve para no escribir exponentes enormes.
+
+### 3.3 La tercera ley de Kepler, planeta por planeta
+
+Si medimos $T$ en **años** y $a$ en **UA**, la tercera ley se simplifica muchísimo:
+
+$$
+T^2 = a^3 \qquad (T \text{ en años}, a \text{ en UA})
+$$
+
+¿Por qué? Porque la Tierra tiene $T = 1$ y $a = 1$, y la constante $\dfrac{4\pi^2}{GM}$ es la misma para todos los planetas (depende sólo del Sol), así que $T^2/a^3 = 1$ para cualquiera.
+
+<Aside type="note" title="Elipses y semieje mayor">
+Para una órbita elíptica, la distancia $a$ de la ley es el **semieje mayor** (la mitad de lo más largo de la elipse); para un círculo es el radio. Con esa interpretación, la ley $T^2 = a^3$ sigue valiendo para cometas y asteroides. Las órbitas de los planetas son tan poco alargadas que aquí las tratamos como círculos.
+</Aside>
+
+### 3.4 Qué tan vacío está
+
+Imagina que el Sol fuera una pelota de **1 m** de diámetro. Con la misma escala para todo, se tiene (cálculos en el ejemplo 3):
+
+| Cuerpo | Tamaño en la maqueta | Distancia al Sol |
+| --- | --- | --- |
+| Sol | 1 m | — |
+| Tierra | unos 9 mm (como un garbanzo) | unos 107 m (una cancha de futbol) |
+| Júpiter | unos 10 cm (como una toronja chica) | unos 560 m |
+| Neptuno | unos 3.6 cm | unos 3.2 km |
+
+El Sistema Solar es casi todo **espacio vacío**. Y la estrella más cercana al Sol, Próxima Centauri (a unos 4.24 años luz), estaría **¡a casi 29 000 km de distancia en esta maqueta!**, más de dos veces el diámetro de la Tierra... en una maqueta donde el Sol cabe en tus brazos.
+
+<Aside type="caution" title="Por qué los dibujos engañan">
+Los esquemas del Sistema Solar casi nunca respetan la escala: si dibujaras los **tamaños** a escala, los planetas serían puntitos invisibles; si dibujaras las **distancias** a escala, no cabrían en la página. La simulación deja elegir qué escala respetar, porque **no se pueden las dos a la vez** en una hoja.
+</Aside>
+
+### 3.5 Cierre de la Unidad 1: el hilo conductor
+
+Mira cuánto recorrimos. Cada lección se apoyó en la anterior:
+
+1. **Marcos de referencia** (1.1): el movimiento depende de quién lo mira; sin fuerza neta, las cosas siguen en línea recta.
+2. **MCU** (1.2): aunque la rapidez sea constante, hay aceleración hacia el centro, $a_c = v^2/r$, y exige una fuerza centrípeta.
+3. **Leyes de Kepler** (1.3): los planetas describen elipses y cumplen $T^2 \propto a^3$. Eran datos sin explicación.
+4. **Leyes de Newton** (1.4): $F = ma$ explica cómo una fuerza produce movimiento.
+5. **Gravitación universal** (1.5): $F = GMm/r^2$ es la fuerza que hace de centrípeta.
+6. **Energía y enlace** (1.6): energía potencial gravitacional y cuánta se necesita para escapar.
+7. **Satélites** (1.7 y 1.8): igualar $F_g = F_c$ da $v = \sqrt{GM/r}$, la tercera ley de Kepler **demostrada** y la órbita geoestacionaria a 35 800 km.
+8. **El Sol** (1.9, esta lección): la misma ecuación, despejada para la masa, **pesa al Sol** sin tocarlo.
+
+Todo salió de **una sola igualdad**, $F_g = F_c$. Eso es lo bello de la física: un par de ideas, bien entendidas, explican desde una antena parabólica en tu azotea hasta el movimiento de Neptuno.
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Masa del cuerpo central" expr="M = \dfrac{4\pi^2 r^3}{G\,T^2}">kg; $r$ en m, $T$ en s</Formula>
+<Formula titulo="Tercera ley (Sistema Solar)" expr="T^2 = a^3">$T$ en años, $a$ en UA</Formula>
+<Formula titulo="Tercera ley (general)" expr="\dfrac{T^2}{a^3} = \dfrac{4\pi^2}{GM}">constante para el mismo cuerpo central</Formula>
+<Formula titulo="Rapidez orbital" expr="v = \sqrt{\dfrac{GM}{r}} = \dfrac{2\pi r}{T}">m/s</Formula>
+<Formula titulo="Unidad astronómica" expr="1\text{ UA} = 1.496\times 10^{11}\text{ m}">distancia media Tierra-Sol</Formula>
+<Formula titulo="Escala de una maqueta" expr="\text{tamaño en maqueta} = \text{tamaño real}\times\dfrac{D_{\text{maqueta}}}{D_{\text{real}}}">factor único para todo</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="Un año a segundos"
+  inicio="365.25|d"
+  factores="86400|s|1|d"
+  porques="Un día tiene 86 400 s (24 × 3600). Ponemos «d» abajo para que se tache."
+  calculo="365.25\times 86400\un{s}"
+  resultado="3.156\times 10^{7}\un{s}"
+/>
+
+<Conversor
+  titulo="Distancia de Júpiter al Sol, de UA a m"
+  inicio="5.203|UA"
+  factores="1.496\times 10^{11}|m|1|UA"
+  porques="Una UA son $1.496\times 10^{11}$ m. Ponemos «UA» abajo para que se tache la de arriba."
+  calculo="5.203\times 1.496\times 10^{11}\un{m}"
+  resultado="7.784\times 10^{11}\un{m}"
+/>
+
+<Conversor
+  titulo="Una UA de metros a kilómetros"
+  inicio="1.496\times 10^{11}|m"
+  factores="1|km|1000|m"
+  porques="Mil metros son un kilómetro. Ponemos «m» abajo para que se tache."
+  calculo="\dfrac{1.496\times 10^{11}}{1000}\un{km}"
+  resultado="1.496\times 10^{8}\un{km}"
+/>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: La masa del Sol
+
+**Datos:** $r = 1.496\times 10^{11}$ m, $T = 365.25$ días, $G = 6.674\times 10^{-11}$ N·m²/kg².
+
+<PasoAPaso titulo="Masa del Sol con la órbita de la Tierra">
+<Paso op="T = 365.25 \times 86400" opTexto="días → s" expr="T = \cam{3.156\times 10^{7}}\un{s}" inicio herramienta="0.2">
+Lo convertimos en la sección 4. **Siempre en segundos** para que las unidades del SI coincidan con $G$.
+</Paso>
+<Paso op="r^3" expr="r^3 = (1.496\times 10^{11})^3 = \cam{3.348\times 10^{33}}\un{m^3}" herramienta="0.5">
+Al elevar un producto a la tercera: $1.496^3 = 3.348$ y $(10^{11})^3 = 10^{33}$ (los exponentes se **multiplican**: $11\times 3$).
+</Paso>
+<Paso op="4\pi^2 r^3" expr="4\pi^2\,r^3 = 39.48\times 3.348\times 10^{33} = \cam{1.322\times 10^{35}}" herramienta="0.1">
+$4\pi^2 \approx 39.48$ y $39.48\times 3.348 = 132.2$, es decir $1.322\times 10^{2}\times 10^{33} = 1.322\times 10^{35}$.
+</Paso>
+<Paso op="T^2" expr="T^2 = (3.156\times 10^{7})^2 = \cam{9.959\times 10^{14}}\un{s^2}" herramienta="0.5">
+$3.156^2 = 9.959$ y $(10^{7})^2 = 10^{14}$.
+</Paso>
+<Paso op="G\,T^2" expr="G\,T^2 = (6.674\times 10^{-11})(9.959\times 10^{14}) = \cam{6.647\times 10^{4}}" herramienta="0.1">
+$6.674\times 9.959 = 66.47$ y $10^{-11}\cdot 10^{14} = 10^{3}$, o sea $66.47\times 10^{3} = 6.647\times 10^{4}$.
+</Paso>
+<Paso op="M = \dfrac{4\pi^2 r^3}{G T^2}" expr="M = \dfrac{1.322\times 10^{35}}{6.647\times 10^{4}} \approx \boxed{1.99\times 10^{30}\un{kg}}" herramienta="0.1">
+$\dfrac{1.322}{6.647} = 0.1989$ y $10^{35-4} = 10^{31}$, así que $0.1989\times 10^{31} = 1.989\times 10^{30}$ kg: **dos mil millones de billones de billones de kilogramos**, o unas $333\,000$ veces la masa de la Tierra.
+</Paso>
+<Paso op="\div M_T" opTexto="comparar con la Tierra" expr="\dfrac{1.99\times 10^{30}}{5.972\times 10^{24}} \approx 3.33\times 10^{5}">
+Confirmamos el dato: el Sol tiene unas **333 mil veces** la masa de la Tierra. Y contiene el 99.8 % de toda la masa del Sistema Solar.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: Tercera ley para Júpiter y para Neptuno
+
+<PasoAPaso titulo="Júpiter: de la distancia al periodo (con T² = a³)">
+<Paso expr="T^2 = a^3,\quad a = 5.203\un{UA}" inicio>
+Con $T$ en años y $a$ en UA, la ley no necesita constantes.
+</Paso>
+<Paso op="a^3" expr="T^2 = (5.203)^3 = \cam{140.85}" herramienta="0.5">
+$5.203\times 5.203 = 27.07$ y $27.07\times 5.203 = 140.85$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="T = \sqrt{140.85} \approx \boxed{11.87\un{años}}" herramienta="0.5">
+El valor real es de **11.86 años**. La tercera ley, deducida con una sola órbita, **predice** a otro planeta con un error menor al 0.1 %. Así lo comprobó Newton.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Neptuno: del periodo a la distancia">
+<Paso expr="T^2 = a^3,\quad T = 164.8\un{años}" inicio>
+Esta vez conocemos el periodo y queremos la distancia.
+</Paso>
+<Paso op="T^2" expr="a^3 = (164.8)^2 = \cam{27\,159}" herramienta="0.5">
+$164.8^2 = 27\,159$.
+</Paso>
+<Paso op="\sqrt[3]{\phantom{x}}" opTexto="raíz cúbica de ambos lados" expr="a = \sqrt[3]{27\,159} \approx \boxed{30.06\un{UA}}" herramienta="0.5">
+Lo contrario de elevar al cubo es la raíz cúbica. El valor real es 30.07 UA.
+</Paso>
+<Paso op="\times 1.496\times 10^{11}" opTexto="UA → m" expr="a \approx 30.06\times 1.496\times 10^{11} = 4.497\times 10^{12}\un{m} \approx 4.5\times 10^{9}\un{km}" herramienta="0.1">
+Cuatro mil quinientos millones de kilómetros. La luz del Sol tarda unas 4 horas en llegar ahí (contra 8.3 minutos hasta la Tierra).
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: El Sistema Solar en una maqueta
+
+**Datos:** el Sol mide $1.392\times 10^{9}$ m de diámetro, la Tierra $1.274\times 10^{7}$ m, y está a $1.496\times 10^{11}$ m. **Maqueta:** Sol de $D = 1$ m.
+
+<PasoAPaso titulo="Escala de 1 m para el Sol">
+<Paso op="\text{factor}" expr="k = \dfrac{1\un{m}}{1.392\times 10^{9}\un{m}} = \cam{7.18\times 10^{-10}}" inicio herramienta="0.1">
+El factor de escala es el tamaño en la maqueta dividido entre el tamaño real del mismo objeto. **Una sola $k$ para todo**: eso es lo que hace que sea una escala.
+</Paso>
+<Paso op="\times k" opTexto="diámetro de la Tierra" expr="1.274\times 10^{7}\times 7.18\times 10^{-10} = 9.15\times 10^{-3}\un{m} \approx \cam{9\un{mm}}" herramienta="0.1">
+Una bolita de 9 mm: como un garbanzo.
+</Paso>
+<Paso op="\times k" opTexto="distancia Tierra-Sol" expr="1.496\times 10^{11}\times 7.18\times 10^{-10} = \cam{107.5}\un{m}" herramienta="0.1">
+**107 metros**: más o menos el largo de una cancha de futbol. El garbanzo está en un extremo de la cancha y la pelota de 1 m, en el otro.
+</Paso>
+<Paso op="30.07\times 107.5" opTexto="distancia a Neptuno" expr="30.07 \times 107.5 \approx \boxed{3230\un{m} = 3.2\un{km}}" herramienta="0.1">
+Neptuno está 30.07 veces más lejos que la Tierra, así que a $30.07\times 107.5 = 3232$ m. Unos 3.2 km, y su diámetro sería de $4.953\times 10^{7}\times 7.18\times 10^{-10} \approx 3.6$ cm.
+</Paso>
+<Paso op="\text{Próxima Centauri}" expr="4.24\text{ años luz} = 4.01\times 10^{16}\un{m} \Rightarrow 4.01\times 10^{16}\times 7.18\times 10^{-10} \approx 2.9\times 10^{7}\un{m}" herramienta="0.1">
+Un año luz son $9.461\times 10^{15}$ m. En la maqueta serían casi **29 000 km**. Para llegar, tendrías que dar casi tres cuartas partes de la vuelta a la Tierra (que mide unos 40 000 km de circunferencia).
+</Paso>
+</PasoAPaso>
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar T de M = 4π² r³ / (G T²)">
+<Paso expr="M = \dfrac{4\pi^2 r^3}{G\,T^2}" inicio>
+La incógnita $T$ está en el denominador, elevada al cuadrado.
+</Paso>
+<Paso op="\times T^2" opTexto="en ambos lados" expr="M\,T^2 = \dfrac{4\pi^2 r^3}{G}" herramienta="0.3">
+Subimos $T^2$ multiplicando ambos lados.
+</Paso>
+<Paso op="\div M" opTexto="en ambos lados" expr="T^2 = \dfrac{4\pi^2 r^3}{G\,M}" herramienta="0.3">
+$T^2$ está multiplicada por $M$; dividimos entre $M$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{T = 2\pi\sqrt{\dfrac{r^3}{G\,M}}}" herramienta="0.5">
+Lo contrario de elevar al cuadrado es la raíz cuadrada. Además $\sqrt{4\pi^2} = 2\pi$.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar a de T² = a³ (años y UA)">
+<Paso expr="T^2 = a^3" inicio>
+$a$ está elevada al cubo.
+</Paso>
+<Paso op="\sqrt[3]{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{a = \sqrt[3]{T^2} = T^{2/3}}" herramienta="0.5">
+Lo contrario de elevar al cubo es la raíz cúbica. En la calculadora: $T^2$ y luego elevar a la $1/3$. Cuidado: $T^{2/3}$ **no es** $(T^2)/3$.
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Usar $T^2 = a^3$ con otras unidades** (km, días, m). Sólo funciona con años y UA.
+2. **Olvidar la raíz cúbica** o hacer la raíz cuadrada por error al despejar $a$.
+3. **Dejar $T$ en días o años en $M = \dfrac{4\pi^2 r^3}{GT^2}$.** Ahí $T$ va en **segundos**.
+4. **Usar el diámetro de la órbita o el diámetro del Sol en vez del radio de la órbita.** El radio es la distancia del centro del Sol al planeta.
+5. **Mezclar la masa de la Tierra con la del Sol** al despejar. Si el cuerpo central es el Sol, $M$ es la masa del Sol.
+6. **No elevar al cubo todo el radio:** hay que elevar al cubo la mantisa **y** multiplicar el exponente de 10 por 3: $(1.496\times 10^{11})^3 = 3.348\times 10^{33}$.
+7. **Creer que la escala de tamaños y la de distancias pueden dibujarse a la vez** en una página.
+8. **Pensar que el Sol "cabe" muy poco en el Sistema Solar o que está apretado:** es casi todo vacío.
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="El periodo de un asteroide"
+  nivel="básico"
+  vars="a=2:35:1"
+  enunciado="Un cuerpo del Sistema Solar orbita al Sol a una distancia media de [[a]] UA. Usando la tercera ley de Kepler ($T$ en años y $a$ en UA), ¿cuál es su periodo, en años?"
+  respuesta="a**1.5"
+  unidad="\text{años}"
+  pistas="Con $T$ en años y $a$ en UA, la ley es $T^2 = a^3$. || Despeja: $T = \sqrt{a^3}$. Calcula primero $a^3$ y luego la raíz cuadrada."
+  solucion="$T^2 = a^3 = ([[a]])^3 = [[= a**3|0]]$. || $T = \sqrt{[[= a**3|0]]} \approx [[= a**1.5]]\un{años}$."
+  errores="a**3 :: Te faltó sacar la raíz cuadrada. $a^3$ es $T^2$, no $T$. || a**(2/3) :: Esa es la raíz cúbica de $a^2$, que serviría para despejar $a$; aquí hay que despejar $T = \sqrt{a^3}$. || a**2 :: Elevaste al cuadrado en vez de al cubo."
+/>
+
+<Ejercicio
+  titulo="El Sol como pelota"
+  nivel="básico"
+  vars="D=0.5:3:0.5"
+  enunciado="Haces una maqueta del Sistema Solar donde el Sol es una esfera de [[D]] m de diámetro. ¿A qué distancia del Sol, en metros, debes poner la Tierra? (Diámetro del Sol: $1.392\times 10^{9}$ m; distancia Tierra-Sol: $1.496\times 10^{11}$ m)."
+  respuesta="1.496e11*D/1.392e9"
+  unidad="\text{m}"
+  pistas="Calcula el factor de escala: tamaño en la maqueta entre tamaño real, $k = \dfrac{[[D]]\text{ m}}{1.392\times 10^{9}\text{ m}}$. || Multiplica la distancia real por $k$: $d = (1.496\times 10^{11})\,k$."
+  solucion="$k = \dfrac{[[D]]}{1.392\times 10^{9}} = [[= D/1.392e9|4]]$. Se escribe $k \approx [[= D/1.392e9*1e10|3]]\times 10^{-10}$. || $d = (1.496\times 10^{11})\,k = \dfrac{(1.496\times 10^{11})([[D]])}{1.392\times 10^{9}}$. || $d \approx [[= 1.496e11*D/1.392e9]]\un{m}$."
+  errores="1.496e11/D/1.392e9 :: Dividiste entre $D$ en vez de multiplicar. A un Sol más grande le corresponde una distancia más grande. || D/1.392e9 :: Sólo calculaste el factor de escala; falta multiplicarlo por la distancia real de la Tierra. || 1.496e11*D :: No usaste el cociente con el diámetro real del Sol."
+/>
+
+<Ejercicio
+  titulo="La rapidez de un planeta"
+  nivel="intermedio"
+  vars="a=0.4:30:0.2"
+  enunciado="Un planeta orbita al Sol a [[a]] UA. Con $G = 6.674\times 10^{-11}$ N·m²/kg², $M = 1.989\times 10^{30}$ kg y $1\text{ UA} = 1.496\times 10^{11}$ m, ¿cuál es su rapidez orbital en km/s?"
+  respuesta="sqrt(6.674e-11*1.989e30/(a*1.496e11))/1000"
+  unidad="\text{km/s}"
+  pistas="Convierte la distancia a metros: $r = a\times 1.496\times 10^{11}$. || Usa $v = \sqrt{\dfrac{GM}{r}}$. El resultado sale en m/s: divídelo entre 1000 para km/s."
+  solucion="$r = ([[a]])(1.496\times 10^{11}) = [[= a*1.496e11]]\un{m}$. || $v = \sqrt{\dfrac{GM}{r}} = \sqrt{\dfrac{(6.674\times 10^{-11})(1.989\times 10^{30})}{[[= a*1.496e11]]}} = [[= sqrt(6.674e-11*1.989e30/(a*1.496e11))]]\un{m/s}$. || En km/s: $v \approx [[= sqrt(6.674e-11*1.989e30/(a*1.496e11))/1000]]\un{km/s}$. Para comparar, la Tierra va a unos $29.8$ km/s."
+  errores="sqrt(6.674e-11*1.989e30/a)/1000 :: No pasaste la distancia de UA a metros. || sqrt(6.674e-11*1.989e30/(a*1.496e11)) :: Está en m/s; pedimos km/s (÷ 1000). || sqrt(6.674e-11*5.972e24/(a*1.496e11))/1000 :: Usaste la masa de la Tierra. El cuerpo central es el Sol."
+/>
+
+<Ejercicio
+  titulo="Pesar el Sol con Venus"
+  nivel="intermedio"
+  vars="T=224.7"
+  enunciado="Venus orbita al Sol a $1.082\times 10^{11}$ m y tarda [[T]] días en dar una vuelta. ¿Cuál es la masa del Sol? Usa $G = 6.674\times 10^{-11}$ N·m²/kg²."
+  respuesta="4*pi**2*(1.082e11)**3/(6.674e-11*(T*86400)**2)"
+  unidad="\text{kg}"
+  pistas="Pasa el periodo a segundos: $T\times 86\,400$. || Usa $M = \dfrac{4\pi^2 r^3}{G\,T^2}$ con $T$ en segundos."
+  solucion="$T = [[= T|1]]\un{días}\times 86\,400 = [[= T*86400|0]]\un{s}$. || $M = \dfrac{4\pi^2 r^3}{G\,T^2} = \dfrac{4\pi^2(1.082\times 10^{11})^3}{(6.674\times 10^{-11})([[= T*86400|0]])^2}$. || $M \approx [[= 4*pi**2*(1.082e11)**3/(6.674e-11*(T*86400)**2)]]\un{kg}$, el mismo resultado que con la Tierra."
+  errores="4*pi**2*(1.082e11)**3/(6.674e-11*T**2) :: No pasaste el periodo de días a segundos. || 4*pi**2*(1.082e11)**2/(6.674e-11*(T*86400)**2) :: Elevaste el radio al cuadrado; en la ley es al **cubo**. || 2*pi*(1.082e11)**3/(6.674e-11*(T*86400)**2) :: Te faltó elevar al cuadrado el $2\pi$: es $4\pi^2$."
+/>
+
+<Ejercicio
+  titulo="El cometa Halley"
+  nivel="reto"
+  vars="T=72:78:1"
+  enunciado="El cometa Halley tiene un periodo de [[T]] años. Su punto más cercano al Sol (perihelio) está a $0.59$ UA. Sabiendo que el semieje mayor $a$ de la elipse es el promedio entre el perihelio y el afelio, ¿a qué distancia del Sol, en UA, está en su punto más lejano (afelio)? (Tercera ley: $T^2 = a^3$ con $T$ en años y $a$ en UA)."
+  respuesta="2*T**(2/3)-0.59"
+  unidad="\text{UA}"
+  pistas="Primero encuentra el semieje mayor con la tercera ley: $a = \sqrt[3]{T^2}$. || El semieje mayor es el promedio: $a = \dfrac{q + Q}{2}$, donde $q = 0.59$ UA y $Q$ es el afelio. Despeja $Q = 2a - q$."
+  solucion="$a^3 = T^2 = ([[T]])^2 = [[= T**2|0]]$, así que $a = \sqrt[3]{[[= T**2|0]]} \approx [[= T**(2/3)]]\un{UA}$. || De $a = \dfrac{q+Q}{2}$ se despeja $Q = 2a - q$. || $Q = 2([[= T**(2/3)]]) - 0.59 \approx [[= 2*T**(2/3)-0.59]]\un{UA}$: un poco más allá de la órbita de Neptuno (30 UA)."
+  errores="T**(2/3) :: Ese es el semieje mayor $a$, no el afelio. El afelio es $Q = 2a - 0.59$. || 2*T**(2/3) :: Olvidaste restar el perihelio ($0.59$ UA): $Q = 2a - q$. || T**(3/2) :: Invertiste la ley: $a = T^{2/3}$, no $T^{3/2}$."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la Unidad 2, revisa que puedas:
+
+- [ ] Deducir $M = \dfrac{4\pi^2 r^3}{G T^2}$ igualando $F_g = F_c$, y decir por qué la masa del planeta que orbita se cancela.
+- [ ] Calcular la masa del Sol con la órbita de la Tierra (≈ $1.99\times 10^{30}$ kg) y justificar que $T$ debe ir en segundos.
+- [ ] Usar $T^2 = a^3$ (años y UA) para hallar el periodo o la distancia de otro planeta.
+- [ ] Hacer una maqueta a escala con un solo factor $k$ y calcular tamaños y distancias.
+- [ ] Explicar por qué el Sistema Solar es casi todo vacío y por qué los dibujos engañan.
+- [ ] Contar, de memoria, cómo se encadenan las lecciones de la Unidad 1 a partir de $F_g = F_c$.
+
+**Siguiente:** la **Unidad 2** deja el cielo y baja a la Tierra: <a href="../../unidad-2/2-0-puente-electricidad/">2.0, el puente hacia la electricidad</a>.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: el Sistema Solar en el patio de la escuela.** Material: cinta métrica o metro de albañil (o un odómetro de rueda), una pelota de 1 m de diámetro no hace falta: sólo marcas en el piso.
+
+1. Con el Sol de 1 m en el origen, midan y marquen en el patio (o en la calle): Mercurio a 42 m, Venus a 78 m, la Tierra a 107 m y Marte a 164 m. Júpiter a 559 m ya requiere salir de la escuela.
+2. Para los tamaños, usen: Tierra = un garbanzo de 9 mm; Júpiter = una toronja chica de 10 cm; Luna = una semilla de 2.5 mm a 28 cm de la Tierra.
+3. Registren en una tabla los datos reales y los de la maqueta, y calculen el cociente (el factor $k$) para cada uno: debe salir el mismo.
+
+**Variables a controlar (1.12):** el mismo factor de escala para todos los cuerpos. Discutan qué pasa si se escala una cosa con un factor y otra con otro.
+
+**Preguntas de cierre:** ¿Por qué en un dibujo de Sistema Solar no se pueden respetar a la vez tamaños y distancias? Si Neptuno tarda 165 años en dar una vuelta, ¿cuántas vueltas ha dado desde su descubrimiento en 1846? (Una: completó la primera en 2011.) ¿Qué datos mínimos necesitas para pesar cualquier planeta con luna?
+
+**Para quien va adelantado:** que calculen la masa de la Tierra a partir de la órbita de la Luna ($r = 3.844\times 10^{8}$ m, $T = 27.32$ días) y la comparen con $5.972\times 10^{24}$ kg. (Da $6.03\times 10^{24}$ kg: el 1 % de diferencia se debe a que la Luna también jala a la Tierra y a que la órbita no es circular.)
+
+</NotaAsesor>
