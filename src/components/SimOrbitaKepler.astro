@@ -1,0 +1,230 @@
+---
+/** Órbita elíptica: excentricidad, semieje mayor, barrido de áreas iguales en tiempos iguales y T² = a³. */
+---
+
+<section class="sim" data-sim-kep>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Un planeta en órbita elíptica alrededor del Sol</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-cv aria-label="Órbita elíptica con el Sol en un foco, sectores de áreas iguales y la posición del planeta"></canvas>
+      <div class="sim-leyenda">
+        <span><i style="background:var(--sl-color-accent)"></i> área barrida en el último T/12 del periodo</span>
+        <span><i style="background:#1c7ed6"></i> velocidad</span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <label class="sim-slider">
+        <span><span>Excentricidad e</span> <output data-o="e"></output></span>
+        <input type="range" min="0" max="0.9" step="0.01" value="0.5" data-i="e" />
+      </label>
+      <label class="sim-slider">
+        <span><span>Semieje mayor a</span> <output data-o="a"></output></span>
+        <input type="range" min="0.4" max="5" step="0.1" value="1" data-i="a" />
+      </label>
+      <label class="sim-slider">
+        <span><span>Rapidez de la animación</span> <output data-o="vel"></output></span>
+        <input type="range" min="0.25" max="3" step="0.25" value="1" data-i="vel" />
+      </label>
+      <div class="sim-toggles">
+        <label><input type="checkbox" checked data-v="sect" /> Sectores de tiempos iguales</label>
+        <label><input type="checkbox" checked data-v="vec" /> Vector de velocidad</label>
+        <label><input type="checkbox" data-v="geo" /> Focos, a, b y c</label>
+      </div>
+      <div class="sim-botones">
+        <button type="button" class="btn" data-b="pausa">⏸ Pausa</button>
+        <button type="button" class="btn" data-b="reset">↺ Al perihelio</button>
+        <button type="button" class="btn" data-b="tierra">Casi circular (e = 0.02)</button>
+        <button type="button" class="btn" data-b="halley">Muy alargada (e = 0.9)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+</section>
+
+<script>
+  import { tex, numTex } from '../lib/tex';
+  import { lienzo, colores, flecha, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-kep]').forEach((raiz) => {
+    const cv = raiz.querySelector<HTMLCanvasElement>('[data-cv]')!;
+    const I = (k: string) => raiz.querySelector<HTMLInputElement>(`[data-i="${k}"]`)!;
+    const O = (k: string) => raiz.querySelector<HTMLOutputElement>(`[data-o="${k}"]`)!;
+    const V = (k: string) => raiz.querySelector<HTMLInputElement>(`[data-v="${k}"]`)!.checked;
+    const PI = Math.PI, N_SECT = 12, UA_ANIO_A_KMS = 4.7405;
+
+    let M = 0;           // anomalía media (rad), 0 = perihelio
+    let pausa = false;
+    let st: ReturnType<typeof lienzo> | null = null;
+
+    // Ecuación de Kepler M = E − e·sen E, resuelta con Newton. E continuo (sin saltos por vuelta).
+    const resolverE = (m: number, e: number) => {
+      const mm = ((m % (2 * PI)) + 2 * PI) % (2 * PI);
+      let E = e < 0.8 ? mm : PI;
+      for (let k = 0; k < 40; k++) E -= (E - e * Math.sin(E) - mm) / (1 - e * Math.cos(E));
+      return E + (m - mm);
+    };
+    const datos = () => {
+      const a = +I('a').value, e = +I('e').value;
+      return { a, e, b: a * Math.sqrt(1 - e * e), T: Math.pow(a, 1.5) };
+    };
+    // Posición respecto al Sol (foco), en UA.
+    const pos = (m: number, a: number, e: number): [number, number] => {
+      const E = resolverE(m, e);
+      return [a * (Math.cos(E) - e), a * Math.sqrt(1 - e * e) * Math.sin(E)];
+    };
+    // Área barrida (UA²) entre dos anomalías medias, por triángulos desde el Sol.
+    const area = (m1: number, m2: number, a: number, e: number) => {
+      const E1 = resolverE(m1, e), E2 = resolverE(m2, e), b = a * Math.sqrt(1 - e * e), n = 80;
+      let A = 0, prev: [number, number] = [a * (Math.cos(E1) - e), b * Math.sin(E1)];
+      for (let k = 1; k <= n; k++) {
+        const E = E1 + ((E2 - E1) * k) / n, p: [number, number] = [a * (Math.cos(E) - e), b * Math.sin(E)];
+        A += 0.5 * (prev[0] * p[1] - p[0] * prev[1]); prev = p;
+      }
+      return A;
+    };
+    // Velocidad por diferencia finita de la posición (UA/año).
+    const vel = (m: number, a: number, e: number, T: number): [number, number, number] => {
+      const h = 1e-4, p1 = pos(m + h, a, e), p0 = pos(m - h, a, e);
+      const dx = (p1[0] - p0[0]) / (2 * h), dy = (p1[1] - p0[1]) / (2 * h); // por radián de M
+      const k = (2 * PI) / T; // rad de M por año
+      return [dx * k, dy * k, Math.hypot(dx, dy) * k];
+    };
+
+    function dibujar() {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      const { a, e, b, T } = datos();
+      ctx.clearRect(0, 0, w, h);
+      const esc = Math.min((w - 36) / (2 * a), (h - 36) / (2 * b));
+      const cx = w / 2, cy = h / 2;
+      // (x, y) respecto al Sol → pantalla. El centro de la elipse está en x = −a·e.
+      const P = (x: number, y: number): [number, number] => [cx + (x + a * e) * esc, cy - y * esc];
+
+      const poli = (m1: number, m2: number, relleno: string, alfa: number) => {
+        const E1 = resolverE(m1, e), E2 = resolverE(m2, e);
+        ctx.beginPath(); ctx.moveTo(...P(0, 0));
+        for (let k = 0; k <= 40; k++) { const E = E1 + ((E2 - E1) * k) / 40; ctx.lineTo(...P(a * (Math.cos(E) - e), b * Math.sin(E))); }
+        ctx.closePath(); ctx.globalAlpha = alfa; ctx.fillStyle = relleno; ctx.fill(); ctx.globalAlpha = 1;
+      };
+
+      // Sectores fijos de tiempos iguales (T/12 cada uno)
+      if (V('sect')) {
+        for (let k = 0; k < N_SECT; k++) poli((2 * PI * k) / N_SECT, (2 * PI * (k + 1)) / N_SECT, k % 2 ? col.a : col.v, 0.16);
+        ctx.strokeStyle = col.medio; ctx.lineWidth = 0.8;
+        for (let k = 0; k < N_SECT; k++) {
+          const q = pos((2 * PI * k) / N_SECT, a, e);
+          ctx.beginPath(); ctx.moveTo(...P(0, 0)); ctx.lineTo(...P(q[0], q[1])); ctx.stroke();
+        }
+      }
+      // Área barrida en el último T/12 (se mueve con el planeta)
+      const dM = (2 * PI) / N_SECT;
+      poli(M - dM, M, col.acento, 0.5);
+
+      // Elipse
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 2; ctx.beginPath();
+      for (let k = 0; k <= 240; k++) {
+        const E = (2 * PI * k) / 240, [sx, sy] = P(a * (Math.cos(E) - e), b * Math.sin(E));
+        k ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy);
+      }
+      ctx.stroke();
+
+      // Geometría: centro, foco vacío, a, b, c
+      if (V('geo')) {
+        const [c0x, c0y] = P(-a * e, 0), [f2x, f2y] = P(-2 * a * e, 0), [sx, sy] = P(0, 0), [vx, vy] = P(a * (1 - e), 0), [tx, ty] = P(-a * e, b);
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = col.medio; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(...P(-a * (1 + e), 0)); ctx.lineTo(vx, vy); ctx.stroke(); ctx.setLineDash([]);
+        flecha(ctx, c0x, c0y, vx - c0x, 0, col.ok, 2);
+        texto(ctx, 'a', (c0x + vx) / 2, c0y + 16, col.ok, { tam: 13, peso: 800, alinear: 'center' });
+        flecha(ctx, c0x, c0y, 0, ty - c0y, col.acento, 2);
+        texto(ctx, 'b', c0x + 8, (c0y + ty) / 2, col.acento, { tam: 13, peso: 800 });
+        if (e > 0.03) {
+          ctx.strokeStyle = col.mal; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(c0x, c0y); ctx.lineTo(sx, sy); ctx.stroke();
+          texto(ctx, 'c', (c0x + sx) / 2, c0y - 8, col.mal, { tam: 13, peso: 800, alinear: 'center' });
+        }
+        ctx.fillStyle = col.texto; ctx.beginPath(); ctx.arc(c0x, c0y, 3, 0, 2 * PI); ctx.fill();
+        ctx.strokeStyle = col.texto; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(f2x, f2y, 5, 0, 2 * PI); ctx.stroke();
+        texto(ctx, 'foco vacío', f2x, f2y + 20, col.medio, { tam: 11, alinear: 'center' });
+      }
+
+      // Sol
+      const [sx, sy] = P(0, 0);
+      ctx.fillStyle = '#f59f00'; ctx.beginPath(); ctx.arc(sx, sy, 9, 0, 2 * PI); ctx.fill();
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1; ctx.stroke();
+      texto(ctx, 'Sol', sx, sy - 14, col.texto, { tam: 12, alinear: 'center', peso: 700 });
+
+      // Planeta y velocidad
+      const [x, y] = pos(M, a, e), [px, py] = P(x, y);
+      if (V('vec')) {
+        const [vx, vy, v] = vel(M, a, e, T), vmax = vel(0, a, e, T)[2];
+        const L = 20 + 60 * (v / vmax), u = Math.hypot(vx, vy) || 1;
+        flecha(ctx, px, py, (vx / u) * L, (-vy / u) * L, col.v, 3);
+      }
+      ctx.fillStyle = col.acento; ctx.beginPath(); ctx.arc(px, py, 7, 0, 2 * PI); ctx.fill();
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 1.2; ctx.stroke();
+
+      // Barra de escala (UA)
+      const nice = [0.1, 0.2, 0.5, 1, 2, 5].find((u) => u * esc >= 40) ?? 5;
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 2; ctx.beginPath();
+      ctx.moveTo(12, h - 14); ctx.lineTo(12 + nice * esc, h - 14); ctx.moveTo(12, h - 19); ctx.lineTo(12, h - 9); ctx.moveTo(12 + nice * esc, h - 19); ctx.lineTo(12 + nice * esc, h - 9); ctx.stroke();
+      texto(ctx, `${nice} UA`, 12 + (nice * esc) / 2, h - 22, col.texto, { tam: 11, alinear: 'center' });
+    }
+
+    function calcular() {
+      const { a, e, b, T } = datos();
+      O('e').textContent = e.toFixed(2);
+      O('a').textContent = `${a.toFixed(1)} UA`;
+      O('vel').textContent = `${(+I('vel').value).toFixed(2)}×`;
+      const n = (x: number, c = 3) => numTex(x, c);
+      const [x, y] = pos(M, a, e), r = Math.hypot(x, y);
+      const v = vel(M, a, e, T)[2];
+      const dM = (2 * PI) / N_SECT;
+      const A = area(M - dM, M, a, e);
+      const t = ((((M % (2 * PI)) + 2 * PI) % (2 * PI)) / (2 * PI)) * T;
+      const filas = [
+        `c = ae = ${n(a * e)}\\un{UA},\\qquad b = a\\sqrt{1-e^2} = ${n(b)}\\un{UA}`,
+        `r_p = a(1-e) = ${n(a * (1 - e))}\\un{UA},\\quad r_a = a(1+e) = ${n(a * (1 + e))}\\un{UA},\\quad r_p + r_a = ${n(2 * a)}\\un{UA} = 2a`,
+        `T = \\sqrt{a^3} = \\sqrt{(${n(a)})^3} = ${n(T)}\\text{ años}\\qquad\\left(\\dfrac{T^2}{a^3} = ${n((T * T) / (a * a * a))}\\right)`,
+        `r = ${n(r)}\\un{UA},\\qquad v = ${n(v * UA_ANIO_A_KMS)}\\un{km/s},\\qquad t = ${n(t)}\\text{ años desde el perihelio}`,
+        `\\text{Área en el último } \\tfrac{T}{12} = ${n(T / N_SECT)}\\text{ años: } A = ${n(A, 4)}\\un{UA^2}\\qquad\\left(\\tfrac{\\pi a b}{12} = ${n((PI * a * b) / N_SECT, 4)}\\right)`,
+        `\\dfrac{v_p}{v_a} = \\dfrac{r_a}{r_p} = \\dfrac{1+e}{1-e} = ${n((1 + e) / (1 - e))}`,
+      ];
+      raiz.querySelector('[data-calc]')!.innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+    }
+
+    const ajustar = () => { calcular(); dibujar(); };
+    raiz.querySelectorAll<HTMLInputElement>('[data-i]').forEach((el) => el.addEventListener('input', ajustar));
+    raiz.querySelectorAll<HTMLInputElement>('[data-v]').forEach((el) => el.addEventListener('change', dibujar));
+    raiz.querySelector('[data-b="reset"]')!.addEventListener('click', () => { M = 0; ajustar(); });
+    raiz.querySelector('[data-b="tierra"]')!.addEventListener('click', () => { I('e').value = '0.02'; I('a').value = '1'; M = 0; ajustar(); });
+    raiz.querySelector('[data-b="halley"]')!.addEventListener('click', () => { I('e').value = '0.9'; I('a').value = '2'; M = 0; ajustar(); });
+    raiz.querySelector('[data-b="pausa"]')!.addEventListener('click', (ev) => {
+      pausa = !pausa; (ev.currentTarget as HTMLButtonElement).textContent = pausa ? '▶ Reanudar' : '⏸ Pausa';
+    });
+
+    st = lienzo(cv, (w) => Math.max(250, Math.min(380, w * 0.62)), dibujar);
+    calcular();
+    dibujar();
+
+    // Animación: sólo cuando la simulación está en pantalla. Una vuelta ≈ 12 s a rapidez 1×.
+    let visible = true, ultimo = 0, ultCalc = 0;
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(cv);
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - (ultimo || t)) / 1000);
+      ultimo = t;
+      if (visible && !pausa) {
+        M += ((2 * PI) / 12) * +I('vel').value * dt;
+        if (t - ultCalc > 120) { calcular(); ultCalc = t; } // KaTeX es caro: unas 8 veces por segundo
+        dibujar();
+      }
+      requestAnimationFrame(bucle);
+    };
+    requestAnimationFrame(bucle);
+  });
+</script>

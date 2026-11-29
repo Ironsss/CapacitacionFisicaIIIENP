@@ -1,0 +1,514 @@
+---
+title: 1.3 Leyes de Kepler
+description: Órbitas elípticas, áreas iguales en tiempos iguales y T² proporcional a a³, con simulación de órbita, deducciones paso a paso y ejercicios autocalificables.
+---
+
+import PasoAPaso from '../../../components/PasoAPaso.astro';
+import Paso from '../../../components/Paso.astro';
+import Conversor from '../../../components/Conversor.astro';
+import Ejercicio from '../../../components/Ejercicio.astro';
+import Predice from '../../../components/Predice.astro';
+import NotaAsesor from '../../../components/NotaAsesor.astro';
+import SimOrbitaKepler from '../../../components/SimOrbitaKepler.astro';
+import Formula from '../../../components/Formula.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+**Al terminar esta lección podrás:**
+
+- Describir una elipse con su semieje mayor, su semieje menor y su excentricidad, y calcular el perihelio y el afelio de una órbita.
+- Enunciar y usar la **segunda ley** (áreas iguales en tiempos iguales) para comparar la rapidez de un planeta en dos puntos de su órbita.
+- Enunciar y usar la **tercera ley**, $T^2 \propto a^3$, para obtener el periodo a partir del tamaño de la órbita, y al revés.
+- Aplicar la tercera ley a otros cuerpos, como la Luna y los satélites artificiales, y entender por qué la constante cambia de un centro de atracción a otro.
+
+<Aside type="tip" title="Herramientas que vas a usar">
+Si alguna te cuesta trabajo, repásala primero en la Unidad 0: notación científica (0.1), conversión de unidades (0.2), despejes (0.3), potencias y raíces, incluidos los exponentes fraccionarios como $3/2$ y $2/3$ (0.5), y proporcionalidad (0.6). En cada paso de las deducciones hay un enlace 🧰 a la herramienta que se usa.
+</Aside>
+
+<NotaAsesor titulo="Plan de sesión sugerido (2 sesiones de 50 min)">
+
+**Programa:** contenido conceptual 1.3 de la Unidad 1: las tres leyes de Kepler y su aplicación a satélites.
+
+**Sesión 1:** pregunta detonadora y predicción de las estaciones (10 min) → simulación guiada, primero $e = 0$ y luego $e = 0.5$ (15 min) → elipse, primera y segunda ley (25 min).
+**Sesión 2:** tercera ley y su forma comparativa (15 min) → ejemplos de la Tierra, el cometa Halley y la órbita geoestacionaria (20 min) → ejercicios en parejas (10 min) → cierre: Kepler describe, Newton explicará (5 min).
+
+**Preconcepciones frecuentes:**
+- «Es verano porque la Tierra está más cerca del Sol». La Tierra está más cerca del Sol a principios de enero. Las estaciones salen de la **inclinación del eje** de la Tierra (unos $23.4^\circ$), no de la distancia.
+- «El Sol está en el centro de la elipse». Está en un **foco**, y el otro foco está vacío.
+- «Una órbita elíptica se ve como un huevo muy aplastado». Las órbitas de los planetas son casi círculos: la de la Tierra se aparta del círculo en una parte entre 7 000. Sólo los cometas son muy alargados.
+- «Un planeta va más rápido cuando está lejos porque “se escapa”». Va **más lento** cuando está lejos del Sol.
+- «Kepler explicó por qué los planetas se mueven así». Kepler **describió**, con datos de Tycho Brahe, cómo se mueven. El porqué lo da Newton (lecciones 1.4 y 1.5).
+
+**Pregunta para diagnosticar:** «¿En qué mes está la Tierra más cerca del Sol?» La respuesta (enero) desata la conversación sobre estaciones y órbitas casi circulares.
+
+</NotaAsesor>
+
+## 1. La pregunta detonadora
+
+Durante casi dos mil años se creyó que los planetas se movían en círculos perfectos, porque el círculo era «la figura perfecta». A principios del siglo XVII, **Johannes Kepler** (1571 a 1630) analizó las mediciones de la posición de Marte que había hecho con enorme cuidado el astrónomo danés **Tycho Brahe** (1546 a 1601). Ninguna órbita circular las explicaba: había una diferencia de **8 minutos de arco** (un ángulo de $\tfrac{8}{60}$ de grado, aproximadamente la cuarta parte del diámetro aparente de la Luna llena) con el mejor modelo circular. Kepler confió en los datos y abandonó el círculo. De ese «pequeño» error nacieron las tres leyes que gobiernan todavía hoy el movimiento de planetas, cometas y satélites.
+
+Antes de verlas, una pregunta sobre lo que seguramente crees saber:
+
+<Predice
+  pregunta="La Tierra gira alrededor del Sol en una órbita que es una elipse. ¿Cuándo está más cerca del Sol?"
+  opciones="En el verano del hemisferio norte (junio y julio), por eso hace calor. || En el invierno del hemisferio norte, a principios de enero. || Siempre está a la misma distancia: la órbita es un círculo perfecto."
+  correcta={1}
+>
+
+La Tierra pasa por el **perihelio** (el punto más cercano al Sol) alrededor del **3 de enero**, a $1.471\times 10^{11}$ m, y por el **afelio** (el más lejano) alrededor del **4 de julio**, a $1.521\times 10^{11}$ m. La diferencia es de apenas $3.4\,\%$.
+
+Las estaciones **no** vienen de la distancia al Sol, sino de que el eje de la Tierra está inclinado unos $23.4^\circ$: en verano boreal, el hemisferio norte recibe la luz del Sol más directa y durante más horas. Y en la opción C la órbita **no** es un círculo perfecto, aunque se parece mucho: en el ejemplo 1 calcularás cuánto se aparta.
+
+</Predice>
+
+## 2. Explora con la simulación
+
+<SimOrbitaKepler />
+
+**Retos de exploración** (haz uno a la vez y anota lo que observes):
+
+1. Pon $e = 0$. ¿Qué forma tiene la órbita? ¿Cambian $r$ y $v$ durante la vuelta?
+2. Sube $e$ a $0.5$ y mira el **Sol**: ¿está en el centro de la elipse? Activa «Focos, a, b y c» y localiza el **foco vacío**.
+3. Observa los **sectores de colores**: todos se recorren en el mismo tiempo, $T/12$. ¿Son todos igual de anchos? Compara su forma cerca del perihelio y cerca del afelio. Luego lee, en el panel de abajo, el **área barrida** en el último $T/12$: ¿cambia mientras el planeta se mueve?
+4. Fíjate en el vector azul de velocidad. ¿Dónde es más largo? ¿Dónde más corto? Compara con $v_p/v_a = (1+e)/(1-e)$ del panel.
+5. Con $e = 0.5$ fija, cambia $a$ de $1$ a $2$ UA. ¿Por cuánto se multiplica el periodo $T$? Compruébalo con $\sqrt{2^3}$. Luego prueba $a = 4$ UA: ¿por cuánto se multiplicó respecto a $a = 1$?
+6. Pulsa «Casi circular» y mira la órbita de un planeta como la Tierra, que tiene $e = 0.0167$: ¿se nota que es elipse? (Con $e = 0.02$ ya casi no.)
+7. Pulsa «Muy alargada» y compara $v_p$ con $v_a$. ¿Cuántas veces más rápido va en el perihelio?
+
+## 3. Las ideas clave
+
+### 3.1 La elipse: la figura de las órbitas
+
+Una **elipse** es el conjunto de puntos cuya **suma de distancias a dos puntos fijos** (los **focos**) es constante. Se puede dibujar con un hilo: clavas sus extremos en dos puntos del papel, lo tensas con un lápiz y lo mueves sin soltar la tensión. El hilo mide la suma de las dos distancias, así que ésta no cambia.
+
+Una elipse queda descrita por:
+
+- **Semieje mayor** $a$: la mitad del eje más largo. Es el «radio promedio» de la órbita.
+- **Semieje menor** $b$: la mitad del eje más corto.
+- **Distancia focal** $c$: distancia del centro a cada foco.
+- **Excentricidad** $e = \dfrac{c}{a}$: un número **sin unidades**, entre $0$ y $1$, que dice qué tan alargada es. Con $e = 0$ los dos focos coinciden y la elipse es un círculo.
+
+La suma constante de distancias a los focos vale $2a$. Con eso se deducen las distancias extremas de una órbita, tomando el Sol en un foco:
+
+<PasoAPaso titulo="Deducción: perihelio y afelio" meta="El Sol está en un foco. El punto de la órbita más cercano a él es el perihelio, y el más lejano es el afelio.">
+<Paso expr="r_p = a - c,\qquad r_a = a + c" inicio>
+El perihelio y el afelio están sobre el **eje mayor**. Partiendo del centro hay una distancia $a$ hasta cada extremo, y el Sol está a una distancia $c$ del centro. De un lado, el planeta queda más cerca del Sol por $c$ ($a - c$); del otro lado, más lejos por $c$ ($a + c$).
+</Paso>
+<Paso op="r_p + r_a" opTexto="sumamos" expr="r_p + r_a = (a - c) + (a + c) = \cam{2a}" herramienta="0.3">
+La $c$ se cancela con $-c$. Sale la suma constante de distancias a los focos, que es justamente $2a$ (con el planeta en uno de los extremos, las distancias a los dos focos son $r_p$ y $r_a$).
+</Paso>
+<Paso op="c = a\,e" opTexto="(definición de e)" expr="r_p = a - \cam{a\,e}" herramienta="0.3">
+De $e = \dfrac{c}{a}$ despejamos $c$ multiplicando ambos lados por $a$. Luego sustituimos $c$ en $r_p = a - c$.
+</Paso>
+<Paso op="\text{factorizamos } a" expr="\boxed{r_p = a\,(1 - e)}" herramienta="0.3">
+Sacamos $a$ como factor común: $a - ae = a(1 - e)$.
+</Paso>
+<Paso op="\text{igual para } r_a" expr="\boxed{r_a = a\,(1 + e)}">
+Con $r_a = a + c = a + ae = a(1 + e)$. **Casos límite:** si $e = 0$, $r_p = r_a = a$ (círculo). Si $e$ se acerca a $1$, $r_p \to 0$ y $r_a \to 2a$: la elipse se vuelve una raya.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Deducción: el semieje menor, b = a√(1 − e²)" meta="Usamos el teorema de Pitágoras con el punto de la elipse que está más arriba (el extremo del eje menor).">
+<Paso expr="d_1 + d_2 = 2a" inicio>
+La suma de distancias a los dos focos vale $2a$ en **todos** los puntos de la elipse (sección 3.1).
+</Paso>
+<Paso op="d_1 = d_2" opTexto="(por simetría)" expr="d_1 = d_2 = \cam{a}">
+En el extremo del eje menor, el punto está a la misma distancia de los dos focos. Si $d_1 = d_2$ y suman $2a$, cada una vale $a$.
+</Paso>
+<Paso op="\text{triángulo rectángulo}" expr="a^2 = b^2 + c^2">
+Ese punto, el centro y un foco forman un triángulo rectángulo: catetos $b$ (vertical) y $c$ (horizontal), hipotenusa $a$. Pitágoras: hipotenusa al cuadrado es la suma de los cuadrados de los catetos.
+</Paso>
+<Paso op="-\,c^2" opTexto="en ambos lados" expr="b^2 = a^2 - c^2" herramienta="0.3">
+Para despejar $b^2$ restamos $c^2$ a los dos lados.
+</Paso>
+<Paso op="c = ae" opTexto="sustituimos" expr="b^2 = a^2 - (ae)^2 = a^2 - a^2e^2 = \cam{a^2(1 - e^2)}" herramienta="0.5">
+$(ae)^2 = a^2e^2$ (un producto al cuadrado: cada factor al cuadrado). Luego factorizamos $a^2$.
+</Paso>
+<Paso op="\sqrt{\phantom{x}}" opTexto="en ambos lados" expr="\boxed{b = a\sqrt{1 - e^2}}" herramienta="0.5">
+Lo contrario de elevar al cuadrado es la raíz. Como $b$ es una distancia, tomamos la raíz positiva, y $\sqrt{a^2} = a$.
+</Paso>
+</PasoAPaso>
+
+| Cuerpo | Excentricidad $e$ | ¿Cómo se ve su órbita? |
+| --- | --- | --- |
+| Círculo ideal | $0$ | Círculo perfecto |
+| Venus | $0.0068$ | Indistinguible de un círculo |
+| Tierra | $0.0167$ | Casi un círculo |
+| Marte | $0.0934$ | Ligeramente achatada |
+| Mercurio | $0.2056$ | Achatada, se nota |
+| Cometa Halley | $0.967$ | Muy alargada, casi una raya |
+
+### 3.2 Primera ley: las órbitas son elipses
+
+> **Primera ley de Kepler (1609).** Cada planeta describe una **elipse** y el **Sol está en uno de sus focos**.
+
+El otro foco está vacío: no hay nada ahí. Las órbitas de los planetas tienen excentricidades pequeñas, así que se parecen mucho a círculos. Por eso el modelo circular que viste en la lección 1.2 es una buena primera aproximación, y por eso a Kepler le costó tanto años de trabajo notar la diferencia.
+
+### 3.3 Segunda ley: áreas iguales en tiempos iguales
+
+> **Segunda ley de Kepler (1609).** La recta que une al Sol con el planeta **barre áreas iguales en tiempos iguales**.
+
+En la simulación viste que los sectores de $T/12$ tienen forma distinta (cortos y anchos cerca del perihelio, largos y delgados cerca del afelio) pero **la misma área**. Para que eso sea posible, el planeta tiene que ir **más rápido cuando está cerca** del Sol y **más lento cuando está lejos**.
+
+<Predice
+  titulo="¿Dónde va más rápido?"
+  pregunta="Un cometa viaja en una órbita muy alargada alrededor del Sol. ¿Dónde se mueve con mayor rapidez?"
+  opciones="Cerca del Sol (perihelio). || Lejos del Sol (afelio). || Con la misma rapidez en toda la órbita."
+  correcta={0}
+>
+
+Para barrer la **misma área** en el **mismo tiempo**, cuando el radio es corto hay que recorrer mucho arco; cuando el radio es largo, con poco arco basta. Así que cerca del Sol va más rápido. En el cometa Halley la diferencia es enorme: unas **60 veces** más rápido en el perihelio que en el afelio (ejemplo 2).
+
+</Predice>
+
+La segunda ley se vuelve una fórmula en el perihelio y en el afelio, donde la velocidad es perpendicular al radio.
+
+<PasoAPaso titulo="Deducción: v_p / v_a = r_a / r_p" meta="Comparamos el área barrida en un intervalo corto Δt en el perihelio y en el afelio.">
+<Paso expr="A \approx \tfrac{1}{2}\,(\text{base})(\text{altura})" inicio>
+En un intervalo $\Delta t$ muy corto, el sector que barre el radio es casi un **triángulo**: su área es $\tfrac{1}{2}$ base por altura.
+</Paso>
+<Paso op="\text{base} = v\,\Delta t,\ \text{altura} = r" expr="A = \tfrac{1}{2}\,\cam{r}\,\cam{v}\,\Delta t">
+En el perihelio y en el afelio la velocidad es **perpendicular** al radio. La base del triángulo es lo que avanza el planeta, $v\,\Delta t$ (rapidez por tiempo, MRU en un intervalo pequeño), y la altura es el radio $r$.
+</Paso>
+<Paso op="\text{perihelio} = \text{afelio}" opTexto="(2.ª ley)" expr="\tfrac{1}{2}\,r_p\,v_p\,\Delta t = \tfrac{1}{2}\,r_a\,v_a\,\Delta t">
+La segunda ley dice que las áreas son iguales para el mismo $\Delta t$.
+</Paso>
+<Paso op="\times 2,\ \div \Delta t" opTexto="en ambos lados" expr="r_p\,v_p = r_a\,v_a" herramienta="0.3">
+El $\tfrac{1}{2}$ y el $\Delta t$ aparecen a los dos lados como factores, así que se cancelan. Queda algo muy simple: **el producto $r\,v$ es el mismo en el perihelio y en el afelio**.
+</Paso>
+<Paso op="\div (r_p\,v_a)" opTexto="en ambos lados" expr="\dfrac{v_p}{v_a} = \cam{\dfrac{r_a}{r_p}}" herramienta="0.3">
+Queremos el cociente de rapideces. Dividimos ambos lados entre $r_p$ y entre $v_a$: del lado izquierdo queda $\dfrac{v_p}{v_a}$ y del derecho $\dfrac{r_a}{r_p}$. **El que está más lejos (mayor $r$) va más lento.**
+</Paso>
+<Paso op="r_p = a(1-e),\ r_a = a(1+e)" opTexto="sustituimos" expr="\boxed{\dfrac{v_p}{v_a} = \dfrac{a(1+e)}{a(1-e)} = \dfrac{1+e}{1-e}}" herramienta="0.4">
+Se cancela la $a$. El cociente de rapideces sólo depende de la **excentricidad**.
+</Paso>
+</PasoAPaso>
+
+### 3.4 Tercera ley: T² es proporcional a a³
+
+> **Tercera ley de Kepler (1619).** El **cuadrado del periodo** de un planeta es **proporcional al cubo del semieje mayor** de su órbita: $T^2 = k\,a^3$, con la **misma constante $k$ para todos los planetas** que giran alrededor del Sol.
+
+$$
+\frac{T^2}{a^3} = k \qquad\Longleftrightarrow\qquad T^2 = k\,a^3
+$$
+
+Es una relación **entre planetas**: el que está más lejos tarda más, pero **no** proporcionalmente a la distancia. Si $a$ se duplica, $T$ se multiplica por $2^{3/2} \approx 2.83$.
+
+**Un truco con las unidades.** Si $T$ se mide en **años** y $a$ en **unidades astronómicas** (UA, la distancia media Tierra-Sol), la Tierra tiene $T = 1$ y $a = 1$, así que $k = 1$ y la ley queda en su forma más sencilla:
+
+$$
+T^2 = a^3 \qquad\Longrightarrow\qquad T = a^{3/2}, \qquad a = T^{2/3} \qquad (T \text{ en años}, a \text{ en UA})
+$$
+
+En el SI, con $T$ en segundos y $a$ en metros, $k = \dfrac{T^2}{a^3}$ para la Tierra es $\dfrac{(3.156\times 10^{7}\un{s})^2}{(1.496\times 10^{11}\un{m})^3} \approx 2.97\times 10^{-19}\un{s^2/m^3}$. Verifica con los datos reales:
+
+| Planeta | $a$ (UA) | $T$ (años) | $T^2/a^3$ |
+| --- | --- | --- | --- |
+| Mercurio | $0.387$ | $0.241$ | $1.002$ |
+| Venus | $0.723$ | $0.615$ | $1.001$ |
+| Tierra | $1.000$ | $1.000$ | $1.000$ |
+| Marte | $1.524$ | $1.881$ | $1.000$ |
+| Júpiter | $5.203$ | $11.86$ | $0.999$ |
+| Saturno | $9.537$ | $29.46$ | $1.001$ |
+| Urano | $19.19$ | $84.01$ | $0.999$ |
+| Neptuno | $30.07$ | $164.8$ | $0.999$ |
+
+El cociente $T^2/a^3$ sale prácticamente igual para planetas cuyos periodos van de $3$ meses a $165$ años. Las pequeñas diferencias de la última cifra vienen de que los datos están redondeados.
+
+<Aside type="note" title="La constante depende del centro de atracción">
+Para **otro** cuerpo central, $k$ es **otra**. Para los satélites de la Tierra, $T^2 = k_T\,a^3$ con $k_T \approx 9.90\times 10^{-14}\un{s^2/m^3}$ (lo vemos en el ejemplo 3, con la Luna). La tercera ley relaciona cuerpos que giran **alrededor del mismo centro**: no se vale comparar la Luna con Marte.
+</Aside>
+
+La comparación entre dos cuerpos que giran alrededor del mismo centro **no necesita conocer $k$**. Se obtiene con una división:
+
+<PasoAPaso titulo="Deducción: la tercera ley como comparación" meta="Dos cuerpos (1 y 2) giran alrededor del mismo centro. No conocemos k, pero sabemos que es la misma para los dos.">
+<Paso expr="T_1^2 = k\,a_1^3,\qquad T_2^2 = k\,a_2^3" inicio>
+La tercera ley escrita para cada cuerpo, con la **misma** $k$.
+</Paso>
+<Paso op="\div" opTexto="la segunda ecuación entre la primera" expr="\dfrac{T_2^2}{T_1^2} = \dfrac{k\,a_2^3}{k\,a_1^3} = \dfrac{a_2^3}{a_1^3}" herramienta="0.4">
+Al dividir miembro a miembro, la constante $k$ aparece arriba y abajo, y **se cancela**. Ése es el truco: no hace falta conocerla.
+</Paso>
+<Paso op="(\ )^{1/2}" opTexto="raíz cuadrada en ambos lados" expr="\dfrac{T_2}{T_1} = \cam{\left(\dfrac{a_2}{a_1}\right)^{3/2}}" herramienta="0.5">
+Sacar raíz cuadrada es elevar a $\tfrac{1}{2}$. A la izquierda $(T^2)^{1/2} = T$. A la derecha $(a^3)^{1/2} = a^{3/2}$.
+</Paso>
+<Paso op="\times T_1" opTexto="en ambos lados" expr="\boxed{T_2 = T_1\left(\dfrac{a_2}{a_1}\right)^{3/2}}" herramienta="0.3">
+Para dejar $T_2$ sola multiplicamos por $T_1$. Con esto, conociendo **un** cuerpo del sistema y el tamaño de la otra órbita, obtienes su periodo.
+</Paso>
+</PasoAPaso>
+
+Y al revés, si conoces los periodos y quieres el tamaño de la órbita:
+
+<PasoAPaso titulo="Despejar el semieje mayor a₂ de la tercera ley">
+<Paso expr="\left(\dfrac{T_2}{T_1}\right)^2 = \left(\dfrac{a_2}{a_1}\right)^3" inicio>
+La comparación de la deducción anterior, sin sacar raíz (elevada al cuadrado la razón de periodos).
+</Paso>
+<Paso op="(\ )^{1/3}" opTexto="raíz cúbica en ambos lados" expr="\left(\dfrac{T_2}{T_1}\right)^{2/3} = \dfrac{a_2}{a_1}" herramienta="0.5">
+Lo contrario de elevar al cubo es la raíz cúbica, es decir, elevar a $\tfrac{1}{3}$. A la izquierda queda $\left[(\cdot)^2\right]^{1/3} = (\cdot)^{2/3}$: los exponentes se **multiplican**.
+</Paso>
+<Paso op="\times a_1" opTexto="en ambos lados" expr="\boxed{a_2 = a_1\left(\dfrac{T_2}{T_1}\right)^{2/3}}" herramienta="0.3">
+Multiplicamos por $a_1$ para dejar sola a $a_2$.
+</Paso>
+</PasoAPaso>
+
+### 3.5 Lo que Kepler sabía y lo que no
+
+Las tres leyes son **empíricas**: resumen con precisión las observaciones, pero **no dicen por qué**. Kepler no conocía la gravedad, ni la masa del Sol, ni la constante $G$.
+
+- La explicación de la **primera** y la **tercera** leyes llega con la ley de gravitación universal de Newton: de $F_g = F_c$ saldrá $T^2 = \dfrac{4\pi^2}{GM}\,a^3$, con lo que $k = \dfrac{4\pi^2}{GM}$ (lecciones 1.5 y 1.8, próximamente). Por eso $k$ cambia con el cuerpo central: depende de **su masa** $M$.
+- La **segunda** ley expresa algo más profundo: que lo que se conserva es el producto $r\,v$ en el perihelio y el afelio, un efecto de que la fuerza apunta siempre hacia el Sol.
+- Las leyes valen para **cualquier cuerpo que gire alrededor de otro mucho más masivo**: la Luna, la ISS, un satélite Mexsat. Son aproximaciones: los planetas también se jalan entre sí, y eso produce pequeñas desviaciones.
+
+### Resumen de fórmulas
+
+<div class="formulario">
+<Formula titulo="Excentricidad" expr="e = \dfrac{c}{a}">Sin unidades; $0 \le e < 1$; $c$ = distancia del centro a un foco</Formula>
+<Formula titulo="Perihelio y afelio" expr="r_p = a(1-e),\quad r_a = a(1+e)">$r_p + r_a = 2a$</Formula>
+<Formula titulo="Semieje menor" expr="b = a\sqrt{1 - e^2}">Pitágoras: $a^2 = b^2 + c^2$</Formula>
+<Formula titulo="Segunda ley (perihelio y afelio)" expr="r_p\,v_p = r_a\,v_a \;\Rightarrow\; \dfrac{v_p}{v_a} = \dfrac{1+e}{1-e}">Más cerca del Sol, más rápido</Formula>
+<Formula titulo="Tercera ley" expr="T^2 = k\,a^3">$k$ igual para los cuerpos que giran alrededor del mismo centro</Formula>
+<Formula titulo="Tercera ley, en años y UA" expr="T = a^{3/2},\quad a = T^{2/3}">Sólo alrededor del Sol; $T$ en años y $a$ en UA</Formula>
+<Formula titulo="Tercera ley, comparación" expr="T_2 = T_1\left(\dfrac{a_2}{a_1}\right)^{3/2}">No necesita $k$; el mismo centro</Formula>
+</div>
+
+## 4. Conversiones que vas a necesitar
+
+<Conversor
+  titulo="1 año a segundos"
+  inicio="1|año"
+  factores="365.25|d|1|año :: 24|h|1|d :: 3600|s|1|h"
+  porques="Un año son 365.25 días (el 0.25 compensa los años bisiestos). «año» va abajo para tacharse. || Un día son 24 horas. || Una hora son 3600 segundos."
+  calculo="365.25\times 24\times 3600\un{s}"
+  resultado="3.156\times 10^{7}\un{s}"
+/>
+
+<Conversor
+  titulo="27.32 días a segundos (periodo de la Luna respecto a las estrellas)"
+  inicio="27.32|d"
+  factores="24|h|1|d :: 3600|s|1|h"
+  porques="Un día son 24 horas. || Una hora son 3600 segundos."
+  calculo="27.32\times 24\times 3600\un{s}"
+  resultado="2.360\times 10^{6}\un{s}"
+/>
+
+<Conversor
+  titulo="17.83 UA a metros (semieje mayor del cometa Halley)"
+  inicio="17.83|UA"
+  factores="1.496\times 10^{11}|m|1|UA"
+  porques="Una unidad astronómica es la distancia media Tierra-Sol: $1.496\times 10^{11}$ m."
+  calculo="17.83\times 1.496\times 10^{11}\un{m}"
+  resultado="2.667\times 10^{12}\un{m}"
+/>
+
+## 5. Ejemplos resueltos
+
+### Ejemplo 1: ¿Qué tan elíptica es la órbita de la Tierra?
+
+**Datos:** semieje mayor $a = 1.496\times 10^{11}$ m (1 UA) y excentricidad $e = 0.0167$.
+
+<PasoAPaso titulo="Perihelio, afelio y semieje menor de la Tierra">
+<Paso expr="r_p = a\,(1 - e)" inicio>
+Empezamos con la distancia mínima al Sol (sección 3.1).
+</Paso>
+<Paso op="1 - 0.0167 = 0.9833" expr="r_p = (1.496\times 10^{11})(0.9833) \approx \cam{1.471\times 10^{11}}\un{m}">
+Primero restamos dentro del paréntesis (los paréntesis mandan). Luego multiplicamos: $1.496\times 0.9833 = 1.471$.
+</Paso>
+<Paso op="1 + 0.0167 = 1.0167" expr="r_a = a\,(1 + e) = (1.496\times 10^{11})(1.0167) \approx \cam{1.521\times 10^{11}}\un{m}">
+Igual para el afelio: $1.496 \times 1.0167 = 1.521$.
+</Paso>
+<Paso op="\dfrac{r_a}{r_p}" opTexto="¿cuánto cambia?" expr="\dfrac{r_a}{r_p} = \dfrac{1.0167}{0.9833} \approx 1.034" herramienta="0.4">
+La Tierra está sólo un $3.4\,\%$ más lejos en el afelio que en el perihelio. (Sale el mismo cociente que $\dfrac{1+e}{1-e}$ porque se cancela $a$.)
+</Paso>
+<Paso op="b = a\sqrt{1 - e^2}" expr="b = (1.496\times 10^{11})\sqrt{1 - (0.0167)^2} = (1.496\times 10^{11})\sqrt{0.99972}" herramienta="0.5">
+$0.0167^2 = 0.000279$ y $1 - 0.000279 = 0.99972$.
+</Paso>
+<Paso op="\sqrt{0.99972} \approx 0.99986" expr="b \approx 1.496\times 10^{11}\un{m}\quad\Rightarrow\quad a - b \approx \boxed{2.1\times 10^{7}\un{m}}">
+Con 4 cifras $b$ es igual a $a$. La diferencia entre los dos semiejes es de unos **21 000 km** de **149 600 000 km**: una parte entre 7 000. Si dibujaras la órbita de la Tierra en una hoja, **no podrías distinguirla de un círculo**. Lo que sí cambia es que el Sol no está en el centro: está a $c = ae = 2.50\times 10^{9}$ m (2.5 millones de km) de él.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 2: El cometa Halley
+
+El cometa Halley tiene un semieje mayor $a = 17.83$ UA y su perihelio está a $r_p = 0.586$ UA. ¿Cuál es su periodo? ¿A qué distancia está en el afelio? ¿Cuál es su excentricidad? ¿Cuántas veces más rápido va en el perihelio que en el afelio?
+
+<PasoAPaso titulo="Periodo, afelio y excentricidad de Halley">
+<Paso expr="T = a^{3/2}" inicio>
+Con $a$ en UA, la tercera ley da $T$ en años directamente (sección 3.4).
+</Paso>
+<Paso op="a = 17.83" opTexto="sustituimos" expr="T = 17.83^{3/2} = 17.83\sqrt{17.83} \approx 17.83\times 4.223" herramienta="0.5">
+Un exponente $\tfrac{3}{2}$ significa «elevar a la 3 y sacar raíz cuadrada», o bien «multiplicar por la raíz». Con la calculadora, $\sqrt{17.83} \approx 4.223$.
+</Paso>
+<Paso op="17.83 \times 4.223" expr="\boxed{T \approx 75.3\text{ años}}">
+El valor real es de unos 75 a 76 años: el último perihelio fue en 1986 y el siguiente será en 2061.
+</Paso>
+<Paso op="r_p + r_a = 2a" opTexto="despejamos r_a" expr="r_a = 2a - r_p = 2(17.83) - 0.586 = \cam{35.07}\un{UA}" herramienta="0.3">
+Recordamos de la sección 3.1 que $r_p + r_a = 2a$. Restamos $r_p$ a ambos lados. En el afelio Halley está más lejos que Neptuno (a $30.07$ UA).
+</Paso>
+<Paso op="r_p = a(1 - e)" opTexto="despejamos e" expr="e = 1 - \dfrac{r_p}{a} = 1 - \dfrac{0.586}{17.83} = 1 - 0.0329 \approx \cam{0.967}" herramienta="0.3">
+De $r_p = a(1-e)$: dividimos entre $a$, $\dfrac{r_p}{a} = 1 - e$, y despejamos $e$. Una excentricidad muy cercana a 1: una órbita **muy** alargada.
+</Paso>
+<Paso op="\dfrac{v_p}{v_a} = \dfrac{r_a}{r_p}" opTexto="segunda ley" expr="\dfrac{v_p}{v_a} = \dfrac{35.07}{0.586} \approx \boxed{60}" herramienta="0.4">
+En el perihelio Halley va **60 veces** más rápido que en el afelio. Es la segunda ley en acción: se pasa casi toda la vida lejos del Sol, moviéndose muy despacio, y apenas unos meses cerca, a gran velocidad.
+</Paso>
+</PasoAPaso>
+
+### Ejemplo 3: La órbita geoestacionaria usando sólo a la Luna
+
+Un satélite **geoestacionario** (como los del sistema **Mexsat**) siempre está sobre el mismo punto del ecuador. Para eso, su periodo debe ser el de la rotación de la Tierra: $T_s = 86\,164$ s. La Luna orbita la Tierra con $T_L = 27.32$ días ($2.360\times 10^{6}$ s, sección 4) a una distancia de $a_L = 3.844\times 10^{8}$ m. ¿A qué distancia del **centro** de la Tierra debe estar el satélite? ¿A qué altura sobre el suelo?
+
+Los dos giran alrededor de la **misma** Tierra, así que podemos comparar con la tercera ley **sin conocer $k_T$**.
+
+<PasoAPaso titulo="De la Luna al satélite geoestacionario">
+<Paso expr="a_s = a_L\left(\dfrac{T_s}{T_L}\right)^{2/3}" inicio>
+Usamos la fórmula de comparación deducida en la sección 3.4, despejando el semieje mayor.
+</Paso>
+<Paso op="\dfrac{T_s}{T_L}" opTexto="primero el cociente" expr="\dfrac{T_s}{T_L} = \dfrac{86\,164}{2.360\times 10^{6}} \approx \cam{0.03650}" herramienta="0.1">
+Ambos periodos en segundos. Dividimos: $86\,164 \div 2\,360\,000 = 0.0365$.
+</Paso>
+<Paso op="(0.0365)^{2/3}" opTexto="elevamos a 2/3" expr="(0.03650)^{2/3} = \sqrt[3]{(0.03650)^2} = \sqrt[3]{0.001332} \approx \cam{0.1100}" herramienta="0.5">
+Un exponente $\tfrac{2}{3}$ es «elevar al cuadrado y sacar raíz cúbica». $0.0365^2 = 0.001332$ y $0.110^3 = 0.001331$, así que la raíz cúbica es $0.110$.
+</Paso>
+<Paso op="a_s = a_L \times 0.1100" expr="a_s = (3.844\times 10^{8})(0.1100) \approx \boxed{4.23\times 10^{7}\un{m}}" herramienta="0.1">
+Multiplicamos: $3.844\times 0.1100 = 0.4228$, y $0.4228\times 10^{8} = 4.23\times 10^{7}$ m (recorremos el punto un lugar y bajamos el exponente en 1).
+</Paso>
+<Paso op="h = a_s - R_T" opTexto="la altura se mide desde el suelo" expr="h = 4.23\times 10^{7} - 6.371\times 10^{6} \approx 3.59\times 10^{7}\un{m} \approx \cam{35\,900\un{km}}">
+Aquí $a_s$ es la distancia al **centro** de la Tierra. Para la altura sobre la superficie restamos el radio terrestre: $42.30\times 10^{6} - 6.371\times 10^{6} = 35.93\times 10^{6}$ m.
+</Paso>
+<Paso op="\text{comparamos}" expr="h_{\text{real}} \approx 35\,786\un{km} \;\Rightarrow\; \text{diferencia} \approx 0.4\,\%\ \checkmark">
+El valor aceptado es de **35 786 km**: coincide con el nuestro dentro de $0.4\,\%$, usando sólo la Luna y la tercera ley. La pequeña diferencia viene de que la Luna no es un punto sin masa y de que el Sol la perturba. En la lección 1.8 obtendrás la cifra exacta con $G$ y $M_T$.
+</Paso>
+</PasoAPaso>
+
+## 6. Despejes típicos
+
+<PasoAPaso titulo="Despejar a de T² = a³ (años y UA)">
+<Paso expr="T^2 = a^3" inicio>
+La incógnita $a$ está elevada al **cubo**.
+</Paso>
+<Paso op="(\ )^{1/3}" opTexto="raíz cúbica en ambos lados" expr="\left(T^2\right)^{1/3} = a" herramienta="0.5">
+Lo contrario de elevar al cubo es la raíz cúbica (elevar a $\tfrac{1}{3}$).
+</Paso>
+<Paso op="(x^m)^n = x^{mn}" opTexto="multiplicamos exponentes" expr="\boxed{a = T^{2/3}}" herramienta="0.5">
+$2\times\tfrac{1}{3} = \tfrac{2}{3}$. Ejemplo: $T = 1.881$ años para Marte da $a = 1.881^{2/3} = 1.524$ UA.
+</Paso>
+</PasoAPaso>
+
+<PasoAPaso titulo="Despejar e de r_p = a(1 − e)">
+<Paso expr="r_p = a\,(1 - e)" inicio>
+La excentricidad está dentro de un paréntesis que **multiplica** a $a$.
+</Paso>
+<Paso op="\div a" opTexto="en ambos lados" expr="\dfrac{r_p}{a} = 1 - e" herramienta="0.3">
+Lo contrario de multiplicar por $a$ es dividir entre $a$.
+</Paso>
+<Paso op="+\,e - \dfrac{r_p}{a}" opTexto="en ambos lados" expr="\boxed{e = 1 - \dfrac{r_p}{a}}" herramienta="0.3">
+Pasamos $e$ al lado izquierdo y la fracción al derecho (sumando $e$ y restando $\dfrac{r_p}{a}$ en ambos lados). Es la que usamos con Halley.
+</Paso>
+</PasoAPaso>
+
+## 7. Errores típicos
+
+<Aside type="danger" title="Los que más quitan puntos en examen">
+
+1. **Pensar que el Sol está en el centro de la elipse.** Está en un foco, a una distancia $c = ae$ del centro.
+2. **Confundir $a$ con el radio en cualquier momento.** $a$ es el promedio de $r_p$ y $r_a$: $a = \dfrac{r_p + r_a}{2}$.
+3. **Usar la tercera ley sin mismas unidades.** $T^2 = a^3$ sólo vale con $T$ en **años** y $a$ en **UA**. En metros y segundos hay que usar $k$.
+4. **Mezclar centros de atracción.** La Luna y la ISS giran alrededor de la Tierra; Marte, alrededor del Sol. Sólo se pueden comparar cuerpos del mismo centro.
+5. **Decir que $T$ es proporcional a $a$ o a $a^2$.** Es $T \propto a^{3/2}$.
+6. **Olvidar que $r_p$ y $r_a$ se miden desde el foco**, no desde el centro de la elipse.
+7. **Creer que la rapidez es mayor en el afelio** porque «está lejos». La segunda ley dice que **más cerca, más rápido**.
+8. **Medir la órbita de un satélite desde la superficie** en vez de desde el centro de la Tierra: $a = R_T + h$.
+
+</Aside>
+
+## 8. Practica
+
+Cada ejercicio genera **valores nuevos** con 🎲. Si te equivocas, el sistema intenta adivinar **qué error cometiste**.
+
+<Ejercicio
+  titulo="El afelio de un cometa"
+  nivel="básico"
+  vars="a=2:20:1; e=0.5:0.95:0.05"
+  enunciado="Un cometa tiene una órbita con semieje mayor $a = [[a]]$ UA y excentricidad $e = [[e]]$. ¿A qué distancia del Sol está en el afelio?"
+  respuesta="a*(1+e)"
+  unidad="\text{UA}"
+  pistas="El afelio es el punto más lejano del Sol; está sobre el eje mayor, a una distancia $a + c$ del Sol. || Como $c = ae$, $r_a = a + ae = a\,(1 + e)$."
+  solucion="Fórmula: $r_a = a\,(1 + e)$. || Sustituimos: $r_a = ([[a]])(1 + [[e]]) = ([[a]])([[= 1+e|3]])$. || $r_a \approx [[= a*(1+e)]]\un{UA}$."
+  errores="a*(1-e) :: Calculaste el perihelio, la distancia mínima. El afelio es $a(1+e)$. || 2*a :: Ese es el valor de $r_p + r_a$, la suma de las dos distancias. || a+e :: $e$ no tiene unidades: no se puede sumar a una distancia. Es $a\,e$ la que se suma."
+/>
+
+<Ejercicio
+  titulo="Periodo de un asteroide"
+  nivel="básico"
+  vars="a=2.0:3.4:0.1"
+  enunciado="Un asteroide del cinturón principal tiene un semieje mayor de [[a]] UA. ¿Cuántos años tarda en dar una vuelta al Sol?"
+  respuesta="a**1.5"
+  unidad="\text{años}"
+  sinDiagnostico
+  pistas="Con $a$ en UA y $T$ en años, la tercera ley es $T^2 = a^3$. || Despeja $T$ sacando raíz cuadrada: $T = \sqrt{a^3} = a^{3/2}$."
+  solucion="$T^2 = a^3 \;\Rightarrow\; T = \sqrt{a^3}$. || $T = \sqrt{([[a]])^3} = \sqrt{[[= a**3|4]]}$. || $T \approx [[= a**1.5]]\text{ años}$."
+  errores="a**3 :: Ese es $T^2$. Falta sacar raíz cuadrada. || a**2 :: La ley no es $T \propto a^2$, sino $T^2 \propto a^3$. || a :: El periodo no es proporcional al semieje: es $T = a^{3/2}$."
+/>
+
+<Ejercicio
+  titulo="Un cometa cerca y lejos del Sol"
+  nivel="intermedio"
+  vars="vp=40:60:5; rp=0.5:0.9:0.1; ra=20:40:5"
+  enunciado="Un cometa pasa por el perihelio a [[rp]] UA del Sol con una rapidez de [[vp]] km/s. ¿Qué rapidez tiene cuando está en el afelio, a [[ra]] UA del Sol? (Valores didácticos.)"
+  respuesta="vp*rp/ra"
+  unidad="\text{km/s}"
+  pistas="La segunda ley, en el perihelio y el afelio, da $r_p\,v_p = r_a\,v_a$. || Despeja $v_a$: divide ambos lados entre $r_a$, y te queda $v_a = \dfrac{r_p\,v_p}{r_a}$. Las distancias pueden quedar en UA porque se dividen."
+  solucion="$r_p\,v_p = r_a\,v_a \;\Rightarrow\; v_a = \dfrac{r_p\,v_p}{r_a}$. || $v_a = \dfrac{([[rp]])([[vp]])}{[[ra]]} = \dfrac{[[= rp*vp|4]]}{[[ra]]}$. || $v_a \approx [[= vp*rp/ra]]\un{km/s}$ (mucho más lento: está lejos)."
+  errores="vp*ra/rp :: Invertiste el cociente: el cometa va más lento donde está más lejos, así que $v_a < v_p$. || vp*(rp/ra)**2 :: Elevaste al cuadrado el cociente. Es $r\,v$ constante, no $r^2 v$. || vp*rp*ra :: Multiplicaste por $r_a$ en lugar de dividir."
+/>
+
+<Ejercicio
+  titulo="Periodo de un satélite a partir de la ISS"
+  nivel="intermedio"
+  vars="a2=8000:42000:2000"
+  enunciado="La ISS orbita a una distancia de $6771$ km del centro de la Tierra con un periodo de $5562$ s. Un satélite gira alrededor de la misma Tierra a [[a2]] km de su centro. ¿Cuál es su periodo, en segundos?"
+  respuesta="5562*(a2/6771)**1.5"
+  unidad="\text{s}"
+  pistas="Los dos giran alrededor de la Tierra, así que vale la comparación de la tercera ley: $\dfrac{T_2}{T_1} = \left(\dfrac{a_2}{a_1}\right)^{3/2}$. || Los radios pueden quedar en km porque sólo aparece su cociente. Calcula $\dfrac{a_2}{a_1}$, elévalo a $1.5$ y multiplica por $T_1 = 5562$ s."
+  solucion="$\dfrac{a_2}{a_1} = \dfrac{[[a2]]}{6771} \approx [[= a2/6771|4]]$. || $\left(\dfrac{a_2}{a_1}\right)^{3/2} \approx [[= (a2/6771)**1.5|4]]$. || $T_2 = T_1\left(\dfrac{a_2}{a_1}\right)^{3/2} = (5562)([[= (a2/6771)**1.5|4]]) \approx [[= 5562*(a2/6771)**1.5]]\un{s}$."
+  errores="5562*(a2/6771)**2 :: El exponente es $3/2$, no $2$. || 5562*(a2/6771)**3 :: El exponente es $3/2$: $T^2 \propto a^3$ significa $T \propto a^{3/2}$. || 5562*a2/6771 :: Usaste una proporción directa, pero $T$ crece más rápido que $a$: va con $a^{3/2}$. || 5562*(6771/a2)**1.5 :: Invertiste el cociente: más lejos significa **más** periodo."
+/>
+
+<Ejercicio
+  titulo="Afelio de un cometa de periodo conocido"
+  nivel="reto"
+  vars="T=50:200:10; rp=0.4:0.9:0.1"
+  enunciado="Un cometa tarda [[T]] años en dar una vuelta al Sol y su perihelio está a [[rp]] UA. ¿A qué distancia del Sol está en el afelio? (Da la respuesta en UA.)"
+  respuesta="2*T**(2/3)-rp"
+  unidad="\text{UA}"
+  pistas="Primero encuentra el semieje mayor con la tercera ley: $a = T^{2/3}$ (años y UA). || Luego usa $r_p + r_a = 2a$ y despeja $r_a = 2a - r_p$."
+  solucion="Semieje mayor: $a = T^{2/3} = ([[T]])^{2/3} \approx [[= T**(2/3)|4]]\un{UA}$. || $r_p + r_a = 2a \;\Rightarrow\; r_a = 2a - r_p$. || $r_a = 2([[= T**(2/3)|4]]) - [[rp]] \approx [[= 2*T**(2/3)-rp]]\un{UA}$."
+  errores="T**(2/3) :: Ese es el semieje mayor $a$, no el afelio. Falta usar $r_a = 2a - r_p$. || 2*T**(2/3)+rp :: Sumaste el perihelio; hay que **restarlo**: $r_a = 2a - r_p$. || 2*T**1.5-rp :: Usaste $a = T^{3/2}$, pero para obtener $a$ desde $T$ es $T^{2/3}$. || 2*T**(2/3) :: Olvidaste restar el perihelio."
+/>
+
+## 9. ¿Ya lo dominas?
+
+Antes de pasar a la siguiente lección, revisa que puedas:
+
+- [ ] Dibujar una elipse con hilo y dos clavos, y decir qué es un foco.
+- [ ] Calcular $r_p$, $r_a$, $b$ y $c$ a partir de $a$ y $e$.
+- [ ] Explicar por qué un planeta va más rápido cerca del Sol, usando áreas iguales.
+- [ ] Deducir $\dfrac{v_p}{v_a} = \dfrac{r_a}{r_p}$ con triángulos.
+- [ ] Usar $T^2 = a^3$ (años y UA) y despejar $T$ y $a$.
+- [ ] Comparar dos órbitas alrededor del mismo centro con $T_2 = T_1\left(\dfrac{a_2}{a_1}\right)^{3/2}$.
+- [ ] Explicar por qué estas leyes son **empíricas** y qué falta para explicarlas.
+
+**Siguiente:** en la **[1.4 Leyes de Newton](../1-4-leyes-newton/)** repasarás fuerza y movimiento, y en la **[1.5 Gravitación universal](../1-5-gravitacion-universal/)** y la **[1.8 Satélites artificiales](../1-8-satelites-artificiales/)** (próximamente) demostrarás por qué $T^2 \propto a^3$ y de qué depende la constante $k$.
+
+<NotaAsesor titulo="Práctica de laboratorio y cierre">
+
+**Práctica: dibuja y mide elipses (jardinero).** Material: una hoja grande de cartón o papel, dos chinchetas o alfileres, hilo de 40 cm, un lápiz, una regla y una calculadora.
+
+1. Clava las dos chinchetas separadas $2c$ (por ejemplo, $8$ cm). Ata el hilo en lazo y, con el lápiz, tensa el hilo y recorre la elipse completa sin aflojarlo.
+2. Mide en tu dibujo: el eje mayor ($2a$), el eje menor ($2b$) y la distancia entre las chinchetas ($2c$). Calcula $e = c/a$.
+3. **Verifica Pitágoras:** ¿se cumple $a^2 = b^2 + c^2$? Compara $b$ medido con $b = a\sqrt{1 - e^2}$.
+4. Repite con las chinchetas más juntas, más separadas y a distancia cero. Registra $a$, $b$, $c$ y $e$ en una tabla (procedimental: control de variables, cuidar que la longitud del hilo no cambie).
+5. **Para la segunda ley:** dibuja en papel cuadriculado una elipse con $e \approx 0.6$. Desde una de las chinchetas (el «Sol») marca dos sectores de **igual área** (cuenta cuadritos): uno junto al extremo cercano a esa chincheta y otro junto al extremo lejano. Compara la longitud del arco de cada sector. Si los dos se recorren en el mismo tiempo, ¿en cuál va más rápido el planeta?
+
+**Preguntas de cierre:** ¿Por qué decimos que el Sol está en un foco y no en el centro? ¿Qué le pasa a $e$ cuando acercas las chinchetas hasta que se tocan? Si el hilo fuera más largo con las mismas chinchetas, ¿cambia $e$? (Sí: $a$ crece y $c$ no.)
+
+**Para quien va adelantado:** que calcule la rapidez media de la Tierra, $v = \dfrac{2\pi a}{T}$ (tomando una órbita circular de radio $a$), y la compare con la de la ISS de la lección 1.2. ($v \approx 29.8$ km/s contra $7.65$ km/s: la Tierra va casi cuatro veces más rápido que la ISS.)
+
+</NotaAsesor>
