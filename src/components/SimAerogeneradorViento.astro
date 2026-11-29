@@ -1,0 +1,152 @@
+---
+/** Aerogenerador: potencia del viento P = ½ρAv³ según la rapidez del viento y el diámetro del rotor. */
+import { texMixto as M } from '../lib/tex';
+---
+
+<section class="sim" data-sim-viento>
+  <header class="sim-cab">
+    <span class="sim-etq">Simulación</span>
+    <h4 class="sim-titulo">Un aerogenerador y la potencia del viento</h4>
+  </header>
+
+  <div class="sim-cuerpo">
+    <div class="sim-lienzo">
+      <canvas data-canvas aria-label="Aerogenerador con aspas giratorias y flechas de viento; el tamaño de las aspas y la velocidad de giro dependen de los controles"></canvas>
+      <div class="sim-leyenda">
+        <span><i style="background:#1c7ed6"></i> viento (más flechas, más rapidez)</span>
+        <span><i style="background:var(--sl-color-accent)"></i> área barrida por las aspas</span>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Rapidez del viento $v$`)} /></span> <output data-out="v"></output></span>
+        <input type="range" min="0" max="25" step="0.5" value="8" data-in="v" />
+      </label>
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Diámetro del rotor $D$`)} /></span> <output data-out="D"></output></span>
+        <input type="range" min="10" max="120" step="5" value="60" data-in="D" />
+      </label>
+      <label class="sim-slider">
+        <span><span><Fragment set:html={M(String.raw`Fracción aprovechada $C_p$ (supuesta)`)} /></span> <output data-out="cp"></output></span>
+        <input type="range" min="0.2" max="0.5" step="0.01" value="0.4" data-in="cp" />
+      </label>
+      <div class="sim-botones">
+        <button type="button" class="btn" data-btn="pausa">⏸ Pausa</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sim-calc" data-calc aria-live="polite"></div>
+  <p class="viento-nota">
+    <Fragment set:html={M(String.raw`Modelo simplificado: $\rho = 1.225$ kg/m³ (aire al nivel del mar). Un aerogenerador real tiene una potencia nominal máxima y se frena con vientos muy fuertes, así que la ley del cubo sólo vale en el tramo de vientos moderados. El giro dibujado es ilustrativo.`)} />
+  </p>
+</section>
+
+<script>
+  import { tex } from '../lib/tex';
+  import { lienzo, colores, flecha, texto } from '../lib/lienzo';
+
+  document.querySelectorAll<HTMLElement>('[data-sim-viento]').forEach((raiz) => {
+    const canvas = raiz.querySelector<HTMLCanvasElement>('[data-canvas]')!;
+    const inp = (k: string) => raiz.querySelector<HTMLInputElement>(`[data-in="${k}"]`)!;
+    const out = (k: string) => raiz.querySelector<HTMLOutputElement>(`[data-out="${k}"]`)!;
+    const RHO = 1.225;
+    let ang = 0;
+    let pausa = false;
+    let desp = 0; // desplazamiento de las flechas de viento
+    let visible = true;
+    let st: ReturnType<typeof lienzo> | null = null;
+
+    const fmtP = (w: number) => {
+      if (w >= 1e6) return `${(w / 1e6).toFixed(2)}\\un{MW}`;
+      if (w >= 1e3) return `${(w / 1e3).toFixed(1)}\\un{kW}`;
+      return `${w.toFixed(0)}\\un{W}`;
+    };
+    const valores = () => {
+      const v = parseFloat(inp('v').value), D = parseFloat(inp('D').value), cp = parseFloat(inp('cp').value);
+      const A = Math.PI * (D / 2) ** 2;
+      const P = 0.5 * RHO * A * v ** 3;
+      return { v, D, cp, A, P };
+    };
+
+    const dibujar = () => {
+      if (!st) return;
+      const { ctx, w, h } = st;
+      const col = colores(raiz);
+      const { v, D } = valores();
+      ctx.clearRect(0, 0, w, h);
+      const sueloY = h - 18;
+      const Lmax = Math.min(h * 0.46, w * 0.3);
+      const L = Math.max(10, (D / 120) * Lmax);
+      const hubX = w * 0.55, hubY = Math.max(L + 14, h * 0.5);
+      // suelo y torre
+      ctx.strokeStyle = col.medio; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, sueloY); ctx.lineTo(w, sueloY); ctx.stroke();
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(hubX, hubY); ctx.lineTo(hubX, sueloY); ctx.stroke();
+      // área barrida
+      ctx.fillStyle = col.acento; ctx.globalAlpha = 0.12;
+      ctx.beginPath(); ctx.arc(hubX, hubY, L, 0, 2 * Math.PI); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = col.acento; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(hubX, hubY, L, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+      // aspas
+      ctx.strokeStyle = col.texto; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        const a = ang + (i * 2 * Math.PI) / 3;
+        ctx.beginPath(); ctx.moveTo(hubX, hubY); ctx.lineTo(hubX + L * Math.cos(a), hubY + L * Math.sin(a)); ctx.stroke();
+      }
+      ctx.lineCap = 'butt';
+      ctx.fillStyle = col.texto; ctx.beginPath(); ctx.arc(hubX, hubY, 6, 0, 2 * Math.PI); ctx.fill();
+      // flechas de viento: más rapidez, más flechas y más largas
+      const n = Math.round(v / 5) + (v > 0 ? 1 : 0);
+      const largo = 18 + v * 2.2;
+      for (let i = 0; i < n; i++) {
+        const y = 14 + ((i + 0.5) * (sueloY - 30)) / Math.max(n, 1);
+        const x0 = ((desp + i * 37) % Math.max(20, hubX - largo - 10)) + 6;
+        flecha(ctx, x0, y, largo, 0, '#1c7ed6', 2.5);
+      }
+      texto(ctx, `D = ${D.toFixed(0)} m`, hubX - L, hubY + L + 14, col.acento, { tam: 12, peso: 700 });
+    };
+
+    const calcular = () => {
+      const { v, D, cp, A, P } = valores();
+      out('v').textContent = `${v.toFixed(1)} m/s`;
+      out('D').textContent = `${D.toFixed(0)} m`;
+      out('cp').textContent = cp.toFixed(2);
+      const filas = [
+        `A = \\pi\\left(\\dfrac{D}{2}\\right)^2 = \\pi\\left(\\dfrac{${D.toFixed(0)}}{2}\\right)^2 = ${A.toFixed(0)}\\un{m^2}`,
+        `P_{\\text{viento}} = \\tfrac12\\rho A v^3 = \\tfrac12(1.225)(${A.toFixed(0)})(${v.toFixed(1)})^3 = ${fmtP(P)}`,
+        `P_{\\text{betz}} = \\tfrac{16}{27}P_{\\text{viento}} \\approx 0.593\\,P_{\\text{viento}} = ${fmtP(P * 16 / 27)}\\quad(\\text{tope teórico})`,
+        `P_{\\text{útil}} = C_p\\,P_{\\text{viento}} = ${cp.toFixed(2)}\\,(${fmtP(P)}) = \\cam{${fmtP(P * cp)}}`,
+      ];
+      raiz.querySelector('[data-calc]')!.innerHTML = filas.map((f) => `<div class="calc-fila">${tex(f)}</div>`).join('');
+    };
+
+    st = lienzo(canvas, (w) => Math.max(240, Math.min(360, w * 0.7)), () => dibujar());
+    raiz.querySelectorAll<HTMLInputElement>('[data-in]').forEach((el) => el.addEventListener('input', () => { calcular(); dibujar(); }));
+    raiz.querySelector<HTMLButtonElement>('[data-btn="pausa"]')!.addEventListener('click', (e) => {
+      pausa = !pausa; (e.currentTarget as HTMLButtonElement).textContent = pausa ? '▶ Reanudar' : '⏸ Pausa';
+    });
+    new IntersectionObserver((e) => (visible = e[0].isIntersecting)).observe(canvas);
+    let ultimo = 0;
+    const bucle = (t: number) => {
+      const dt = Math.min(0.05, (t - (ultimo || t)) / 1000);
+      ultimo = t;
+      if (visible && !pausa) {
+        const { v } = valores();
+        ang += 0.35 * v * dt; // giro ilustrativo, proporcional a v
+        desp += 60 * (v / 10) * dt * 2;
+        dibujar();
+      }
+      requestAnimationFrame(bucle);
+    };
+    calcular();
+    dibujar();
+    requestAnimationFrame(bucle);
+  });
+</script>
+
+<style>
+  .viento-nota { font-size: 0.88rem; margin-top: 0.6rem !important; }
+</style>
